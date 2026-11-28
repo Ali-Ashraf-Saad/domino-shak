@@ -872,6 +872,7 @@ body.game-over .sweep-clone{display:none!important}
    ثوابت وأدوات
    ===================================================== */
 const $=s=>document.querySelector(s);
+const APP_VERSION='1.0.12'; // حدّثه مع كل إصدار جديد في pubspec.yaml
 const NUMS=['صفرات','واحدات','اتنينات','تلاتات','أربعات','خمسات','ستات'];
 const ORD=['','الأول','التاني','التالت','الرابع','الخامس'];
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -1353,7 +1354,8 @@ function openSettings(){
       <button class="ugc-act" id="sPrivacy" type="button">${t('الخصوصية','Privacy')}</button>
     </div>
     ${inRoom?`<button class="btn danger" id="leaveBtn" type="button">${t('اخرج من الطاولة','Leave the table')}</button>`:''}
-    <button class="btn primary" id="ovClose" type="button">${t('تمام','Done')}</button>`,true);
+    <button class="btn primary" id="ovClose" type="button">${t('تمام','Done')}</button>
+    <div class="legend" style="text-align:center;margin-top:10px">${t('الإصدار','Version')} ${APP_VERSION}</div>`,true);
   $('#sCD').onchange=e=>{S.confirmDoubt=e.target.checked;saveS()};
   $('#sCP').onchange=e=>{S.confirmPass=e.target.checked;saveS()};
   if($('#sTurnTimer'))$('#sTurnTimer').onchange=e=>{S.turnTimer=e.target.checked;saveS();$('#turnTimerOpts').hidden=!S.turnTimer;refreshTurnTimerSetting()};
@@ -2118,7 +2120,7 @@ function viewFor(i){
     reveal:G.reveal,log:G.log.slice(-40),ranking:G.ranking.slice(),
     rows:G.rows.map(r=>({num:r.num,count:r.count})),batches:G.batches.map(b=>({p:b.p,count:b.count})),passes:G.passes.slice(),
     ready:G.players.map((_,k)=>k===hostSeat||!!ready[k]||isBot(k)),
-    solo:inSolo(),level:botLevel,levels:inSolo()?(lobby.botLv||[]).slice(1):null,
+    solo:inSolo(),level:botLevel,levels:inSolo()?(lobby.botLv||[]).slice(1):null,bots:(lobby.bots||[]).slice(),
     logN:G.logN,
     turnEnd:G.phase==='play'&&G.turnEnd?G.turnEnd:null,
     moveReadyAt:fastBotMode?0:(G.moveReadyAt||0),
@@ -2158,6 +2160,7 @@ function armTurnTimer(){
     if(!G||G.phase!=='play'||G.turn!==seat||key!==turnArmKey)return;
     if(revealOpen){turnStartT=setTimeout(begin,400);return}
     const sec=clampS(S.turnSeconds,30,30,300);
+    G.moveReadyAt=0;                         // الوقفة خلصت: ما يفضلش مؤقّت قديم يظهر مع مؤقّت الدور
     G.turnEnd=Date.now()+sec*1000;
     turnTimeoutT=setTimeout(fire,sec*1000);
   };
@@ -2171,7 +2174,7 @@ function refreshTurnTimerSetting(){
 }
 function updateTurnClock(){
   const el=$('#turnClock');if(!el)return;
-  if(!V||V.phase!=='play'||!V.turnEnd){el.textContent='';return}
+  if(!V||V.phase!=='play'||!V.turnEnd||moveLockLeft()>0){el.textContent='';return}
   const left=Math.max(0,Math.ceil((V.turnEnd-Date.now())/1000));
   if(!left){el.textContent='';return}
   el.textContent=trNum(left);
@@ -2182,7 +2185,7 @@ function moveLockLeft(){
 }
 function updateMoveClock(){
   const el=$('#moveClock');if(!el)return;
-  const left=moveLockLeft();
+  const left=(V&&V.turnEnd!=null)?0:moveLockLeft();
   if(!left){el.textContent='';return}
   const sec=Math.max(1,Math.ceil(left/1000));
   el.textContent=trNum(sec)+t(' ث','s');
@@ -2318,8 +2321,8 @@ function render(){
   if(!playing)status=t('اللعبة خلصت','Game over');
   else if(myTurn)status=V.num===null?t('دورك — اختار رقم وانزل','Your turn — choose a number and play'):V.last&&V.last.p===me?t('دورك — كمّل على ','Your turn — continue at ')+numWord(V.num)+t(' أو تخطّى',' or pass'):t('دورك — انزل على ','Your turn — play on ')+numWord(V.num)+t(' أو شك أو تخطّى',' or doubt or pass');
   else status=t('دور ','Turn: ')+esc(P[V.turn].name)+(P[V.turn].off?t(' — فاصل، هيتلعب أوتوماتيك',' — offline, auto-play'):'');
-  if(playing&&V.turnEnd!=null)status+=`<span id="turnClock" class="turn-timer"></span>`;
-  if(moveLocked)status+=`<span id="moveClock" class="turn-timer"></span>`;
+  if(playing&&V.turnEnd!=null&&!moveLocked)status+=`<span id="turnClock" class="turn-timer"></span>`;
+  if(moveLocked&&V.turnEnd==null)status+=`<span id="moveClock" class="turn-timer"></span>`;
   $('#status').innerHTML=status;
   updateTurnClock();
   updateMoveClock();
@@ -2358,7 +2361,8 @@ function render(){
     if(V.num!==null)a+=`<button id="passBtn" type="button" class="btn ghost"${moveLocked?' disabled':''}>${t('تخطّى','Pass')}</button>`;
   }
   if(playing&&!mp.finished)a+=`<button id="doubtBtn" type="button" class="btn danger"${canDoubt&&!moveLocked?'':' disabled'}>${canDoubt?t('شك في ','Doubt ')+esc(P[V.last.p].name):t('شك','Doubt')}</button>`;
-  if(V.solo&&playing&&!myTurn)a+=`<button id="fastBots" type="button" class="btn ghost">${t('سرّع البوتات','Skip bots')}</button>`;
+  const turnBot=!!(V.bots&&V.bots[V.turn]);
+  if(V.solo&&V.host===V.me&&playing&&!myTurn&&turnBot)a+=`<button id="fastBots" type="button" class="btn ghost">${t('سرّع البوتات','Skip bots')}</button>`;
   $('#actions').innerHTML=a;
 
   // الأوفرلاي: كشف الشك / نهاية اللعبة
@@ -3235,19 +3239,21 @@ function botSchedule(){
   };
   botT=setTimeout(run,wait(700+Math.random()*700));
 }
-/* زر "سرّع البوتات": يخلّص كل أدوار البوتات ونتائج الشك فورًا لحد دور اللاعب. */
+/* زر "سرّع البوتات": المضيف فقط يخلّص أدوار البوتات ويتوقف عند أول لاعب حقيقي من غير ما يلغي وقفته أو مؤقّته. */
 function fastBots(){
-  if(!G||G.phase!=='play'||!inSolo())return;
+  if(!isHost||!G||G.phase!=='play'||!inSolo())return;
+  const botTurn=()=>isBot(G.turn)&&!G.players[G.turn].finished;
+  if(!botTurn())return;                       // دور لاعب حقيقي: الزر ما يعملش أي حاجة
   fastBotMode=true;suppressSfx=true;clearTimeout(botT);
   let guard=0;
   const finish=()=>{
     fastBotMode=false;suppressSfx=false;clearTimeout(botT);
-    if(G&&G.phase==='play')G.moveReadyAt=0;
+    // سيب moveReadyAt زي ما هو: لو الجاي لاعب حقيقي، وقفته لسه شغالة ومؤقّته هيبدأ بعدها.
     if(V&&V.solo)toast(t('أدوار البوتات اتحسبت','Bot turns were skipped'));
     broadcast();
   };
   const step=()=>{
-    if(!G||G.phase!=='play'||!inSolo()){finish();return}
+    if(!G||G.phase!=='play'||!inSolo()||!botTurn()){finish();return}
     if(guard++>140){finish();return}
     if(revealOpen)afterReveal();
     const key=G.logN;
@@ -3256,8 +3262,7 @@ function fastBots(){
       const order=shuffle(G.players.map((p,i)=>i).filter(i=>isBot(i)&&!G.players[i].finished&&i!==G.last.p));
       for(const i of order){if(botWantsDoubt(i)){doDoubt(i);step();return}}
     }
-    const t=G.turn;
-    if(isBot(t)&&!G.players[t].finished){botMove(t);step();return}
+    if(botTurn()){botMove(G.turn);step();return}
     finish();
   };
   step();

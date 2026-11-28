@@ -10,6 +10,15 @@ if [[ ! -f "$SRC/index.html" ]]; then
   exit 1
 fi
 
+# The version shown at the bottom of Settings must always match pubspec.yaml.
+APP_VERSION="$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\)+.*/\1/p' "$ROOT/domino_shak_app/pubspec.yaml" | head -1)"
+HTML_VERSION="$(sed -n "s/^const APP_VERSION='\([^']*\)'.*/\1/p" "$SRC/index.html" | head -1)"
+if [[ -n "$APP_VERSION" && "$HTML_VERSION" != "$APP_VERSION" ]]; then
+  echo "APP_VERSION in assets/web/index.html is '$HTML_VERSION' but pubspec.yaml is '$APP_VERSION'." >&2
+  echo "Update the APP_VERSION constant before preparing a release." >&2
+  exit 1
+fi
+
 mkdir -p \
   "$DEST/assets/css" \
   "$DEST/assets/js" \

@@ -47,6 +47,12 @@ Tagged release of the modernized Domino Shak experience.
 - Voice capture records one continuous clip, disables mobile microphone processing that silenced the start/end and muffled speech, keeps the clean 24 kbps setting on web, and uses the recorded duration for accurate playback progress.
 - v1.0.11: host start-with-bots with one shared bot difficulty, sequenced turn timer and 3-second pause, accelerated bots that ignore the pause, clearer host controls, and settings/chat/audio refinements.
 
+### Changes in 1.0.12
+- Settings shows the current app version at the bottom, with a release-time check that it matches pubspec.yaml.
+- Skip bots is host-only and appears only on a bot turn; pressing it on a human turn does nothing.
+- Fast-forwarding bots stops at the first human and preserves the 3-second pause; timer overlap at 31 seconds is fixed.
+- Bot seat data is sent in each player's view so button visibility is correct for every seat.
+
 ### Verification
 - APK SHA-256: \`$APK_SHA\`
 - Web \`index.html\` SHA-256: \`$INDEX_SHA\`
