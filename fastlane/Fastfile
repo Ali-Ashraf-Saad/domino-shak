@@ -10,7 +10,7 @@ PUBSPEC = File.join(REPO_ROOT, "domino_shak_app", "pubspec.yaml")
 VERSION_NAME = File.read(PUBSPEC)[/^version:\s*([\d.]+)\+/, 1]
 AAB_PATH = File.join(REPO_ROOT, "domino_shak_app", "play_store_assets", "app-release.aab")
 JSON_KEY = ENV.fetch("GOOGLE_JSON_KEY")
-METADATA_PATH = File.join(__dir__, "metadata", "android")
+METADATA_PATH = File.join(REPO_ROOT, "fastlane", "metadata", "android")
 
 SUPPLY_SHARED = {
   package_name: PACKAGE_NAME,
