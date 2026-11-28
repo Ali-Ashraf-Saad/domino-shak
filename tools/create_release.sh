@@ -45,6 +45,7 @@ Tagged release of the modernized Domino Shak experience.
 - Wood-striped background painted on a fixed viewport layer, so it has no lower seam or solid band at any zoom level.
 - After a challenge, the table clears and the challenge winner takes the next turn: a correct challenge passes the turn to the challenger, while a false challenge returns it to the challenged player.
 - Voice capture records one continuous clip, disables mobile microphone processing that silenced the start/end and muffled speech, keeps the clean 24 kbps setting on web, and uses the recorded duration for accurate playback progress.
+- v1.0.11: host start-with-bots with one shared bot difficulty, sequenced turn timer and 3-second pause, accelerated bots that ignore the pause, clearer host controls, and settings/chat/audio refinements.
 
 ### Verification
 - APK SHA-256: \`$APK_SHA\`
