@@ -1,9 +1,9 @@
-# Play release checklist (draft — do not submit)
+# Play release checklist
 
-Status: **web 1.0.10 deployed; AAB 1.0.10 promoted to Closed testing - Alpha on
-2026-11-25, with the Internal testing track paused so only Alpha serves the
-app**. The Alpha release is under Play review. Nothing has been rolled out to
-production. This checklist tracks what is ready and what still blocks production
+Status: **web 1.0.11 deployed; AAB 1.0.11 uploaded to Closed testing - Alpha on
+2026-11-29 with Fastlane Supply**. `track_info` reports version code `11` on
+Alpha; Internal testing remains paused on `1.0.10`, and production has not been
+rolled out. This checklist tracks what is ready and what still blocks production
 release.
 
 ## Ready
@@ -16,7 +16,7 @@ release.
 - [x] In-app privacy policy bundled and reachable from home and Settings.
 - [x] Privacy/Data Safety/UGC planning docs copied here for review.
 - [x] UGC terms gate, anonymous pid, local report outbox, block/filter implemented and tested.
-- [x] `flutter analyze` clean; `flutter test` 7/7 passing.
+- [x] `flutter analyze` clean; `flutter test` 11/11 passing.
 
 ## Blocking — must be resolved before submission
 
@@ -25,7 +25,7 @@ release.
 - [ ] Real UGC moderation/report intake: local outbox only; no reviewer receives reports. `UGC_MODERATION_PLAN.md` design approved but not deployed (deployment needs separate approval). Manual email reports are possible but are not an in-app moderation system.
 - [ ] Content-rating questionnaire answers (expect at least Teen/12+ because of chat and voice with strangers).
 - [ ] Data Safety answers re-verified against the exact final AAB (`DATA_SAFETY_SUBMISSION.md`).
-- [x] Final AAB rebuilt for `1.0.10` with the upload key and the updated web assets; locally verified. Hash recorded below. **Uploaded and published to Internal testing on 2026-11-25.**
+- [x] Final AAB rebuilt for `1.0.11` with the upload key and the updated web assets; locally verified. Hash recorded below. **Uploaded to Closed testing - Alpha on 2026-11-29.**
 
 ## Technical verification to repeat on the final build
 
@@ -53,7 +53,7 @@ release.
 | `icon.png` | 512x512 Play icon (owner-updated appearance) | `8beec35d2d78564cfaff65c497bfbd981f58236c796fd0600eeecfc8df625abd` |
 | `feature_graphic.png` | 1024x500 feature graphic (owner-updated appearance) | `039b7eb0f9b09538a57de452ceee94a9efbfe97f95865af657b647ca5c78f3e8` |
 | `screenshots/*.png` | 7 real phone screenshots, 1080x1920 | See `SHA256SUMS.txt` |
-| `app-release.aab` | Final upload-key-signed AAB, version `1.0.10` (`versionCode 10`) | `b1424ecc68ad4767b77aaededb8a04951c56265319d402f8a7ee2818585a4465` |
+| `app-release.aab` | Final upload-key-signed AAB, version `1.0.11` (`versionCode 11`) | `7a26dc9bb038ce1926ef2c8a9256355fc85c4409450b6ac1215794c0c552a6f7` |
 | `listings/` | Arabic and English listing drafts | — |
 | `PRIVACY_POLICY.html` | Privacy policy copy (confirmed contact + target URL) | `8a652aab2dc9edc398b5aaaa103f79a41ce6022438ba6ef508411773f2d755fd` |
 
@@ -82,8 +82,8 @@ release.
 ## Reminder
 
 Building a signed AAB locally is allowed. The owner explicitly approved
-uploading and updating all remote targets; the web deployment, GitHub release,
-and Play Internal testing upload are now complete. Production still needs the
+publishing `1.0.11` everywhere on 2026-11-29; the website, GitHub release/tag,
+and Play Closed testing - Alpha are complete. Production still needs the
 remaining policy/testing items above.
 
 ## Final Play build (2026-11-25)
@@ -99,7 +99,7 @@ remaining policy/testing items above.
 - This supersedes the 2026-11-21 AAB. First upload target: **Internal testing**.
 - Still open before production: real UGC moderation/report intake, content-rating questionnaire, Data Safety verification.
 
-## Current build (2026-11-25) — 1.0.10
+## Previous build (2026-11-25) — 1.0.10
 
 - Version: `1.0.10` (`versionCode 10`, `pubspec.yaml version: 1.0.10+10`).
 - `flutter analyze`: no issues. `flutter test`: 11/11 passed.
@@ -132,6 +132,37 @@ remaining policy/testing items above.
   are stored in this repo. Pausing a track is a Console-only action; the Play API
   cannot delete a predefined track, and halting the release via the API returned
   a Google 500 while Alpha was under review.
+- Still open before production: real UGC moderation/report intake, content
+  rating, Data Safety verification, and completion of the 12-tester/14-day
+  closed test.
+
+## Current build (2026-11-29) — 1.0.11
+
+- Version: `1.0.11` (`versionCode 11`, `pubspec.yaml version: 1.0.11+11`).
+- `flutter analyze`: no issues. `flutter test`: 11/11 passed.
+- Built with `flutter build apk --release` and
+  `flutter build appbundle --release` with `DOMINO_UPLOAD_KEY_PROPERTIES`
+  outside the project. Signer cert SHA-256 `83:6A:88:…:4A:7C` (upload key).
+- `app-release.aab` SHA-256:
+  `7a26dc9bb038ce1926ef2c8a9256355fc85c4409450b6ac1215794c0c552a6f7`.
+- Release APK SHA-256:
+  `a694eb90f44d0118389a030767d96dc9c20b450e9978c5e1e577ffa825b12e42`.
+- Bundled `assets/web/index.html` SHA-256:
+  `0510ee5320c68ecd89a2127dda7768d62ebc22b7ed3681f0882db265c67a1cea`.
+- Changes: host-only Start with bots and one shared bot difficulty, turn timer
+  after the 3-second pause, bots that skip the pause, highlighted host
+  controls, and settings/chat/audio refinements.
+- Website `domino_shak_web/` deployed to `https://liardominoes.gt.tc/` via
+  explicit FTPS; all 24 live files verified byte-for-byte against
+  `domino_shak_web/SHA256SUMS.txt` in the browser. `assetlinks.json` is valid.
+- GitHub: tag `v1.0.11` and release
+  `https://github.com/Ali-Ashraf-Saad/domino-shak/releases/tag/v1.0.11` with
+  the signed APK and `SHA256SUMS.txt`.
+- Play: the AAB was uploaded to `alpha` with
+  `./tools/play_supply.sh android upload_alpha`. Arabic release notes live in
+  `fastlane/metadata/android/ar/changelogs/11.txt` (406 characters, under
+  Play's 500-character limit). `track_info`: internal `[10]` (paused), alpha
+  `[11]`.
 - Still open before production: real UGC moderation/report intake, content
   rating, Data Safety verification, and completion of the 12-tester/14-day
   closed test.

@@ -4,12 +4,11 @@ Fastlane Supply uploads AAB/APK files and selects a Play track without opening
 the Play Console. This project runs Supply inside Docker because Ruby is not
 installed on the host. No Google credential is stored in the repository.
 
-Current state (2026-11-25): `1.0.10` is promoted to Closed testing - Alpha
-(under Play review) and the Internal testing track is **paused**, so Alpha is the
-only track serving the app. The publish and pause were done in the Console; the
-service-account key is now in place outside the repo and `validate_auth`
-succeeded. `track_info` reports version code `10` on both tracks because pausing
-a track does not remove its release. Subsequent uploads can run from the CLI.
+Current state (2026-11-29): `1.0.11` is uploaded to Closed testing - Alpha via
+Fastlane Supply. `track_info` reports `alpha: [11]` and `internal: [10]` because
+the paused Internal testing track still lists its earlier release. Production
+has not been rolled out. The service-account key is outside the repo and
+`validate_auth` succeeded.
 
 ## One-time setup (owner action)
 
@@ -42,7 +41,7 @@ GOOGLE_JSON_KEY=/home/ali/.config/domino_shak/play-service-account.json \
 GOOGLE_JSON_KEY=/home/ali/.config/domino_shak/play-service-account.json \
   ./tools/play_supply.sh android track_info
 
-# Upload the current signed AAB to a track (internal | alpha | production)
+# Upload the current signed AAB to internal or alpha (the defined lanes)
 GOOGLE_JSON_KEY=/home/ali/.config/domino_shak/play-service-account.json \
   ./tools/play_supply.sh android upload_alpha
 
@@ -54,7 +53,8 @@ GOOGLE_JSON_KEY=/home/ali/.config/domino_shak/play-service-account.json \
 The wrapper mounts the key read-only at `/keys/play.json` and passes only that
 container path to Fastlane. Store listings, icons, and screenshots are never
 uploaded (`skip_upload_metadata/images/screenshots`). Release notes come from
-`fastlane/metadata/android/ar-SA/changelogs/<versionCode>.txt`.
+`fastlane/metadata/android/ar/changelogs/<versionCode>.txt`. Play rejects notes
+longer than 500 characters.
 
 ## Tracks
 
@@ -62,7 +62,7 @@ uploaded (`skip_upload_metadata/images/screenshots`). Release notes come from
 | --- | --- |
 | `internal` | الاختبار الداخلي / Internal testing |
 | `alpha` | الاختبار المغلق - Alpha / Closed testing |
-| `production` | الإنتاج / Production |
+| `production` | الإنتاج / Production (no lane yet; blocked by policy/testing items) |
 
 `promote_alpha` uses Supply's `track_promote_to`; Google Play deactivates the
 release on the source track when it is promoted. `upload_alpha` instead uploads
