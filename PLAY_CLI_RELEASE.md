@@ -4,8 +4,8 @@ Fastlane Supply uploads AAB/APK files and selects a Play track without opening
 the Play Console. This project runs Supply inside Docker because Ruby is not
 installed on the host. No Google credential is stored in the repository.
 
-Current state (2026-11-29): `1.0.11` is uploaded to Closed testing - Alpha via
-Fastlane Supply. `track_info` reports `alpha: [11]` and `internal: [10]` because
+Current state (2026-11-29): `1.0.12` is uploaded to Closed testing - Alpha via
+Fastlane Supply. `track_info` reports `alpha: [12]` and `internal: [10]` because
 the paused Internal testing track still lists its earlier release. Production
 has not been rolled out. The service-account key is outside the repo and
 `validate_auth` succeeded.

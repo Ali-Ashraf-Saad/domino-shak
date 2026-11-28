@@ -28,3 +28,12 @@
 - Removed «Hide Side Chat»; persistent side chat remains desktop-site only.
 - Hidden chat settings and the chat button on the end screen in bot mode.
 - Published 1.0.11 to the website, GitHub, and Play Closed testing - Alpha.
+
+## Published targets for 1.0.12
+
+- Website: `https://liardominoes.gt.tc/` deployed over explicit FTPS; 24/24 live files matched `SHA256SUMS.txt`, and `assetlinks.json` was valid.
+- GitHub: tag `v1.0.12` and release `https://github.com/Ali-Ashraf-Saad/domino-shak/releases/tag/v1.0.12` with the signed APK and `SHA256SUMS.txt`.
+- Play: version code `12` uploaded to Closed testing - Alpha; `track_info` reports `alpha: [12]` and `internal: [10]` (paused).
+- Signed AAB SHA-256: `3f9ac099bd762e8fe464b59b1d3f5f1943592baa477f4724db425b65b2044378`.
+- Signed APK SHA-256: `762bf55a7721b9e761324dc35df301bb4e89e7a5d367047f23533d8c649a0792`.
+- Production was not rolled out; UGC moderation intake, content rating, Data Safety verification, and the 12-tester/14-day closed test remain open.

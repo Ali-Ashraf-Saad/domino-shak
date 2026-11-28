@@ -1,7 +1,7 @@
 # Play release checklist
 
-Status: **web 1.0.11 deployed; AAB 1.0.11 uploaded to Closed testing - Alpha on
-2026-11-29 with Fastlane Supply**. `track_info` reports version code `11` on
+Status: **web 1.0.12 deployed; AAB 1.0.12 uploaded to Closed testing - Alpha on
+2026-11-29 with Fastlane Supply**. `track_info` reports version code `12` on
 Alpha; Internal testing remains paused on `1.0.10`, and production has not been
 rolled out. This checklist tracks what is ready and what still blocks production
 release.
@@ -25,7 +25,7 @@ release.
 - [ ] Real UGC moderation/report intake: local outbox only; no reviewer receives reports. `UGC_MODERATION_PLAN.md` design approved but not deployed (deployment needs separate approval). Manual email reports are possible but are not an in-app moderation system.
 - [ ] Content-rating questionnaire answers (expect at least Teen/12+ because of chat and voice with strangers).
 - [ ] Data Safety answers re-verified against the exact final AAB (`DATA_SAFETY_SUBMISSION.md`).
-- [x] Final AAB rebuilt for `1.0.11` with the upload key and the updated web assets; locally verified. Hash recorded below. **Uploaded to Closed testing - Alpha on 2026-11-29.**
+- [x] Final AAB rebuilt for `1.0.12` with the upload key and the updated web assets; locally verified. Hash recorded below. **Uploaded to Closed testing - Alpha on 2026-11-29.**
 
 ## Technical verification to repeat on the final build
 
@@ -53,7 +53,7 @@ release.
 | `icon.png` | 512x512 Play icon (owner-updated appearance) | `8beec35d2d78564cfaff65c497bfbd981f58236c796fd0600eeecfc8df625abd` |
 | `feature_graphic.png` | 1024x500 feature graphic (owner-updated appearance) | `039b7eb0f9b09538a57de452ceee94a9efbfe97f95865af657b647ca5c78f3e8` |
 | `screenshots/*.png` | 7 real phone screenshots, 1080x1920 | See `SHA256SUMS.txt` |
-| `app-release.aab` | Final upload-key-signed AAB, version `1.0.11` (`versionCode 11`) | `7a26dc9bb038ce1926ef2c8a9256355fc85c4409450b6ac1215794c0c552a6f7` |
+| `app-release.aab` | Final upload-key-signed AAB, version `1.0.12` (`versionCode 12`) | `3f9ac099bd762e8fe464b59b1d3f5f1943592baa477f4724db425b65b2044378` |
 | `listings/` | Arabic and English listing drafts | — |
 | `PRIVACY_POLICY.html` | Privacy policy copy (confirmed contact + target URL) | `8a652aab2dc9edc398b5aaaa103f79a41ce6022438ba6ef508411773f2d755fd` |
 
@@ -82,7 +82,7 @@ release.
 ## Reminder
 
 Building a signed AAB locally is allowed. The owner explicitly approved
-publishing `1.0.11` everywhere on 2026-11-29; the website, GitHub release/tag,
+publishing `1.0.12` everywhere on 2026-11-29; the website, GitHub release/tag,
 and Play Closed testing - Alpha are complete. Production still needs the
 remaining policy/testing items above.
 
@@ -136,7 +136,39 @@ remaining policy/testing items above.
   rating, Data Safety verification, and completion of the 12-tester/14-day
   closed test.
 
-## Current build (2026-11-29) — 1.0.11
+## Current build (2026-11-29) — 1.0.12
+
+- Version: `1.0.12` (`versionCode 12`, `pubspec.yaml version: 1.0.12+12`).
+- `flutter analyze`: no issues. `flutter test`: 11/11 passed.
+- Built with `flutter build apk --release` and
+  `flutter build appbundle --release` with `DOMINO_UPLOAD_KEY_PROPERTIES`
+  outside the project. Signer cert SHA-256 `83:6A:88:…:4A:7C` (upload key).
+- `app-release.aab` SHA-256:
+  `3f9ac099bd762e8fe464b59b1d3f5f1943592baa477f4724db425b65b2044378`.
+- Release APK SHA-256:
+  `762bf55a7721b9e761324dc35df301bb4e89e7a5d367047f23533d8c649a0792`.
+- Bundled `assets/web/index.html` SHA-256:
+  `fc8f634c0ec5fa4a4b4862898e3b619f73041dbdfc01ccaae0716a006abe2f0e`
+  (matches the canonical source and the synced public site).
+- Changes: Settings shows the version at the bottom with a release-time guard;
+  Skip bots is host-only and only shown on bot turns; fast-forwarding stops at
+  the first human and preserves the 3-second pause; the pause and turn timer no
+  longer overlap at 31 seconds; bot seats are sent in each player's view.
+- Website `domino_shak_web/` deployed to `https://liardominoes.gt.tc/` via
+  explicit FTPS; all 24 live files verified byte-for-byte against
+  `SHA256SUMS.txt` in the browser. `assetlinks.json` is valid.
+- GitHub: tag `v1.0.12` and release
+  `https://github.com/Ali-Ashraf-Saad/domino-shak/releases/tag/v1.0.12` with
+  the signed APK and `SHA256SUMS.txt`.
+- Play: the AAB was uploaded to `alpha` with
+  `./tools/play_supply.sh android upload_alpha`. Arabic release notes live in
+  `fastlane/metadata/android/ar/changelogs/12.txt` (389 characters). `track_info`:
+  internal `[10]` (paused), alpha `[12]`.
+- Still open before production: real UGC moderation/report intake, content
+  rating, Data Safety verification, and completion of the 12-tester/14-day
+  closed test.
+
+## Previous build (2026-11-29) — 1.0.11
 
 - Version: `1.0.11` (`versionCode 11`, `pubspec.yaml version: 1.0.11+11`).
 - `flutter analyze`: no issues. `flutter test`: 11/11 passed.
