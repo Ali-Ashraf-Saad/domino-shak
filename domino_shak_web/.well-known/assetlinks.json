@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.dominoshak.domino_shak",
-      "sha256_cert_fingerprints": ["47:23:91:28:46:C2:5D:AB:A6:6E:C8:42:13:86:D1:E8:33:20:28:18:B5:F6:89:63:10:40:F8:59:A3:38:4B:EF"]
+      "sha256_cert_fingerprints": ["47:23:91:28:46:C2:5D:AB:A6:6E:C8:42:13:86:D1:E8:33:20:28:18:B5:F6:89:63:10:40:F8:59:A3:38:4B:EF", "47:23:91:28:46:C2:5D:AB:A6:6E:C8:42:13:86:D1:E8:33:20:28:18:B5:F6:89:63:10:40:F8:59:A3:38:4B:EF"]
     }
   }
 ]
