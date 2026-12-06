@@ -1162,6 +1162,52 @@ let turnTimeoutT=null,turnStartT=null,turnClockT=null,turnArmKey='',moveUnlockT=
 let cli={welcomed:false,tok:'',epoch:0,hostLeft:false,lostAt:0,tick:0,lastPong:0,rt:null,failTimer:null};
 let reconnecting=false,leaving=false,lastReveal=null,sweepClones=[],sweepGuard=null,voiceQ=[],wakeLock=null,probeEp=0,autoWarned=false,chatNewId=0,prevT=null,prevDrag=null,prevSwipeAt=0;
 let soloPaused=false;
+const RESUME_KEY='dmnshk-resume-v1';
+function resumeLobbyData(){
+  return {
+    names:(lobby.names||[]).slice(),toks:(lobby.toks||[]).slice(),
+    off:(lobby.off||[]).slice(),away:(lobby.away||[]).slice(),
+    bots:(lobby.bots||[]).slice(),botLv:(lobby.botLv||[]).slice(),
+    pids:(lobby.pids||[]).slice()
+  };
+}
+function saveResume(){
+  if(!V||!G||leaving)return;
+  const data={v:1,at:Date.now(),mode:V.solo?'solo':isHost?'host':'client',
+    net:netMode,room:roomCode,name:myName,size,epoch,botLevel,session:SESSION};
+  if(isHost){data.G=G;data.lobby=resumeLobbyData();data.ready=ready.slice()}
+  else data.snap=snapPayload||null;
+  try{localStorage.setItem(RESUME_KEY,JSON.stringify(data))}catch(e){}
+}
+function loadResume(){
+  try{
+    const d=JSON.parse(localStorage.getItem(RESUME_KEY)||'null');
+    return d&&d.v===1&&Date.now()-(+d.at||0)<7*86400000?d:null;
+  }catch(e){return null}
+}
+function clearResume(){try{localStorage.removeItem(RESUME_KEY)}catch(e){}}
+function restoreResume(d){
+  if(!d)return;
+  clearResume();myName=d.name||myName;roomCode=d.room||'';size=d.size||4;epoch=d.epoch||0;botLevel=d.botLevel||'medium';SESSION=d.session||{games:[]};
+  if(d.mode==='client'){if(myName)$('#nameIn').value=myName;netMode=d.net||'online';useLanTransport(netMode==='lan');joinRoom(roomCode);return}
+  if(!d.G||!d.lobby)return;
+  netMode=d.net||'online';useLanTransport(netMode==='lan');
+  isHost=true;mySeat=0;hostSeat=0;G=d.G;
+  lobby={...d.lobby,conns:(d.lobby.names||[]).map(()=>null)};
+  ready=(d.ready||[]).slice();aborted=false;leaving=false;V=viewFor(hostSeat);
+  render();
+  if(d.mode==='solo'){botSchedule();return}
+  attachHostPeer(hostId(roomCode,epoch),()=>{broadcast()});
+}
+function offerResume(){
+  const d=loadResume();if(!d||location.search.includes('room='))return;
+  openOv(`<h2>${t('نكمل آخر لعبة؟','Resume your last game?')}</h2>
+    <p class="ugc-note">${t('فيه لعبة محفوظة من '+new Date(d.at).toLocaleString(),'A saved game is available from '+new Date(d.at).toLocaleString())}</p>
+    <button class="btn primary" id="resumeYes" type="button">${t('كمّل اللعبة','Resume game')}</button>
+    <button class="btn ghost" id="resumeNo" type="button">${t('لعبة جديدة','Start new game')}</button>`);
+  $('#resumeYes').onclick=()=>{closeOv();restoreResume(d)};
+  $('#resumeNo').onclick=()=>{closeOv();clearResume()};
+}
 const moveLockedNow=()=>!!(G&&G.phase==='play'&&G.moveReadyAt&&Date.now()<G.moveReadyAt);
 
 /* ---------- هوية مجهولة و أدوات السلامة ---------- */
@@ -1747,6 +1793,7 @@ const RULES=()=>LANG==='en'?`<h2>How to play</h2>
   });
   // initial language pass
   applyDir();updateLangBtn();applyI18n(document);
+  offerResume();
 })();
 
 function readName(){
@@ -2045,6 +2092,7 @@ function becomeHost(){
   });
 }
 function leaveTable(){
+  clearResume();
   leaving=true;
   if(isHost){lobby.conns.forEach(c=>{try{if(c&&c.open)c.send({t:'hostleft'})}catch(e){}})}
   else{try{if(hostConn&&hostConn.open)hostConn.send({t:'bye'})}catch(e){}}
@@ -3647,6 +3695,8 @@ document.addEventListener('visibilitychange',()=>{
   if(!isHost&&hostConn&&!hostConn.open&&cli.welcomed&&!reconnecting)onHostLost(hostConn);
 });
 window.addEventListener('resize',syncCompactLayout);
+window.addEventListener('pagehide',saveResume);
+window.addEventListener('beforeunload',saveResume);
 if(window.ResizeObserver)try{new ResizeObserver(syncCompactLayout).observe($('#game'))}catch(e){}
 initChat();
 applyS();
