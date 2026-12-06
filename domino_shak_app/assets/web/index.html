@@ -887,7 +887,7 @@ body.game-over .sweep-clone{display:none!important}
 
 <!-- ============ GAME ============ -->
 <main id="game" class="screen">
-  <div class="bar"><span id="roomTag"></span><div class="grp"><button id="pauseBtn" type="button" hidden data-ar="إيقاف مؤقت" data-en="Pause">إيقاف مؤقت</button><button id="chatBtn" type="button"><span data-en="Chat">دردشة</span><i id="chatBadge" hidden></i></button><button id="setBtn" type="button" data-en="Settings">إعدادات</button><button id="rulesBtn" type="button" data-en="Rules">القواعد</button></div></div>
+  <div class="bar"><span id="roomTag"></span><div class="grp"><button id="pauseBtn" type="button" hidden data-ar="إيقاف مؤقت" data-en="Pause">إيقاف مؤقت</button><button id="callBtn" type="button" hidden data-ar="🎙️ اتصال" data-en="🎙️ Call">🎙️ اتصال</button><button id="chatBtn" type="button"><span data-en="Chat">دردشة</span><i id="chatBadge" hidden></i></button><button id="setBtn" type="button" data-en="Settings">إعدادات</button><button id="rulesBtn" type="button" data-en="Rules">القواعد</button></div></div>
   <section id="logDockTop" class="logdock"></section>
   <section id="opps" aria-label="اللاعبين" data-en-aria="Players"></section>
   <section id="table" aria-live="polite">
@@ -944,7 +944,8 @@ const pcs=n=>LANG==='en'?(n===0?'no tiles':n===1?'1 tile':n===2?'2 tiles':n+' ti
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cleanName=s=>String(s||'').trim().replace(/\s+/g,' ').slice(0,14);
 const ID_PREFIX='dmnshk-';
-// لو الاتصال بيفشل بين بعض الشبكات ممكن تضيف سيرفر TURN هنا
+// Voice calls use this same STUN-only PeerJS mesh. TURN is intentionally not
+// bundled: symmetric NAT/CGNAT networks can fail until a TURN service is added.
 const PEER_OPTS={config:{iceServers:[
   {urls:'stun:stun.l.google.com:19302'},
   {urls:'stun:global.stun.twilio.com:3478'}
@@ -1162,13 +1163,49 @@ let turnTimeoutT=null,turnStartT=null,turnClockT=null,turnArmKey='',moveUnlockT=
 let cli={welcomed:false,tok:'',epoch:0,hostLeft:false,lostAt:0,tick:0,lastPong:0,rt:null,failTimer:null};
 let reconnecting=false,leaving=false,lastReveal=null,sweepClones=[],sweepGuard=null,voiceQ=[],wakeLock=null,probeEp=0,autoWarned=false,chatNewId=0,prevT=null,prevDrag=null,prevSwipeAt=0;
 let soloPaused=false;
+let voiceStream=null,voiceMuted=false,voiceCalls={},voiceAudio={},voiceCallBusy=false;
+function closeVoiceCalls(){
+  Object.values(voiceCalls).forEach(c=>{try{c.close()}catch(e){}});
+  voiceCalls={};
+  Object.values(voiceAudio).forEach(a=>{try{a.pause();a.src=''}catch(e){}});
+  voiceAudio={};
+  if(voiceStream){voiceStream.getTracks().forEach(t=>t.stop());voiceStream=null}
+  voiceCallBusy=false;voiceMuted=false;
+  const b=$('#callBtn');if(b){b.hidden=true;b.textContent=t('🎙️ اتصال','🎙️ Call')}
+}
+function handleVoiceCall(call){
+  if(!call||V?.solo)return;
+  voiceCalls[call.peer]=call;
+  call.on('stream',stream=>{
+    let a=voiceAudio[call.peer];
+    if(!a){a=new Audio();a.autoplay=true;voiceAudio[call.peer]=a}
+    a.srcObject=stream;
+  });
+  call.on('close',()=>{delete voiceCalls[call.peer];delete voiceAudio[call.peer]});
+  try{call.answer(voiceStream||undefined)}catch(e){}
+}
+async function toggleVoiceCalls(){
+  if(!V||V.solo||netMode!=='online'||typeof navigator.mediaDevices?.getUserMedia!=='function')return;
+  if(voiceStream){voiceMuted=!voiceMuted;voiceStream.getAudioTracks().forEach(t=>t.enabled=!voiceMuted);
+    const b=$('#callBtn');if(b)b.textContent=voiceMuted?t('🔇 فتح المايك','🔇 Unmute'):t('🎙️ كتم','🎙️ Mute');return}
+  try{voiceStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false})}
+  catch(e){toast(t('اسمح باستخدام المايك للاتصال الصوتي','Allow microphone access for voice calls'));return}
+  voiceCallBusy=true;
+  const me=V.me;
+  (V.players||[]).forEach((p,i)=>{
+    const id=p.callId;
+    if(i<=me||!id||id===peer?.id||Object.keys(voiceCalls).length>=4)return;
+    try{const c=peer.call(id,voiceStream,{metadata:{room:roomCode}});handleVoiceCall(c)}catch(e){}
+  });
+  const b=$('#callBtn');if(b)b.textContent=t('🎙️ كتم','🎙️ Mute');
+}
 const RESUME_KEY='dmnshk-resume-v1';
 function resumeLobbyData(){
   return {
     names:(lobby.names||[]).slice(),toks:(lobby.toks||[]).slice(),
     off:(lobby.off||[]).slice(),away:(lobby.away||[]).slice(),
     bots:(lobby.bots||[]).slice(),botLv:(lobby.botLv||[]).slice(),
-    pids:(lobby.pids||[]).slice()
+    pids:(lobby.pids||[]).slice(),peerIds:(lobby.peerIds||[]).slice()
   };
 }
 function saveResume(){
@@ -1827,7 +1864,7 @@ function doCreateRoom(){
   customCode=cc;
   myName=n;isHost=true;mySeat=0;hostSeat=0;epoch=0;
   size=+document.querySelector('#sizeSeg .on').dataset.n;
-  lobby={names:[n],conns:[null],toks:[rand(10)],off:[false],away:[false],pids:[myPid]};
+  lobby={names:[n],conns:[null],toks:[rand(10)],off:[false],away:[false],pids:[myPid],peerIds:[peer&&peer.id||'']};
   G=null;SESSION={games:[]};ready=[];
   openHostPeer();
 }
@@ -1850,6 +1887,7 @@ function showLanHostInfo(code){
 }
 function attachHostPeer(id,onOpen){
   peer=new Peer(id,PEER_OPTS);
+  peer.on('call',handleVoiceCall);
   peer.on('open',()=>{if(onOpen)onOpen();startHeartbeat()});
   peer.on('connection',conn=>{
     conn._seen=Date.now();
@@ -1933,7 +1971,9 @@ function handleJoin(conn,d){
     lobby.conns[seat]=conn;conn.seat=seat;conn._seen=Date.now();
     const was=lobby.off[seat];lobby.off[seat]=false;if(lobby.away)lobby.away[seat]=false;
     if(pid)lobby.pids[seat]=pid;
-    conn.send({t:'welcome',seat,tok:lobby.toks[seat],epoch,host:hostSeat,pid:myPid,pids:lobby.pids});
+    if(!lobby.peerIds)lobby.peerIds=[];
+    lobby.peerIds[seat]=conn.peer;
+    conn.send({t:'welcome',seat,tok:lobby.toks[seat],epoch,host:hostSeat,pid:myPid,pids:lobby.pids,peerIds:lobby.peerIds});
     SFX.join();
     if(G){sysMsg(lobby.names[seat]+(was?t(' رجع للطاولة',' came back to the table'):t(' دخل تاني',' rejoined')));broadcast()}else broadcastLobby();
     return;
@@ -1942,7 +1982,7 @@ function handleJoin(conn,d){
   if(lobby.names.length>=size){conn.send({t:'full'});setTimeout(()=>{try{conn.close()}catch(e){}},400);return}
   seat=lobby.names.length;
   const tok=rand(10);
-  lobby.names.push(uniqueName(name));lobby.conns.push(conn);lobby.toks.push(tok);lobby.off.push(false);lobby.away.push(false);
+  lobby.names.push(uniqueName(name));lobby.conns.push(conn);lobby.toks.push(tok);lobby.off.push(false);lobby.away.push(false);if(!lobby.peerIds)lobby.peerIds=[];lobby.peerIds.push(conn.peer);
   lobby.pids.push(pid||('u-'+rand(6)));
   conn.seat=seat;
   conn.send({t:'welcome',seat,tok,epoch,host:hostSeat,pid:myPid,pids:lobby.pids});
@@ -2001,6 +2041,7 @@ function ensurePeer(cb){
   if(peer&&!peer.destroyed&&!peer.disconnected&&peer.open){cb();return}
   try{peer&&peer.destroy()}catch(e){}
   peer=new Peer(PEER_OPTS);
+  peer.on('call',handleVoiceCall);
   peer.once('open',cb);
   peer.on('disconnected',()=>{try{if(peer&&!peer.destroyed)peer.reconnect()}catch(e){}});
   peer.on('error',e=>{
@@ -2040,7 +2081,7 @@ function clientData(d){
 function onWelcome(d){
   clearTimeout(cli.failTimer);clearTimeout(cli.rt);
   cli.welcomed=true;cli.tok=d.tok;cli.epoch=d.epoch||0;cli.hostLeft=false;
-  hostPid=d.pid||'';seatPids=Array.isArray(d.pids)?d.pids.slice():[];
+  hostPid=d.pid||'';seatPids=Array.isArray(d.pids)?d.pids.slice():[];cli.peerIds=Array.isArray(d.peerIds)?d.peerIds.slice():[];
   mySeat=d.seat;hostSeat=d.host||0;epoch=cli.epoch;
   saveTok(roomCode,d.tok);
   if(reconnecting){reconnecting=false;hideNet();toast(t('رجعت للطاولة','Back at the table'))}
@@ -2078,7 +2119,7 @@ function becomeHost(){
   isHost=true;hostSeat=V.me;mySeat=V.me;
   G=sn.G;
   const bots=(sn.bots||[]).slice(),botLv=(sn.botLv||[]).slice(),offs=(sn.off||[]).slice();
-  lobby={names:sn.names.slice(),toks:sn.toks.slice(),pids:(sn.pids||sn.names.map(()=>'')).slice(),conns:sn.names.map(()=>null),off:sn.names.map((_,i)=>i===V.me?false:offs[i]===undefined?true:!!offs[i]),away:sn.names.map((_,i)=>!!((sn.away||[])[i])),bots:sn.names.map((_,i)=>!!bots[i]),botLv:sn.names.map((_,i)=>botLv[i]||null)};
+  lobby={names:sn.names.slice(),toks:sn.toks.slice(),pids:(sn.pids||sn.names.map(()=>'')).slice(),peerIds:(sn.peerIds||sn.names.map(()=>'')).slice(),conns:sn.names.map(()=>null),off:sn.names.map((_,i)=>i===V.me?false:offs[i]===undefined?true:!!offs[i]),away:sn.names.map((_,i)=>!!((sn.away||[])[i])),bots:sn.names.map((_,i)=>!!bots[i]),botLv:sn.names.map((_,i)=>botLv[i]||null)};
   botLevel=sn.botLevel||botLevel;
   size=sn.size;roomCode=sn.code;epoch=sn.epoch+1;cli.epoch=epoch;
   SESSION=sn.session||{games:[]};ready=sn.ready||[];
@@ -2092,6 +2133,7 @@ function becomeHost(){
   });
 }
 function leaveTable(){
+  closeVoiceCalls();
   clearResume();
   leaving=true;
   if(isHost){lobby.conns.forEach(c=>{try{if(c&&c.open)c.send({t:'hostleft'})}catch(e){}})}
@@ -2355,7 +2397,7 @@ function viewFor(i){
     t:'state',gid:G.gid,me:i,n:G.n,host:hostSeat,succ:succSeat(),phase:G.phase,turn:G.turn,num:G.num,pile:G.pile.length,
     last:G.last?{p:G.last.p,count:G.last.count}:null,
     hand:me.hand.slice().sort((x,y)=>(y.b-x.b)||(y.a-x.a)),
-    players:G.players.map((p,k)=>({name:p.name,pid:(lobby.pids||[])[k]||'',count:p.hand.length,finished:p.finished,place:p.place,pending:p.pending,off:!!lobby.off[k],away:!!((lobby.away||[])[k])})),
+    players:G.players.map((p,k)=>({name:p.name,pid:(lobby.pids||[])[k]||'',callId:(lobby.peerIds||[])[k]||'',count:p.hand.length,finished:p.finished,place:p.place,pending:p.pending,off:!!lobby.off[k],away:!!((lobby.away||[])[k])})),
     reveal:G.reveal,log:G.log.slice(-40),ranking:G.ranking.slice(),
     rows:G.rows.map(r=>({num:r.num,count:r.count})),batches:G.batches.map(b=>({p:b.p,count:b.count})),passes:G.passes.slice(),
     ready:G.players.map((_,k)=>k===hostSeat||!!ready[k]||isBot(k)),
@@ -2377,7 +2419,7 @@ function broadcast(){
 function sendSnap(){
   const sc=succSeat();if(sc<0)return;
   const c=lobby.conns[sc];if(!c||!c.open)return;
-  try{c.send({t:'snap',s:{G,names:lobby.names,toks:lobby.toks,pids:lobby.pids,off:lobby.off,away:lobby.away,bots:lobby.bots,botLv:lobby.botLv,botLevel,size,code:roomCode,epoch,session:SESSION,ready,rvId,gidC,chatSeq}})}catch(e){}
+  try{c.send({t:'snap',s:{G,names:lobby.names,toks:lobby.toks,pids:lobby.pids,peerIds:lobby.peerIds,off:lobby.off,away:lobby.away,bots:lobby.bots,botLv:lobby.botLv,botLevel,size,code:roomCode,epoch,session:SESSION,ready,rvId,gidC,chatSeq}})}catch(e){}
 }
 /* مؤقّت الدور: المضيف فقط هو اللي بيحسبه وبيطبّق المهلة. */
 function armTurnTimer(){
@@ -2535,6 +2577,11 @@ function render(){
     return u.length===1?lvlName(u[0]):(LANG==='en'?'Mixed':'مختلط');
   })():t('طاولة ','Table ')+roomCode;
   $('#chatBtn').hidden=!!V.solo;
+  const callBtn=$('#callBtn');
+  if(callBtn){
+    callBtn.hidden=!!V.solo||netMode!=='online';
+    callBtn.onclick=toggleVoiceCalls;
+  }
   const pauseBtn=$('#pauseBtn');
   if(pauseBtn){pauseBtn.hidden=!V.solo;pauseBtn.textContent=soloPaused?t('استئناف','Resume'):t('إيقاف مؤقت','Pause')}
 
@@ -3508,7 +3555,7 @@ function startSolo(n,level,name){
   const names=[name,...pool];
   myName=name;isHost=true;mySeat=0;hostSeat=0;epoch=0;roomCode='BOT';size=n;botLevel=level;
   aborted=false;leaving=false;peer=null;V=null;lastSnap=null;prevHand=new Set();
-  lobby={names,conns:names.map(()=>null),toks:names.map(()=>rand(6)),off:names.map(()=>false),away:names.map(()=>false),bots:names.map((_,i)=>i>0),botLv:names.map((_,i)=>i>0?level:null),pids:names.map((_,i)=>i?'bot-'+i:myPid)};
+  lobby={names,conns:names.map(()=>null),toks:names.map(()=>rand(6)),off:names.map(()=>false),away:names.map(()=>false),peerIds:names.map(()=>''),bots:names.map((_,i)=>i>0),botLv:names.map((_,i)=>i>0?level:null),pids:names.map((_,i)=>i?'bot-'+i:myPid)};
   G=null;SESSION={games:[]};ready=[];
   startGame();
 }
@@ -3697,6 +3744,7 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('resize',syncCompactLayout);
 window.addEventListener('pagehide',saveResume);
 window.addEventListener('beforeunload',saveResume);
+window.addEventListener('pagehide',closeVoiceCalls);
 if(window.ResizeObserver)try{new ResizeObserver(syncCompactLayout).observe($('#game'))}catch(e){}
 initChat();
 applyS();
