@@ -713,6 +713,8 @@ body.tiny #hand{gap:4px;padding-top:4px}
 .sess-stats{flex:1;text-align:center;font-size:12.5px;line-height:1.5;min-width:0}
 .sess-stats{opacity:.92}
 .sess-chip{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 6px;background:rgba(246,239,220,.12);white-space:nowrap}
+.reward-card{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid rgba(217,169,60,.45);border-radius:12px;background:linear-gradient(110deg,rgba(217,169,60,.2),rgba(0,0,0,.2));margin:8px 0;font-size:12px}
+.reward-card b{font-size:17px;color:var(--brass)}.reward-card span{opacity:.9}.reward-card em{margin-inline-start:auto;color:#ffe08a;font-style:normal;font-weight:800}
 .sess-chip.p1{background:var(--brass);color:var(--ink)}
 .sess-chip.p2{background:#c8d0d8;color:#151515}
 .sess-chip.p3{background:#c9845a;color:#fff}
@@ -813,6 +815,7 @@ body.game-over .sweep-clone{display:none!important}
           <input id="roomIn" class="field" maxlength="8" placeholder="عشوائي" data-en-ph="Random" autocapitalize="characters" autocomplete="off" style="direction:ltr;text-align:center;letter-spacing:.15em">
         </div>
         <button id="createBtn" class="btn primary" type="button" data-en="Create new table">اعمل طاولة جديدة</button>
+        <button id="quickBtn" class="btn ghost" type="button" data-ar="⚡ لعب سريع" data-en="⚡ Quick Play">⚡ لعب سريع</button>
       </div>
 
       <div id="soloBox" class="panel" style="padding:31px;border:0;background:none;gap:12px;backdrop-filter:none" hidden>
@@ -956,7 +959,7 @@ const SEATC=['#E8B04B','#6FB1E0','#E07A6F','#7FD1A0','#C58BE0'];
 const seatColor=i=>SEATC[(((i|0)%5)+5)%5];
 const initial=n=>[...String(n||'?').trim()][0]||'?';
 const avHTML=(i,name,crown)=>`<span class="av" style="--c:${seatColor(i)}">${esc(initial(name))}${crown?'<i class="crown">👑</i>':''}</span>`;
-const hostId=(code,ep)=>ID_PREFIX+code+(ep?'-'+ep:'');
+const hostId=(code,ep)=>/^QM[2-5][A-F]$/.test(code)?code:ID_PREFIX+code+(ep?'-'+ep:'');
 
 /* =====================================================
    اللغة — عربي (RTL) / English (LTR)
@@ -1790,6 +1793,7 @@ const RULES=()=>LANG==='en'?`<h2>How to play</h2>
     if(v!==e.target.value)e.target.value=v;
   }));
   $('#createBtn').onclick=createRoom;
+  $('#quickBtn').onclick=quickPlay;
   $('#joinBtn').onclick=()=>joinRoom($('#codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g,''));
   function setNetMode(m){
     if(m==='lan'&&!lanAvailable())m='online';
@@ -1824,7 +1828,7 @@ const RULES=()=>LANG==='en'?`<h2>How to play</h2>
   $('#setHome').onclick=openSettings;
   $('#setBtn').onclick=openSettings;
   $('#pauseBtn').onclick=toggleSoloPause;
-  $('#lobBack').onclick=goHome;
+  $('#lobBack').onclick=()=>quickMatch?cancelQuick():goHome();
   document.addEventListener('click',function(e){
     if(e.target&&e.target.closest&&e.target.closest('#langBtn'))setLang(LANG==='en'?'ar':'en');
   });
@@ -1856,6 +1860,20 @@ function createRoom(){
   }else useLanTransport(false);
   requireTerms(doCreateRoom);
 }
+function quickPlay(){
+  const n=readName();if(!n)return;
+  if(!needPeer())return;
+  quickMatch=true;quickLetter=0;size=+document.querySelector('#sizeSeg .on').dataset.n;
+  customCode='QM'+size+String.fromCharCode(65+quickLetter);
+  myName=n;isHost=true;mySeat=0;hostSeat=0;epoch=0;
+  lobby={names:[n],conns:[null],toks:[rand(10)],off:[false],away:[false],pids:[myPid],peerIds:['']};
+  G=null;SESSION={games:[]};ready=[];showConnecting(customCode);openHostPeer();
+}
+function cancelQuick(){
+  if(!quickMatch)return;
+  quickMatch=false;clearTimeout(quickFillT);try{peer&&peer.destroy()}catch(e){}
+  peer=null;goHomeSoft();
+}
 function doCreateRoom(){
   const n=readName();if(!n)return;
   const cc=$('#roomIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -1873,6 +1891,20 @@ function openHostPeer(){
   attachHostPeer(hostId(roomCode,0),()=>{
     renderLobby(lobby.names,size,roomCode,hostSeat);
     if(netMode==='lan')showLanHostInfo(roomCode);
+    if(quickMatch){
+      clearTimeout(quickFillT);
+      quickFillT=setTimeout(()=>{
+        if(!quickMatch||G||lobby.names.length>=size)return;
+        while(lobby.names.length<size){
+          const i=lobby.names.length;
+          lobby.names.push((LANG==='en'?BOT_NAMES_EN:BOT_NAMES)[i%8]);
+          lobby.conns.push(null);lobby.toks.push(rand(6));lobby.off.push(false);lobby.away.push(false);
+          lobby.pids.push('quick-bot-'+i);lobby.peerIds.push('');lobby.bots=lobby.bots||[];lobby.bots.push(true);
+          lobby.botLv=lobby.botLv||[];lobby.botLv.push('medium');
+        }
+        quickMatch=false;renderLobby(lobby.names,size,roomCode,hostSeat);startGame();
+      },25000);
+    }
   });
 }
 function showLanHostInfo(code){
@@ -1899,6 +1931,14 @@ function attachHostPeer(id,onOpen){
   peer.on('error',e=>{
     if(e.type==='unavailable-id'){
       try{peer.destroy()}catch(_){}
+      if(quickMatch&&quickLetter===0){
+        const occupied=customCode;quickMatch=false;quickLetter=0;
+        netMode='online';useLanTransport(false);doJoinRoom(occupied);return;
+      }
+      if(quickMatch&&quickLetter<5){
+        quickLetter++;customCode='QM'+size+String.fromCharCode(65+quickLetter);
+        setTimeout(openHostPeer,120);return;
+      }
       if(G){abortUI(t('مقدرناش نفتح الطاولة من جديد','We could not reopen the table'));return}
       if(customCode){toast(t('الكود ده مستخدم دلوقتي — اختار كود تاني','That code is taken — choose another'));goHomeSoft();return}
       openHostPeer();return;
