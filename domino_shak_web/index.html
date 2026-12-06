@@ -113,7 +113,7 @@ h1,h2,.display{font-family:'Reem Kufi','Tajawal',sans-serif;font-weight:700}
 #opps.many .seat{min-width:0;max-width:none;flex:1 1 70px;padding:6px 4px}
 #opps.many .seat .minis{transform:scale(.85)}
 #table{
-  flex:1;min-height:calc(190px / var(--ui-zoom));margin:0 10px;border-radius:24px;border:9px solid var(--wood);
+  flex:1;min-height:0;margin:0 10px;border-radius:24px;border:9px solid var(--wood);
   background:radial-gradient(ellipse at 50% 40%,#2f6a53,var(--felt) 55%,var(--felt-d));
   box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 6px 20px rgba(0,0,0,.45);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 8px 46px;text-align:center;overflow:hidden;position:relative;
@@ -132,8 +132,6 @@ h1,h2,.display{font-family:'Reem Kufi','Tajawal',sans-serif;font-weight:700}
 .chip{width:42px;height:46px;border-radius:11px;border:2px solid transparent;background:var(--ivory);color:var(--ink);font:800 21px 'Tajawal',sans-serif}
 .chip.on{background:var(--brass);border-color:#fff3c9;transform:translateY(-3px)}
 #hand{--tw:42px;--th:80px;display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding-top:12px;min-height:60px}
-#hand.tight .tile{margin-inline-start:calc(var(--ov,0px) * -1)}
-#hand.tight{padding-inline-start:var(--ov,0px)}
 #hand.dense{--tw:36px;--th:68px;gap:6px}
 #hand .tile{cursor:pointer;transition:transform .12s}
 #hand.locked .tile{cursor:default}
@@ -241,7 +239,7 @@ h1,h2,.display{font-family:'Reem Kufi','Tajawal',sans-serif;font-weight:700}
 #chatBack[hidden]{display:none}
 .confetti{position:fixed;inset:0;right:auto;bottom:auto;width:calc(100vw / var(--ui-zoom));height:calc(100dvh / var(--ui-zoom));pointer-events:none;overflow:hidden;z-index:21}
 .confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(var(--fall,110vh)) rotate(720deg);opacity:0}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
 .chat-in[hidden]{display:none}
 .chat-in.rec{align-items:center}
@@ -284,8 +282,6 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 .seat .top .nm{min-width:0;max-width:78px}
 .seat.off{opacity:.6}
 .seat .offb{font-size:12px;color:#ff9a8c;font-weight:800}
-.seat .awayb{font-size:12px;color:#f0c96a;font-weight:800}
-body.compact .seat .awayb{font-size:11px}
 .seat.speaking .av{animation:speak .8s ease-in-out infinite}
 @keyframes speak{50%{box-shadow:0 0 0 6px rgba(217,169,60,.4)}}
 #myline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
@@ -638,66 +634,6 @@ html[dir="ltr"] .code,html[dir="ltr"] #claim b,html[dir="ltr"] .verdict b{
   html{scroll-behavior:auto}
 }
 
-/* ---------- compact game layout: short screens, high zoom, landscape ---------- */
-#game #me{flex:0 0 auto}
-body.compact #game .bar{padding:4px 10px;font-size:13px;gap:4px}
-body.compact #game .bar .grp{flex-wrap:nowrap;gap:4px}
-body.compact #roomTag{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.compact #game .bar button{padding:3px 7px;font-size:12px}
-body.compact #opps{padding:0 6px 4px;gap:6px}
-body.compact .seat{min-width:78px;max-width:110px;padding:4px 6px;border-radius:11px}
-body.compact .seat .nm{font-size:12.5px}
-body.compact .seat .minis{display:none}
-body.compact .seat .minis .tile{transform:scale(.8);transform-origin:top center}
-body.compact .seat .cnt{font-size:11px}
-body.compact .seat .st{min-height:13px;font-size:11px}
-body.compact #opps.many .seat{padding:4px 3px;flex-basis:58px}
-body.compact #table{padding:4px 6px 22px;gap:3px;border-width:6px;border-radius:18px}
-body.compact #claim{min-height:30px;gap:7px}
-body.compact #claim small{font-size:12px}
-body.compact #claim b{font-size:clamp(24px,7vw,34px)}
-body.compact #claim .muted{font-size:14px}
-body.compact #status{font-size:14px}
-body.compact #last{display:none}
-body.compact #oldrows{display:none}
-body.compact #board{min-height:38px;gap:4px 8px}
-body.compact .batch{padding:2px 5px 2px 11px}
-body.compact #hist{max-width:48%;font-size:10.5px}
-body.compact #hist.log-in-br{inset:6px 6px auto auto}
-body.compact #hist ul{max-height:1.9em;overflow:hidden}
-body.compact #hist li{padding-block:1px;white-space:nowrap}
-body.compact #hist li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.compact #hist .tg{display:none}
-body.compact .tile.sm{width:17px;height:32px}
-body.compact #me{padding:2px 6px calc(4px + env(safe-area-inset-bottom));gap:3px}
-body.compact #myline{font-size:12.5px}
-body.compact #picker{gap:3px}
-body.compact #picker span{font-size:12px}
-body.compact .chip{width:34px;height:36px;font-size:17px;border-radius:9px}
-body.compact #hand{--tw:34px;--th:64px;gap:4px;padding:8px 4px 0}
-body.compact #hand .tile.sel,body.compact #hand.live .tile.sel{transform:translateY(-10px)}
-body.compact .btn{height:42px;font-size:15px;border-radius:11px}
-body.compact #actions .btn{padding:0 8px}
-/* Very short viewports (high zoom or landscape): keep the table and the
-   players visible, and collapse only secondary text. */
-body.tiny #opps{flex:0 0 auto;flex-wrap:nowrap;max-height:50px;overflow:hidden;gap:4px;padding:0 4px 2px;scrollbar-width:none}
-body.tiny #opps::-webkit-scrollbar{display:none}
-body.tiny .seat{min-width:0;max-width:none;flex:1 1 0;min-height:0;padding:2px 3px;border-radius:9px}
-body.tiny .seat .top{flex-direction:column;gap:0}
-body.tiny .seat .av{width:18px;height:18px;font-size:10px}
-body.tiny .seat .nm{font-size:10.5px}
-body.tiny .seat .cnt{font-size:10px}
-body.tiny .seat .st{display:none}
-body.tiny #myline{display:none}
-body.tiny #picker span{display:none}
-body.tiny #picker{gap:2px}
-body.tiny .chip{width:26px;height:28px;font-size:14px}
-body.tiny .btn{height:36px;min-height:36px;font-size:13.5px}
-body.tiny #actions .btn{padding:0 6px}
-body.tiny #table{min-height:calc(150px / var(--ui-zoom))}
-body.tiny #me{gap:2px}
-body.tiny #hand{gap:4px;padding-top:4px}
-
 /* ---------- v1.0.11: session, timer, bots, side chat, recording ---------- */
 /* Session leaderboard */
 .sess-summary{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,rgba(217,169,60,.18),rgba(0,0,0,.22));border:1px solid rgba(233,196,106,.28);border-radius:14px;padding:10px 12px;text-align:start}
@@ -713,8 +649,6 @@ body.tiny #hand{gap:4px;padding-top:4px}
 .sess-stats{flex:1;text-align:center;font-size:12.5px;line-height:1.5;min-width:0}
 .sess-stats{opacity:.92}
 .sess-chip{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 6px;background:rgba(246,239,220,.12);white-space:nowrap}
-.reward-card{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid rgba(217,169,60,.45);border-radius:12px;background:linear-gradient(110deg,rgba(217,169,60,.2),rgba(0,0,0,.2));margin:8px 0;font-size:12px}
-.reward-card b{font-size:17px;color:var(--brass)}.reward-card span{opacity:.9}.reward-card em{margin-inline-start:auto;color:#ffe08a;font-style:normal;font-weight:800}
 .sess-chip.p1{background:var(--brass);color:var(--ink)}
 .sess-chip.p2{background:#c8d0d8;color:#151515}
 .sess-chip.p3{background:#c9845a;color:#fff}
@@ -815,7 +749,6 @@ body.game-over .sweep-clone{display:none!important}
           <input id="roomIn" class="field" maxlength="8" placeholder="عشوائي" data-en-ph="Random" autocapitalize="characters" autocomplete="off" style="direction:ltr;text-align:center;letter-spacing:.15em">
         </div>
         <button id="createBtn" class="btn primary" type="button" data-en="Create new table">اعمل طاولة جديدة</button>
-        <button id="quickBtn" class="btn ghost" type="button" data-ar="⚡ لعب سريع" data-en="⚡ Quick Play">⚡ لعب سريع</button>
       </div>
 
       <div id="soloBox" class="panel" style="padding:31px;border:0;background:none;gap:12px;backdrop-filter:none" hidden>
@@ -890,7 +823,7 @@ body.game-over .sweep-clone{display:none!important}
 
 <!-- ============ GAME ============ -->
 <main id="game" class="screen">
-  <div class="bar"><span id="roomTag"></span><div class="grp"><button id="pauseBtn" type="button" hidden data-ar="إيقاف مؤقت" data-en="Pause">إيقاف مؤقت</button><button id="callBtn" type="button" hidden data-ar="🎙️ اتصال" data-en="🎙️ Call">🎙️ اتصال</button><button id="chatBtn" type="button"><span data-en="Chat">دردشة</span><i id="chatBadge" hidden></i></button><button id="setBtn" type="button" data-en="Settings">إعدادات</button><button id="rulesBtn" type="button" data-en="Rules">القواعد</button></div></div>
+  <div class="bar"><span id="roomTag"></span><div class="grp"><button id="chatBtn" type="button"><span data-en="Chat">دردشة</span><i id="chatBadge" hidden></i></button><button id="setBtn" type="button" data-en="Settings">إعدادات</button><button id="rulesBtn" type="button" data-en="Rules">القواعد</button></div></div>
   <section id="logDockTop" class="logdock"></section>
   <section id="opps" aria-label="اللاعبين" data-en-aria="Players"></section>
   <section id="table" aria-live="polite">
@@ -939,7 +872,7 @@ body.game-over .sweep-clone{display:none!important}
    ثوابت وأدوات
    ===================================================== */
 const $=s=>document.querySelector(s);
-const APP_VERSION='1.1.0'; // حدّثه مع كل إصدار جديد في pubspec.yaml
+const APP_VERSION='1.0.12'; // حدّثه مع كل إصدار جديد في pubspec.yaml
 const NUMS=['صفرات','واحدات','اتنينات','تلاتات','أربعات','خمسات','ستات'];
 const ORD=['','الأول','التاني','التالت','الرابع','الخامس'];
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -947,8 +880,7 @@ const pcs=n=>LANG==='en'?(n===0?'no tiles':n===1?'1 tile':n===2?'2 tiles':n+' ti
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cleanName=s=>String(s||'').trim().replace(/\s+/g,' ').slice(0,14);
 const ID_PREFIX='dmnshk-';
-// Voice calls use this same STUN-only PeerJS mesh. TURN is intentionally not
-// bundled: symmetric NAT/CGNAT networks can fail until a TURN service is added.
+// لو الاتصال بيفشل بين بعض الشبكات ممكن تضيف سيرفر TURN هنا
 const PEER_OPTS={config:{iceServers:[
   {urls:'stun:stun.l.google.com:19302'},
   {urls:'stun:global.stun.twilio.com:3478'}
@@ -959,7 +891,7 @@ const SEATC=['#E8B04B','#6FB1E0','#E07A6F','#7FD1A0','#C58BE0'];
 const seatColor=i=>SEATC[(((i|0)%5)+5)%5];
 const initial=n=>[...String(n||'?').trim()][0]||'?';
 const avHTML=(i,name,crown)=>`<span class="av" style="--c:${seatColor(i)}">${esc(initial(name))}${crown?'<i class="crown">👑</i>':''}</span>`;
-const hostId=(code,ep)=>/^QM[2-5][A-F]$/.test(code)?code:ID_PREFIX+code+(ep?'-'+ep:'');
+const hostId=(code,ep)=>ID_PREFIX+code+(ep?'-'+ep:'');
 
 /* =====================================================
    اللغة — عربي (RTL) / English (LTR)
@@ -1151,7 +1083,7 @@ const tileEl=(t,num=null,cls='')=>`<div class="tile ${cls}">${tileInner(t,num)}<
    ===================================================== */
 let peer=null,hostConn=null,isHost=false;
 let myName='',roomCode='',size=4,mySeat=0;
-let lobby={names:[],conns:[],toks:[],off:[],away:[]};     // للـ Host فقط (conns[seat])
+let lobby={names:[],conns:[],toks:[],off:[]};     // للـ Host فقط (conns[seat])
 let G=null;                         // حالة اللعبة الكاملة (Host فقط)
 let rvId=0;                         // عداد الكشف (Host فقط)
 let V=null;                         // نسخة اللاعب من الحالة
@@ -1160,126 +1092,11 @@ let seenReveal=0,revealOpen=false,overOpen=false,aborted=false,revealTimer=null;
 let histOpen=false,chatOpen=false,unread=0,lastRows=0,chatSeq=0,chatModeBlocked=null;
 let chatLog=[];const lastChatAt={},bubbles={};
 let customCode='',lastSnap=null,prevHand=new Set(),rvTimers=[],gidC=0;
-let quickMatch=false,quickLetter=0,quickFillT=null;
 let botLevel='medium',botLevels=['medium','medium','medium'],botT=null,botKeyChecked=-1;
 let epoch=0,hostSeat=0,ready=[],SESSION={games:[]},autoT=null,hbTimer=null,snapPayload=null;
-let turnTimeoutT=null,turnStartT=null,turnClockT=null,turnArmKey='',moveUnlockT=null,fastBotMode=false,awayFreezeT=null,awayRemain=0,awayFrozenSeat=-1;
+let turnTimeoutT=null,turnStartT=null,turnClockT=null,turnArmKey='',moveUnlockT=null,fastBotMode=false;
 let cli={welcomed:false,tok:'',epoch:0,hostLeft:false,lostAt:0,tick:0,lastPong:0,rt:null,failTimer:null};
 let reconnecting=false,leaving=false,lastReveal=null,sweepClones=[],sweepGuard=null,voiceQ=[],wakeLock=null,probeEp=0,autoWarned=false,chatNewId=0,prevT=null,prevDrag=null,prevSwipeAt=0;
-let soloPaused=false;
-const REWARD_KEY='dmnshk-rewards-v1';
-function loadRewards(){
-  try{const r=JSON.parse(localStorage.getItem(REWARD_KEY)||'{}');return {
-    v:1,coins:Math.max(0,+r.coins||0),xp:Math.max(0,+r.xp||0),
-    level:Math.max(1,+r.level||1),streak:Math.max(0,+r.streak||0),
-    wins:Math.max(0,+r.wins||0),gids:Array.isArray(r.gids)?r.gids.slice(-80):[],
-    lastDay:r.lastDay||'',missions:r.missions&&typeof r.missions==='object'?r.missions:{}
-  }}catch(e){return {v:1,coins:0,xp:0,level:1,streak:0,wins:0,gids:[],lastDay:'',missions:{}}}
-}
-let rewards=loadRewards(),lastReward=null;
-function saveRewards(){try{localStorage.setItem(REWARD_KEY,JSON.stringify(rewards))}catch(e){}}
-function rewardNeed(){return rewards.level*100}
-function awardLocalRewards(v){
-  if(!v||v.phase!=='over'||!v.gid||rewards.gids.includes(v.gid))return;
-  const place=(v.ranking||[]).indexOf(v.me)+1;if(!place)return;
-  const today=new Date().toISOString().slice(0,10);
-  const won=place===1,base=won?100:Math.max(20,60-place*10);
-  const oldLevel=rewards.level;
-  rewards.coins+=won?25:8;rewards.xp+=base;rewards.wins+=won?1:0;
-  rewards.streak=won?(rewards.lastDay===today?rewards.streak+1:1):0;
-  rewards.lastDay=today;rewards.gids.push(v.gid);
-  while(rewards.xp>=rewardNeed()){rewards.xp-=rewardNeed();rewards.level++}
-  lastReward={coins:won?25:8,xp:base,won,levelUp:rewards.level>oldLevel};
-  saveRewards();SFX.coin();if(lastReward.levelUp)SFX.levelUp();
-}
-function rewardHTML(){
-  if(!lastReward)return '';
-  return `<div class="reward-card"><b>${lastReward.won?'🏆':'🪙'} +${trNum(lastReward.coins)}</b>
-    <span>${t('خبرة','XP')} +${trNum(lastReward.xp)} · ${t('المستوى','Level')} ${trNum(rewards.level)}</span>
-    ${lastReward.levelUp?`<em>${t('مستوى جديد!','Level up!')}</em>`:''}</div>`;
-}
-let voiceStream=null,voiceMuted=false,voiceCalls={},voiceAudio={},voiceCallBusy=false;
-function closeVoiceCalls(){
-  Object.values(voiceCalls).forEach(c=>{try{c.close()}catch(e){}});
-  voiceCalls={};
-  Object.values(voiceAudio).forEach(a=>{try{a.pause();a.src=''}catch(e){}});
-  voiceAudio={};
-  if(voiceStream){voiceStream.getTracks().forEach(t=>t.stop());voiceStream=null}
-  voiceCallBusy=false;voiceMuted=false;
-  const b=$('#callBtn');if(b){b.hidden=true;b.textContent=t('🎙️ اتصال','🎙️ Call')}
-}
-function handleVoiceCall(call){
-  if(!call||V?.solo)return;
-  voiceCalls[call.peer]=call;
-  call.on('stream',stream=>{
-    let a=voiceAudio[call.peer];
-    if(!a){a=new Audio();a.autoplay=true;voiceAudio[call.peer]=a}
-    a.srcObject=stream;
-  });
-  call.on('close',()=>{delete voiceCalls[call.peer];delete voiceAudio[call.peer]});
-  try{call.answer(voiceStream||undefined)}catch(e){}
-}
-async function toggleVoiceCalls(){
-  if(!V||V.solo||netMode!=='online'||typeof navigator.mediaDevices?.getUserMedia!=='function')return;
-  if(voiceStream){voiceMuted=!voiceMuted;voiceStream.getAudioTracks().forEach(t=>t.enabled=!voiceMuted);
-    const b=$('#callBtn');if(b)b.textContent=voiceMuted?t('🔇 فتح المايك','🔇 Unmute'):t('🎙️ كتم','🎙️ Mute');return}
-  try{voiceStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false})}
-  catch(e){toast(t('اسمح باستخدام المايك للاتصال الصوتي','Allow microphone access for voice calls'));return}
-  voiceCallBusy=true;
-  const me=V.me;
-  (V.players||[]).forEach((p,i)=>{
-    const id=p.callId;
-    if(i<=me||!id||id===peer?.id||Object.keys(voiceCalls).length>=4)return;
-    try{const c=peer.call(id,voiceStream,{metadata:{room:roomCode}});handleVoiceCall(c)}catch(e){}
-  });
-  const b=$('#callBtn');if(b)b.textContent=t('🎙️ كتم','🎙️ Mute');
-}
-const RESUME_KEY='dmnshk-resume-v1';
-function resumeLobbyData(){
-  return {
-    names:(lobby.names||[]).slice(),toks:(lobby.toks||[]).slice(),
-    off:(lobby.off||[]).slice(),away:(lobby.away||[]).slice(),
-    bots:(lobby.bots||[]).slice(),botLv:(lobby.botLv||[]).slice(),
-    pids:(lobby.pids||[]).slice(),peerIds:(lobby.peerIds||[]).slice()
-  };
-}
-function saveResume(){
-  if(!V||!G||leaving)return;
-  const data={v:1,at:Date.now(),mode:V.solo?'solo':isHost?'host':'client',
-    net:netMode,room:roomCode,name:myName,size,epoch,botLevel,session:SESSION};
-  if(isHost){data.G=G;data.lobby=resumeLobbyData();data.ready=ready.slice()}
-  else data.snap=snapPayload||null;
-  try{localStorage.setItem(RESUME_KEY,JSON.stringify(data))}catch(e){}
-}
-function loadResume(){
-  try{
-    const d=JSON.parse(localStorage.getItem(RESUME_KEY)||'null');
-    return d&&d.v===1&&Date.now()-(+d.at||0)<7*86400000?d:null;
-  }catch(e){return null}
-}
-function clearResume(){try{localStorage.removeItem(RESUME_KEY)}catch(e){}}
-function restoreResume(d){
-  if(!d)return;
-  clearResume();myName=d.name||myName;roomCode=d.room||'';size=d.size||4;epoch=d.epoch||0;botLevel=d.botLevel||'medium';SESSION=d.session||{games:[]};
-  if(d.mode==='client'){if(myName)$('#nameIn').value=myName;netMode=d.net||'online';useLanTransport(netMode==='lan');joinRoom(roomCode);return}
-  if(!d.G||!d.lobby)return;
-  netMode=d.net||'online';useLanTransport(netMode==='lan');
-  isHost=true;mySeat=0;hostSeat=0;G=d.G;
-  lobby={...d.lobby,conns:(d.lobby.names||[]).map(()=>null)};
-  ready=(d.ready||[]).slice();aborted=false;leaving=false;V=viewFor(hostSeat);
-  render();
-  if(d.mode==='solo'){botSchedule();return}
-  attachHostPeer(hostId(roomCode,epoch),()=>{broadcast()});
-}
-function offerResume(){
-  const d=loadResume();if(!d||location.search.includes('room='))return;
-  openOv(`<h2>${t('نكمل آخر لعبة؟','Resume your last game?')}</h2>
-    <p class="ugc-note">${t('فيه لعبة محفوظة من '+new Date(d.at).toLocaleString(),'A saved game is available from '+new Date(d.at).toLocaleString())}</p>
-    <button class="btn primary" id="resumeYes" type="button">${t('كمّل اللعبة','Resume game')}</button>
-    <button class="btn ghost" id="resumeNo" type="button">${t('لعبة جديدة','Start new game')}</button>`);
-  $('#resumeYes').onclick=()=>{closeOv();restoreResume(d)};
-  $('#resumeNo').onclick=()=>{closeOv();clearResume()};
-}
 const moveLockedNow=()=>!!(G&&G.phase==='play'&&G.moveReadyAt&&Date.now()<G.moveReadyAt);
 
 /* ---------- هوية مجهولة و أدوات السلامة ---------- */
@@ -1333,11 +1150,9 @@ function openTerms(){openOv(UGC_TERMS()+`<button class="btn primary" id="ovClose
 const LOG_POSITIONS=['in-br','in-bl','in-tr','in-tl','out-top','out-bottom'];
 const clampS=(v,d,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):d};
 const logPosValid=p=>LOG_POSITIONS.includes(p)?p:'in-br';
-let S={confirmDoubt:true,confirmPass:true,sound:true,vol:.7,calm:false,autoVoice:true,haptic:true,wake:true,showLog:true,logPos:'in-br',logOpacity:.84,zoom:1,turnTimer:false,turnSeconds:30,botDelay:false,spaceMic:true,spaceMode:'toggle',chatDock:'off',v:2};
-let migratedSettings=false;
+let S={confirmDoubt:true,confirmPass:true,sound:true,vol:.7,calm:false,autoVoice:true,haptic:true,wake:true,showLog:true,logPos:'in-br',logOpacity:.84,zoom:1,turnTimer:false,turnSeconds:30,botDelay:true,spaceMic:true,chatDock:'off'};
 try{
   const saved=JSON.parse(localStorage.getItem('dmnshk-set')||'{}');
-  const savedV=Math.max(0,Number(saved.v)||0);
   Object.assign(S,saved);
   if(!('calm' in saved)&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)S.calm=true;
   S.showLog=S.showLog!==false;
@@ -1346,16 +1161,11 @@ try{
   S.zoom=clampS(S.zoom,1,.75,1.4);
   S.turnTimer=S.turnTimer===true;
   S.turnSeconds=clampS(S.turnSeconds,30,30,300);
-  // v2: timer and the 3-second move pause are opt-in now.
-  if(savedV<2){S.turnTimer=false;S.botDelay=false;migratedSettings=true}
-  S.botDelay=S.botDelay===true;
+  S.botDelay=S.botDelay!==false;
   S.spaceMic=S.spaceMic!==false;
-  S.spaceMode=S.spaceMode==='hold'?'hold':'toggle';
   S.chatDock=['left','right'].includes(S.chatDock)?S.chatDock:'off';
-  S.v=2;
 }catch(e){}
 const saveS=()=>{try{localStorage.setItem('dmnshk-set',JSON.stringify(S))}catch(e){}};
-if(migratedSettings)saveS();
 function setZoom(v){
   const target=clampS(v,1,.75,1.4);
   const label=$('#sZoomVal');if(label)label.textContent=Math.round(target*100)+'%';
@@ -1364,7 +1174,6 @@ function setZoom(v){
   S.zoom=target;
   root.style.setProperty('--ui-zoom',css);
   root.style.zoom=css;
-  syncCompactLayout();
 }
 function applyLogPrefs(){
   const hist=$('#hist');if(!hist)return;
@@ -1415,86 +1224,6 @@ const applyS=()=>{
   applyLogPrefs();
   applyChatDock();
 };
-function syncCompactLayout(){
-  const g=$('#game');
-  if(!g||!g.classList.contains('on')){document.body.classList.remove('compact');document.body.classList.remove('tiny');return}
-  const h=g.clientHeight||0,w=g.clientWidth||0;
-  const z=clampS(S.zoom,1,.75,1.4);
-  // clientHeight is already divided by the zoom, so convert back to real
-  // device pixels before deciding how cramped the viewport actually is.
-  const dh=h*z,dw=w*z;
-  const table=$('#table');
-  const th=table?table.clientHeight:0;
-  const dth=th*z;
-  const on=document.body.classList.contains('compact');
-  // Hysteresis avoids a compact/normal feedback loop while the hand resizes.
-  const want=(h>0&&(dh<660||dw<380||dth<240));
-  const keep=(h>0&&(dh<760&&dw<410&&dth<270));
-  const next=on?keep:want;
-  if(next!==on)document.body.classList.toggle('compact',next);
-  // "tiny" is a second, more aggressive step for very short viewports
-  // (high content zoom, landscape phones). It only collapses secondary UI.
-  const tOn=document.body.classList.contains('tiny');
-  const tWant=(h>0&&(dh<520||dw<300));
-  const tKeep=(h>0&&(dh<600&&dw<330));
-  const tNext=tOn?tKeep:tWant;
-  if(tNext!==tOn)document.body.classList.toggle('tiny',tNext);
-  layoutHand();
-}
-/* Fit the hand into at most 2 rows (3 for very large hands) while keeping
-   readable, tappable tiles. Sorting is visual only; tile ids never change. */
-function layoutHand(){
-  const hnd=$('#hand');if(!hnd)return;
-  const n=hnd.querySelectorAll('.tile').length;
-  if(!n){hnd.style.removeProperty('--tw');hnd.style.removeProperty('--th');hnd.style.removeProperty('--ov');hnd.classList.remove('tight');return}
-  const game=$('#game');
-  const gameH=game?game.clientHeight:0;
-  const avail=Math.max(0,hnd.clientWidth-12);
-  const gap=4,ratio=80/42,naturalW=42;
-  const z=clampS(S.zoom,1,.75,1.4);
-  const minTw=28/z,minTh=52/z;
-  const maxHandH=(gameH||640)*0.26;
-  let best=null;
-  // Landscape phones are wide but very short: a single overlapping row keeps
-  // the table visible and the whole hand on screen without scrolling.
-  const landscapeTiny=document.body.classList.contains('tiny')&&game&&game.clientWidth>gameH&&n>10;
-  if(landscapeTiny){
-    const tw0=(avail-(n-1)*gap)/n;
-    let tw=Math.max(minTw,tw0);
-    const need=n*tw+(n-1)*gap-avail;
-    const ov=Math.max(0,Math.min(tw*.4,need/Math.max(1,n-1)));
-    const th=Math.max(minTh*.7,Math.min(tw*ratio,maxHandH));
-    best={tw,th,ov};
-  }
-  const startRows=n<=10?1:2;
-  for(let r=startRows;r<=3&&!best;r++){
-    const per=Math.ceil(n/r);
-    let tw=Math.min(naturalW,(avail-(per-1)*gap)/per);
-    let ov=0;
-    if(tw<minTw){
-      tw=minTw;
-      const need=per*tw+(per-1)*gap-avail;
-      ov=Math.max(0,Math.min(tw*.2,need/Math.max(1,per-1)));
-    }
-    let th=Math.min(tw*ratio,maxHandH/r-(r>1?gap:0));
-    if(th<minTh)continue;
-    best={tw,th,ov};
-    break;
-  }
-  if(!best){
-    const r=n<=10?1:3,per=Math.ceil(n/r);
-    let tw=Math.max(22/z,(avail-(per-1)*gap)/per);
-    let th=Math.min(tw*ratio,Math.max(42/z,maxHandH/r-(r>1?gap:0)));
-    const need=per*tw+(per-1)*gap-avail;
-    const ov=Math.max(0,Math.min(tw*.32,need/Math.max(1,per-1)));
-    best={tw,th,ov};
-  }
-  hnd.style.setProperty('--tw',best.tw.toFixed(1)+'px');
-  hnd.style.setProperty('--th',best.th.toFixed(1)+'px');
-  hnd.style.setProperty('--ov',best.ov.toFixed(1)+'px');
-  hnd.classList.toggle('tight',best.ov>=0.5);
-  hnd.classList.toggle('dense',best.tw<36);
-}
 
 /* ---------- الأصوات (مولّدة بالكود، من غير ملفات) ---------- */
 let suppressSfx=false;
@@ -1544,9 +1273,6 @@ const SFX=(()=>{
     sweep(){noise(.4,.5,0,900);tone(260,.35,'sine',.12,0,110)},
     leave(){tone(500,.14,'sine',.12,0,300)},
     join(){tone(600,.1,'sine',.15);tone(800,.12,'sine',.15,.1)},
-    coin(){tone(880,.08,'triangle',.18);tone(1320,.16,'triangle',.16,.08)},
-    levelUp(){[523,659,1047].forEach((f,i)=>tone(f,.18,'triangle',.2,i*.1))},
-    chest(){noise(.16,.3,0,1800);tone(392,.2,'triangle',.18,.08,784)},
     test(){tone(660,.1,'triangle',.2);tone(880,.14,'triangle',.2,.09)}
   };
 })();
@@ -1596,14 +1322,7 @@ function openSettings(){
         <label class="sw"><span>${lbl(['وقفة ٣ ثوانٍ بين الحركات','3-second pause between moves'])}</span><input type="checkbox" id="sBotDelay"${S.botDelay?' checked':''}></label>
       </div>`:''}
       <label class="sw"><span>${lbl(['التشغيل التلقائي للرسائل الصوتية','Auto-play voice messages'])}</span><input type="checkbox" id="sAV"${S.autoVoice?' checked':''}></label>
-      ${!mobileFeatureUI()?`<label class="sw"><span>${lbl(['مسافة لتسجيل رسالة صوتية','Spacebar to record a voice message'])}</span><input type="checkbox" id="sSpaceMic"${S.spaceMic?' checked':''}></label>
-      <div class="set-group" id="spaceModeOpts"${S.spaceMic?'':' hidden'}>
-        <label class="sw"><span>${lbl(['طريقة المسافة','Space behaviour'])}</span><select id="sSpaceMode">
-          <option value="toggle"${S.spaceMode==='toggle'?' selected':''}>${t('اضغط للبدء واضغط للإرسال','Press to start, press to send')}</option>
-          <option value="hold"${S.spaceMode==='hold'?' selected':''}>${t('اضغط باستمرار للتسجيل','Hold to record')}</option>
-        </select></label>
-        <div class="legend">${S.spaceMode==='hold'?t('اضغط باستمرار على المسافة وسجّل، وسيبها لما تخلص — الإرسال تلقائي.','Hold Space while you talk, release to send. Recording sends automatically.'):t('اضغط مسافة مرة لتبدأ التسجيل، واضغطها تاني للإرسال.','Press Space once to start recording, press again to send.')}</div>
-      </div>`:''}
+      <label class="sw"><span>${lbl(['مسافة لتسجيل رسالة صوتية','Spacebar to record a voice message'])}</span><input type="checkbox" id="sSpaceMic"${S.spaceMic?' checked':''}></label>
       <label class="sw"><span>${lbl(['الأصوات','Sound'])}</span><input type="checkbox" id="sSnd"${S.sound?' checked':''}></label>
       <div class="set-group" id="volOpts"${S.sound?'':' hidden'}>
         <label class="sw"><span>${lbl(['مستوى الصوت','Volume'])}</span><input type="range" id="sVol" min="0" max="100" value="${Math.round(S.vol*100)}"></label>
@@ -1634,11 +1353,6 @@ function openSettings(){
       <button class="ugc-act" id="sReports" type="button">${t('البلاغات','Reports')} (${trNum(reportsOutbox.length)})</button>
       <button class="ugc-act" id="sPrivacy" type="button">${t('الخصوصية','Privacy')}</button>
     </div>
-    <div class="ugc-row" style="justify-content:center;margin:8px 0 0">
-      <button class="ugc-act" id="rewardExport" type="button">${t('تصدير النسخة الاحتياطية','Export backup')}</button>
-      <button class="ugc-act" id="rewardImport" type="button">${t('استيراد نسخة','Import backup')}</button>
-      <input id="rewardFile" type="file" accept="application/json" hidden>
-    </div>
     ${inRoom?`<button class="btn danger" id="leaveBtn" type="button">${t('اخرج من الطاولة','Leave the table')}</button>`:''}
     <button class="btn primary" id="ovClose" type="button">${t('تمام','Done')}</button>
     <div class="legend" style="text-align:center;margin-top:10px">${t('الإصدار','Version')} ${APP_VERSION}</div>`,true);
@@ -1647,8 +1361,7 @@ function openSettings(){
   if($('#sTurnTimer'))$('#sTurnTimer').onchange=e=>{S.turnTimer=e.target.checked;saveS();$('#turnTimerOpts').hidden=!S.turnTimer;refreshTurnTimerSetting()};
   if($('#sTurnSec'))$('#sTurnSec').onchange=e=>{S.turnSeconds=clampS(e.target.value,30,30,300);saveS();refreshTurnTimerSetting()};
   if($('#sBotDelay'))$('#sBotDelay').onchange=e=>{S.botDelay=e.target.checked;saveS()};
-  if($('#sSpaceMic'))$('#sSpaceMic').onchange=e=>{S.spaceMic=e.target.checked;saveS();const o=$('#spaceModeOpts');if(o)o.hidden=!S.spaceMic};
-  if($('#sSpaceMode'))$('#sSpaceMode').onchange=e=>{S.spaceMode=e.target.value==='hold'?'hold':'toggle';saveS();const lg=e.target.closest('.set-group')&&e.target.closest('.set-group').querySelector('.legend');if(lg)lg.textContent=S.spaceMode==='hold'?t('اضغط باستمرار على المسافة وسجّل، وسيبها لما تخلص — الإرسال تلقائي.','Hold Space while you talk, release to send. Recording sends automatically.'):t('اضغط مسافة مرة لتبدأ التسجيل، واضغطها تاني للإرسال.','Press Space once to start recording, press again to send.')};
+  $('#sSpaceMic').onchange=e=>{S.spaceMic=e.target.checked;saveS()};
   if($('#sChatDock'))$('#sChatDock').onchange=e=>{S.chatDock=['left','right'].includes(e.target.value)?e.target.value:'off';saveS();applyS()};
   $('#sAV').onchange=e=>{S.autoVoice=e.target.checked;saveS();if(!S.autoVoice)voiceQ=[]};
   $('#sSnd').onchange=e=>{S.sound=e.target.checked;saveS();$('#volOpts').hidden=!S.sound;if(S.sound)SFX.test()};
@@ -1666,21 +1379,6 @@ function openSettings(){
   $('#sPrivacy').onclick=openPrivacy;
   $('#sBlocked').onclick=openBlocked;
   $('#sReports').onclick=openReports;
-  $('#rewardExport').onclick=()=>{
-    const blob=new Blob([JSON.stringify({v:1,rewards},null,2)],{type:'application/json'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='domino-shak-backup.json';a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),500);
-  };
-  $('#rewardImport').onclick=()=>$('#rewardFile').click();
-  $('#rewardFile').onchange=e=>{
-    const f=e.target.files&&e.target.files[0];if(!f)return;
-    const r=new FileReader();r.onload=()=>{try{
-      const x=JSON.parse(r.result);if(!x||!x.rewards)throw Error();
-      rewards=Object.assign(loadRewards(),x.rewards,{gids:Array.isArray(x.rewards.gids)?x.rewards.gids.slice(-80):[]});
-      saveRewards();lastReward=null;toast(t('تم استيراد النسخة الاحتياطية','Backup imported'));openSettings();
-    }catch(_){toast(t('النسخة الاحتياطية غير صالحة','Invalid backup'))}};
-    r.readAsText(f);
-  };
   if(inRoom)$('#leaveBtn').onclick=()=>ask(t('متأكد إنك عايز تخرج من الطاولة؟','Leave the table?'),t('أيوه، اخرج','Yes, leave'),leaveTable);
 }
 function openBlocked(){
@@ -1733,7 +1431,7 @@ function show(id){
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 function openOv(html,dismiss){$('#overlay').innerHTML=`<div class="ov"${dismiss?' data-dismiss="1"':''}><div class="card">${html}</div></div>`;$('#overlay').classList.add('on');applyI18n($('#overlay'))}
-function closeOv(){document.querySelectorAll('.confetti').forEach(el=>el.remove());$('#overlay').classList.remove('on');$('#overlay').innerHTML='';revealOpen=false;overOpen=false;clearTimeout(revealTimer);rvTimers.forEach(clearTimeout);rvTimers=[];clearSweep()}
+function closeOv(){$('#overlay').classList.remove('on');$('#overlay').innerHTML='';revealOpen=false;overOpen=false;clearTimeout(revealTimer);rvTimers.forEach(clearTimeout);rvTimers=[];clearSweep()}
 
 /* =====================================================
    رابط دعوة: اختيار التطبيق أم الموقع
@@ -1848,7 +1546,6 @@ const RULES=()=>LANG==='en'?`<h2>How to play</h2>
     if(v!==e.target.value)e.target.value=v;
   }));
   $('#createBtn').onclick=createRoom;
-  $('#quickBtn').onclick=quickPlay;
   $('#joinBtn').onclick=()=>joinRoom($('#codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g,''));
   function setNetMode(m){
     if(m==='lan'&&!lanAvailable())m='online';
@@ -1882,14 +1579,12 @@ const RULES=()=>LANG==='en'?`<h2>How to play</h2>
   $('#privacyHome').onclick=openPrivacy;
   $('#setHome').onclick=openSettings;
   $('#setBtn').onclick=openSettings;
-  $('#pauseBtn').onclick=toggleSoloPause;
-  $('#lobBack').onclick=()=>quickMatch?cancelQuick():goHome();
+  $('#lobBack').onclick=goHome;
   document.addEventListener('click',function(e){
     if(e.target&&e.target.closest&&e.target.closest('#langBtn'))setLang(LANG==='en'?'ar':'en');
   });
   // initial language pass
   applyDir();updateLangBtn();applyI18n(document);
-  offerResume();
 })();
 
 function readName(){
@@ -1915,20 +1610,6 @@ function createRoom(){
   }else useLanTransport(false);
   requireTerms(doCreateRoom);
 }
-function quickPlay(){
-  const n=readName();if(!n)return;
-  if(!needPeer())return;
-  quickMatch=true;quickLetter=0;size=+document.querySelector('#sizeSeg .on').dataset.n;
-  customCode='QM'+size+String.fromCharCode(65+quickLetter);
-  myName=n;isHost=true;mySeat=0;hostSeat=0;epoch=0;
-  lobby={names:[n],conns:[null],toks:[rand(10)],off:[false],away:[false],pids:[myPid],peerIds:['']};
-  G=null;SESSION={games:[]};ready=[];showConnecting(customCode);openHostPeer();
-}
-function cancelQuick(){
-  if(!quickMatch)return;
-  quickMatch=false;clearTimeout(quickFillT);try{peer&&peer.destroy()}catch(e){}
-  peer=null;goHomeSoft();
-}
 function doCreateRoom(){
   const n=readName();if(!n)return;
   const cc=$('#roomIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -1937,7 +1618,7 @@ function doCreateRoom(){
   customCode=cc;
   myName=n;isHost=true;mySeat=0;hostSeat=0;epoch=0;
   size=+document.querySelector('#sizeSeg .on').dataset.n;
-  lobby={names:[n],conns:[null],toks:[rand(10)],off:[false],away:[false],pids:[myPid],peerIds:[peer&&peer.id||'']};
+  lobby={names:[n],conns:[null],toks:[rand(10)],off:[false],pids:[myPid]};
   G=null;SESSION={games:[]};ready=[];
   openHostPeer();
 }
@@ -1946,20 +1627,6 @@ function openHostPeer(){
   attachHostPeer(hostId(roomCode,0),()=>{
     renderLobby(lobby.names,size,roomCode,hostSeat);
     if(netMode==='lan')showLanHostInfo(roomCode);
-    if(quickMatch){
-      clearTimeout(quickFillT);
-      quickFillT=setTimeout(()=>{
-        if(!quickMatch||G||lobby.names.length>=size)return;
-        while(lobby.names.length<size){
-          const i=lobby.names.length;
-          lobby.names.push((LANG==='en'?BOT_NAMES_EN:BOT_NAMES)[i%8]);
-          lobby.conns.push(null);lobby.toks.push(rand(6));lobby.off.push(false);lobby.away.push(false);
-          lobby.pids.push('quick-bot-'+i);lobby.peerIds.push('');lobby.bots=lobby.bots||[];lobby.bots.push(true);
-          lobby.botLv=lobby.botLv||[];lobby.botLv.push('medium');
-        }
-        quickMatch=false;renderLobby(lobby.names,size,roomCode,hostSeat);startGame();
-      },25000);
-    }
   });
 }
 function showLanHostInfo(code){
@@ -1974,7 +1641,6 @@ function showLanHostInfo(code){
 }
 function attachHostPeer(id,onOpen){
   peer=new Peer(id,PEER_OPTS);
-  peer.on('call',handleVoiceCall);
   peer.on('open',()=>{if(onOpen)onOpen();startHeartbeat()});
   peer.on('connection',conn=>{
     conn._seen=Date.now();
@@ -1986,14 +1652,6 @@ function attachHostPeer(id,onOpen){
   peer.on('error',e=>{
     if(e.type==='unavailable-id'){
       try{peer.destroy()}catch(_){}
-      if(quickMatch&&quickLetter===0){
-        const occupied=customCode;quickMatch=false;quickLetter=0;
-        netMode='online';useLanTransport(false);doJoinRoom(occupied);return;
-      }
-      if(quickMatch&&quickLetter<5){
-        quickLetter++;customCode='QM'+size+String.fromCharCode(65+quickLetter);
-        setTimeout(openHostPeer,120);return;
-      }
       if(G){abortUI(t('مقدرناش نفتح الطاولة من جديد','We could not reopen the table'));return}
       if(customCode){toast(t('الكود ده مستخدم دلوقتي — اختار كود تاني','That code is taken — choose another'));goHomeSoft();return}
       openHostPeer();return;
@@ -2015,36 +1673,12 @@ function startHeartbeat(){
     }
   },4000);
 }
-function setAway(hidden){
-  hidden=!!hidden;
-  if(aborted||leaving||!V||V.solo)return;
-  if(isHost){
-    if(!lobby.away)lobby.away=[];
-    if(lobby.away[hostSeat]===hidden)return;
-    lobby.away[hostSeat]=hidden;
-    if(G)broadcast();
-    else broadcastLobby();
-  }else if(hostConn&&hostConn.open){
-    try{hostConn.send({t:'away',on:hidden})}catch(e){}
-  }
-}
 function hostData(conn,d){
   if(!d||typeof d!=='object')return;
   conn._seen=Date.now();
   if(d.t==='ping'){try{conn.send({t:'pong'})}catch(e){}return}
   if(d.t==='join'){handleJoin(conn,d);return}
   if(d.t==='bye'){hostClosed(conn);return}
-  if(d.t==='away'){
-    if(conn.seat!==undefined&&lobby.conns[conn.seat]===conn){
-      const v=!!(d.on!==undefined?d.on:d.v);
-      if(!lobby.away)lobby.away=[];
-      if(lobby.away[conn.seat]!==v){
-        lobby.away[conn.seat]=v;
-        if(G)broadcast();else broadcastLobby();
-      }
-    }
-    return;
-  }
   if(d.t==='typing'){hostTyping(conn,!!d.on);return}
   if(conn.seat!==undefined&&lobby.conns[conn.seat]===conn)hostAct(conn.seat,d);
 }
@@ -2064,11 +1698,9 @@ function handleJoin(conn,d){
     const old=lobby.conns[seat];
     if(old&&old!==conn){old._gone=true;try{old.close()}catch(e){}}
     lobby.conns[seat]=conn;conn.seat=seat;conn._seen=Date.now();
-    const was=lobby.off[seat];lobby.off[seat]=false;if(lobby.away)lobby.away[seat]=false;
+    const was=lobby.off[seat];lobby.off[seat]=false;
     if(pid)lobby.pids[seat]=pid;
-    if(!lobby.peerIds)lobby.peerIds=[];
-    lobby.peerIds[seat]=conn.peer;
-    conn.send({t:'welcome',seat,tok:lobby.toks[seat],epoch,host:hostSeat,pid:myPid,pids:lobby.pids,peerIds:lobby.peerIds});
+    conn.send({t:'welcome',seat,tok:lobby.toks[seat],epoch,host:hostSeat,pid:myPid,pids:lobby.pids});
     SFX.join();
     if(G){sysMsg(lobby.names[seat]+(was?t(' رجع للطاولة',' came back to the table'):t(' دخل تاني',' rejoined')));broadcast()}else broadcastLobby();
     return;
@@ -2077,7 +1709,7 @@ function handleJoin(conn,d){
   if(lobby.names.length>=size){conn.send({t:'full'});setTimeout(()=>{try{conn.close()}catch(e){}},400);return}
   seat=lobby.names.length;
   const tok=rand(10);
-  lobby.names.push(uniqueName(name));lobby.conns.push(conn);lobby.toks.push(tok);lobby.off.push(false);lobby.away.push(false);if(!lobby.peerIds)lobby.peerIds=[];lobby.peerIds.push(conn.peer);
+  lobby.names.push(uniqueName(name));lobby.conns.push(conn);lobby.toks.push(tok);lobby.off.push(false);
   lobby.pids.push(pid||('u-'+rand(6)));
   conn.seat=seat;
   conn.send({t:'welcome',seat,tok,epoch,host:hostSeat,pid:myPid,pids:lobby.pids});
@@ -2091,12 +1723,12 @@ function hostClosed(conn){
   const seat=conn.seat;
   if(lobby.conns[seat]!==conn)return;
   if(!G){
-    lobby.names.splice(seat,1);lobby.conns.splice(seat,1);lobby.toks.splice(seat,1);lobby.off.splice(seat,1);lobby.away.splice(seat,1);if(lobby.pids)lobby.pids.splice(seat,1);
+    lobby.names.splice(seat,1);lobby.conns.splice(seat,1);lobby.toks.splice(seat,1);lobby.off.splice(seat,1);if(lobby.pids)lobby.pids.splice(seat,1);
     lobby.conns.forEach((c,k)=>{if(c){c.seat=k;if(c.open)c.send({t:'welcome',seat:k,tok:lobby.toks[k],epoch,host:hostSeat,pid:myPid,pids:lobby.pids})}});
     broadcastLobby();
     return;
   }
-  lobby.conns[seat]=null;lobby.off[seat]=true;if(lobby.away)lobby.away[seat]=false;
+  lobby.conns[seat]=null;lobby.off[seat]=true;
   SFX.leave();
   sysMsg(lobby.names[seat]+t(' فصل من الطاولة',' disconnected from the table'));
   broadcast();
@@ -2136,7 +1768,6 @@ function ensurePeer(cb){
   if(peer&&!peer.destroyed&&!peer.disconnected&&peer.open){cb();return}
   try{peer&&peer.destroy()}catch(e){}
   peer=new Peer(PEER_OPTS);
-  peer.on('call',handleVoiceCall);
   peer.once('open',cb);
   peer.on('disconnected',()=>{try{if(peer&&!peer.destroyed)peer.reconnect()}catch(e){}});
   peer.on('error',e=>{
@@ -2176,7 +1807,7 @@ function clientData(d){
 function onWelcome(d){
   clearTimeout(cli.failTimer);clearTimeout(cli.rt);
   cli.welcomed=true;cli.tok=d.tok;cli.epoch=d.epoch||0;cli.hostLeft=false;
-  hostPid=d.pid||'';seatPids=Array.isArray(d.pids)?d.pids.slice():[];cli.peerIds=Array.isArray(d.peerIds)?d.peerIds.slice():[];
+  hostPid=d.pid||'';seatPids=Array.isArray(d.pids)?d.pids.slice():[];
   mySeat=d.seat;hostSeat=d.host||0;epoch=cli.epoch;
   saveTok(roomCode,d.tok);
   if(reconnecting){reconnecting=false;hideNet();toast(t('رجعت للطاولة','Back at the table'))}
@@ -2214,7 +1845,7 @@ function becomeHost(){
   isHost=true;hostSeat=V.me;mySeat=V.me;
   G=sn.G;
   const bots=(sn.bots||[]).slice(),botLv=(sn.botLv||[]).slice(),offs=(sn.off||[]).slice();
-  lobby={names:sn.names.slice(),toks:sn.toks.slice(),pids:(sn.pids||sn.names.map(()=>'')).slice(),peerIds:(sn.peerIds||sn.names.map(()=>'')).slice(),conns:sn.names.map(()=>null),off:sn.names.map((_,i)=>i===V.me?false:offs[i]===undefined?true:!!offs[i]),away:sn.names.map((_,i)=>!!((sn.away||[])[i])),bots:sn.names.map((_,i)=>!!bots[i]),botLv:sn.names.map((_,i)=>botLv[i]||null)};
+  lobby={names:sn.names.slice(),toks:sn.toks.slice(),pids:(sn.pids||sn.names.map(()=>'')).slice(),conns:sn.names.map(()=>null),off:sn.names.map((_,i)=>i===V.me?false:offs[i]===undefined?true:!!offs[i]),bots:sn.names.map((_,i)=>!!bots[i]),botLv:sn.names.map((_,i)=>botLv[i]||null)};
   botLevel=sn.botLevel||botLevel;
   size=sn.size;roomCode=sn.code;epoch=sn.epoch+1;cli.epoch=epoch;
   SESSION=sn.session||{games:[]};ready=sn.ready||[];
@@ -2228,8 +1859,6 @@ function becomeHost(){
   });
 }
 function leaveTable(){
-  closeVoiceCalls();
-  clearResume();
   leaving=true;
   if(isHost){lobby.conns.forEach(c=>{try{if(c&&c.open)c.send({t:'hostleft'})}catch(e){}})}
   else{try{if(hostConn&&hostConn.open)hostConn.send({t:'bye'})}catch(e){}}
@@ -2302,8 +1931,6 @@ function startWithBots(){
       lobby.conns.push(null);
       lobby.toks.push(rand(10));
       lobby.off.push(false);
-      if(!lobby.away)lobby.away=[];
-      lobby.away.push(false);
       if(!lobby.pids)lobby.pids=[];
       lobby.pids.push('bot-'+seat);
     }
@@ -2406,7 +2033,6 @@ function nextTurn(from){
 }
 
 function doPlay(seat,ids,num){
-  if(soloPaused)return;
   if(moveLockedNow()&&!fastBotMode)return;
   const p=G.players[seat];
   if(!p||seat!==G.turn||p.finished||!Array.isArray(ids)||!ids.length)return;
@@ -2432,7 +2058,6 @@ function doPlay(seat,ids,num){
 }
 
 function doDoubt(seat){
-  if(soloPaused)return;
   if(moveLockedNow()&&!fastBotMode)return;
   const p=G.players[seat];
   if(!p||!G.last||p.finished||seat===G.last.p)return;
@@ -2462,7 +2087,6 @@ function doDoubt(seat){
 }
 
 function doPass(seat){
-  if(soloPaused)return;
   if(moveLockedNow()&&!fastBotMode)return;
   const p=G.players[seat];
   if(!p||seat!==G.turn||p.finished||!G.last||G.num===null)return;
@@ -2492,7 +2116,7 @@ function viewFor(i){
     t:'state',gid:G.gid,me:i,n:G.n,host:hostSeat,succ:succSeat(),phase:G.phase,turn:G.turn,num:G.num,pile:G.pile.length,
     last:G.last?{p:G.last.p,count:G.last.count}:null,
     hand:me.hand.slice().sort((x,y)=>(y.b-x.b)||(y.a-x.a)),
-    players:G.players.map((p,k)=>({name:p.name,pid:(lobby.pids||[])[k]||'',callId:(lobby.peerIds||[])[k]||'',count:p.hand.length,finished:p.finished,place:p.place,pending:p.pending,off:!!lobby.off[k],away:!!((lobby.away||[])[k])})),
+    players:G.players.map((p,k)=>({name:p.name,pid:(lobby.pids||[])[k]||'',count:p.hand.length,finished:p.finished,place:p.place,pending:p.pending,off:!!lobby.off[k]})),
     reveal:G.reveal,log:G.log.slice(-40),ranking:G.ranking.slice(),
     rows:G.rows.map(r=>({num:r.num,count:r.count})),batches:G.batches.map(b=>({p:b.p,count:b.count})),passes:G.passes.slice(),
     ready:G.players.map((_,k)=>k===hostSeat||!!ready[k]||isBot(k)),
@@ -2514,52 +2138,35 @@ function broadcast(){
 function sendSnap(){
   const sc=succSeat();if(sc<0)return;
   const c=lobby.conns[sc];if(!c||!c.open)return;
-  try{c.send({t:'snap',s:{G,names:lobby.names,toks:lobby.toks,pids:lobby.pids,peerIds:lobby.peerIds,off:lobby.off,away:lobby.away,bots:lobby.bots,botLv:lobby.botLv,botLevel,size,code:roomCode,epoch,session:SESSION,ready,rvId,gidC,chatSeq}})}catch(e){}
+  try{c.send({t:'snap',s:{G,names:lobby.names,toks:lobby.toks,pids:lobby.pids,off:lobby.off,bots:lobby.bots,botLv:lobby.botLv,botLevel,size,code:roomCode,epoch,session:SESSION,ready,rvId,gidC,chatSeq}})}catch(e){}
 }
 /* مؤقّت الدور: المضيف فقط هو اللي بيحسبه وبيطبّق المهلة. */
 function armTurnTimer(){
-  if(!G){clearTimeout(turnTimeoutT);clearTimeout(turnStartT);clearTimeout(awayFreezeT);turnArmKey='';return}
-  if(soloPaused){clearTimeout(turnTimeoutT);clearTimeout(turnStartT);clearTimeout(awayFreezeT);G.turnEnd=null;turnArmKey='';return}
-  const awayNow=!!((lobby.away||[])[G.turn]);
-  const key=[G.gid,G.phase,G.logN,G.turn,hostSeat,S.turnTimer,S.turnSeconds,S.botDelay,awayNow].join(':');
+  if(!G){clearTimeout(turnTimeoutT);clearTimeout(turnStartT);turnArmKey='';return}
+  const key=[G.gid,G.phase,G.logN,G.turn,hostSeat,S.turnTimer,S.turnSeconds,S.botDelay].join(':');
   if(key===turnArmKey)return;
   turnArmKey=key;
-  clearTimeout(turnTimeoutT);clearTimeout(turnStartT);clearTimeout(awayFreezeT);
-  if(G.phase!=='play'||!S.turnTimer){G.turnEnd=null;awayRemain=0;awayFrozenSeat=-1;return}
+  clearTimeout(turnTimeoutT);clearTimeout(turnStartT);
+  G.turnEnd=null;
+  if(G.phase!=='play'||!S.turnTimer)return;
   const seat=G.turn,p=G.players[seat];
-  if(!p||p.finished||!p.hand.length){G.turnEnd=null;return}
+  if(!p||p.finished||!p.hand.length)return;
   const fire=()=>{
     if(!G||G.phase!=='play'||G.turn!==seat||key!==turnArmKey)return;
     if(revealOpen){turnTimeoutT=setTimeout(fire,600);return}
     autoAct(seat,true);
   };
-  const begin=(remaining)=>{
+  const begin=()=>{
     if(!G||G.phase!=='play'||G.turn!==seat||key!==turnArmKey)return;
-    if(revealOpen){turnStartT=setTimeout(()=>begin(remaining),400);return}
-    const sec=remaining?Math.max(1,Math.ceil(remaining/1000)):clampS(S.turnSeconds,30,30,300);
+    if(revealOpen){turnStartT=setTimeout(begin,400);return}
+    const sec=clampS(S.turnSeconds,30,30,300);
     G.moveReadyAt=0;                         // الوقفة خلصت: ما يفضلش مؤقّت قديم يظهر مع مؤقّت الدور
     G.turnEnd=Date.now()+sec*1000;
     turnTimeoutT=setTimeout(fire,sec*1000);
   };
-  if(awayNow){
-    // Freeze the turn while the player is away, but never stall the table:
-    // after one minute the normal timeout/auto-play takes over again.
-    awayFrozenSeat=seat;
-    awayRemain=G.turnEnd?Math.max(0,G.turnEnd-Date.now()):0;
-    G.turnEnd=null;
-    awayFreezeT=setTimeout(()=>{
-      if(!G||G.phase!=='play'||G.turn!==seat)return;
-      if(!((lobby.away||[])[seat]))return;
-      if(S.turnTimer)begin();
-      else autoAct(seat,true);
-    },60000);
-    return;
-  }
-  const resume=awayFrozenSeat===seat&&awayRemain>0?awayRemain:0;
-  awayFrozenSeat=-1;awayRemain=0;
   const pause=Math.max(0,(G.moveReadyAt||0)-Date.now());
-  if(pause){turnStartT=setTimeout(()=>{begin(resume);broadcast()},pause+50)}
-  else begin(resume);
+  if(pause){turnStartT=setTimeout(()=>{begin();broadcast()},pause+50)}
+  else begin();
 }
 function refreshTurnTimerSetting(){
   if(!G||!isHost)return;
@@ -2586,7 +2193,6 @@ function updateMoveClock(){
 }
 function scheduleMoveUnlock(){
   clearTimeout(moveUnlockT);
-  if(soloPaused)return;
   const left=moveLockLeft();
   if(!left)return;
   moveUnlockT=setTimeout(()=>{
@@ -2601,14 +2207,13 @@ setInterval(updateMoveClock,250);
 /* لو صاحب الدور فاصل: دوره بيتلعب أوتوماتيك بعد ١٥ ثانية */
 function scheduleAuto(){
   clearTimeout(autoT);
-  if(!G||G.phase!=='play'||S.turnTimer||soloPaused)return;
+  if(!G||G.phase!=='play'||S.turnTimer)return;
   const t=G.turn;
   if(!lobby.off[t])return;
   if(lobby.off.filter(o=>!o).length<2)return;
   autoT=setTimeout(()=>autoMove(t),15000);
 }
 function autoAct(seat,timedOut){
-  if(soloPaused)return;
   if(!G||G.phase!=='play'||G.turn!==seat)return;
   const p=G.players[seat];
   if(!p||p.finished||!p.hand.length)return;
@@ -2642,7 +2247,7 @@ function rematch(){
   if(live.length<lobby.names.length){
     const names=live.map(i=>lobby.names[i]),toks=live.map(i=>lobby.toks[i]),conns=live.map(i=>lobby.conns[i]),pids=live.map(i=>(lobby.pids||[])[i]||'');
     hostSeat=live.indexOf(hostSeat);
-    lobby={names,toks,conns,pids,off:names.map(()=>false),away:names.map(()=>false)};
+    lobby={names,toks,conns,pids,off:names.map(()=>false)};
     size=names.length;
     lobby.conns.forEach((c,k)=>{if(c){c.seat=k;if(c.open)c.send({t:'welcome',seat:k,tok:lobby.toks[k],epoch,host:hostSeat,pid:myPid,pids:lobby.pids})}});
   }
@@ -2658,7 +2263,6 @@ function render(){
   if(V.reveal&&V.reveal.id!==seenReveal)captureBoard();
   show('game');
   syncChatMode();
-  syncCompactLayout();
   const me=V.me,P=V.players,n=P.length,mp=P[me];
   seatPids=P.map(p=>p.pid||'');
   const playing=V.phase==='play';
@@ -2672,13 +2276,6 @@ function render(){
     return u.length===1?lvlName(u[0]):(LANG==='en'?'Mixed':'مختلط');
   })():t('طاولة ','Table ')+roomCode;
   $('#chatBtn').hidden=!!V.solo;
-  const callBtn=$('#callBtn');
-  if(callBtn){
-    callBtn.hidden=!!V.solo||netMode!=='online';
-    callBtn.onclick=toggleVoiceCalls;
-  }
-  const pauseBtn=$('#pauseBtn');
-  if(pauseBtn){pauseBtn.hidden=!V.solo;pauseBtn.textContent=soloPaused?t('استئناف','Resume'):t('إيقاف مؤقت','Pause')}
 
   // أصوات وحركات حسب التغيير من آخر حالة
   const snap=lastSnap;
@@ -2702,11 +2299,11 @@ function render(){
     const spid=p.pid||'';
     const sTools=(!V.solo&&i!==me&&spid&&spid!==myPid)
       ?`<div class="ugc-row ugc-tools"><button class="ugc-act" type="button" data-seat-report="${esc(spid)}" data-sname="${esc(p.name)}">🚩</button><button class="ugc-act danger" type="button" data-seat-block="${esc(spid)}" data-bname="${esc(p.name)}">🚫</button></div>`:'';
-    o+=`<div class="seat${turn?' turn':''}${p.finished?' done':''}${p.off?' off':''}${p.away?' away':''}${spk?' speaking':''}" data-seat="${i}">
+    o+=`<div class="seat${turn?' turn':''}${p.finished?' done':''}${p.off?' off':''}${spk?' speaking':''}" data-seat="${i}">
       ${bubHTML(i)}<div class="top">${avHTML(i,p.name,V.host===i)}<div class="nm">${esc(p.name)}</div></div>
       <div class="minis">${'<i class="tile back mini"></i>'.repeat(Math.min(p.count,14))}</div>
       <div class="cnt">${p.count?pcs(p.count):'—'}</div>
-      <div class="st">${p.off?`<span class="offb">${t('فاصل','offline')}</span>`:p.away?`<span class="awayb">${t('بعيد 💤','away 💤')}</span>`:st}</div>${sTools}</div>`;
+      <div class="st">${p.off?`<span class="offb">${t('فاصل','offline')}</span>`:st}</div>${sTools}</div>`;
   }
   $('#opps').innerHTML=o;
   $('#opps').className=n>=5?'many':'';
@@ -2723,7 +2320,7 @@ function render(){
   let status;
   if(!playing)status=t('اللعبة خلصت','Game over');
   else if(myTurn)status=V.num===null?t('دورك — اختار رقم وانزل','Your turn — choose a number and play'):V.last&&V.last.p===me?t('دورك — كمّل على ','Your turn — continue at ')+numWord(V.num)+t(' أو تخطّى',' or pass'):t('دورك — انزل على ','Your turn — play on ')+numWord(V.num)+t(' أو شك أو تخطّى',' or doubt or pass');
-  else status=t('دور ','Turn: ')+esc(P[V.turn].name)+(P[V.turn].off?t(' — فاصل، هيتلعب أوتوماتيك',' — offline, auto-play'):P[V.turn].away?t(' — بعيد، المؤقّت واقف',' — away, timer paused'):'');
+  else status=t('دور ','Turn: ')+esc(P[V.turn].name)+(P[V.turn].off?t(' — فاصل، هيتلعب أوتوماتيك',' — offline, auto-play'):'');
   if(playing&&V.turnEnd!=null&&!moveLocked)status+=`<span id="turnClock" class="turn-timer"></span>`;
   if(moveLocked&&V.turnEnd==null)status+=`<span id="moveClock" class="turn-timer"></span>`;
   $('#status').innerHTML=status;
@@ -2749,13 +2346,11 @@ function render(){
   const hnd=$('#hand');
   hnd.className=(V.hand.length>10?'dense ':'')+(myTurn?'live':'locked');
   let fi=0;
-  const handView=V.hand.slice().sort((x,y)=>(x.a-y.a)||(x.b-y.b)||(x.id-y.id));
-  hnd.innerHTML=handView.map(tile=>{
-    const fresh=!prevHand.has(tile.id);
-    return `<button type="button" class="tile${selected.has(tile.id)?' sel':''}${fresh?' deal':''}"${fresh?` style="--i:${fi++}"`:''} data-tile="${tile.id}" aria-pressed="${selected.has(tile.id)}" aria-label="${LANG==='en'?'tile':'قطعة'} ${tile.a} ${LANG==='en'?'and':'و'} ${tile.b}">${tileInner(tile,eff)}</button>`;
+  hnd.innerHTML=V.hand.map(t=>{
+    const fresh=!prevHand.has(t.id);
+    return `<button type="button" class="tile${selected.has(t.id)?' sel':''}${fresh?' deal':''}"${fresh?` style="--i:${fi++}"`:''} data-tile="${t.id}" aria-pressed="${selected.has(t.id)}" aria-label="${LANG==='en'?'tile':'قطعة'} ${t.a} ${LANG==='en'?'and':'و'} ${t.b}">${tileInner(t,eff)}</button>`;
   }).join('');
-  prevHand=new Set(V.hand.map(tile=>tile.id));
-  layoutHand();
+  prevHand=new Set(V.hand.map(t=>t.id));
 
   const canDoubt=playing&&V.last&&V.last.p!==me&&!mp.finished;
   let a='';
@@ -2772,7 +2367,7 @@ function render(){
 
   // الأوفرلاي: كشف الشك / نهاية اللعبة
   if(V.reveal&&V.reveal.id!==seenReveal){seenReveal=V.reveal.id;openReveal(V.reveal)}
-  else if(V.phase==='over'&&!revealOpen){awardLocalRewards(V);openOver(!overOpen)}
+  else if(V.phase==='over'&&!revealOpen)openOver(!overOpen);
   else if(V.phase!=='over'&&overOpen)closeOv();
 }
 
@@ -2871,7 +2466,6 @@ function openOver(first){
     :`<button class="btn ${V.ready[me]?'ghost':'primary'}" id="readyBtn" type="button">${V.ready[me]?t('✓ أنا مستعد (اضغط للإلغاء)',"✓ I'm ready (tap to cancel)"):t('أنا مستعد',"I'm ready")}</button>`;
   const html=`<h2>${t('اللعبة خلصت','Game over')}</h2>
     <ol class="rank">${rank}</ol>
-    ${rewardHTML()}
     <h3 class="sec">${t('لعبة تانية؟','Another game?')}</h3>
     <ul class="rdy">${rl}</ul>
     ${action}
@@ -3324,8 +2918,7 @@ async function startRec(){
   r.timer=setInterval(()=>{
     const sec=Math.floor((Date.now()-t0)/1000);
     info.textContent=t('● بيسجّل ','● Recording ')+fmtT(sec);
-    const spaceHint=(!mobileFeatureUI()&&S.spaceMic)?' · '+(S.spaceMode==='hold'?t('سيب المسافة للإرسال','release Space to send'):t('اضغط مسافة للإرسال','press Space to send')):'';
-    recBadge(t('● بيسجّل ','● Recording ')+fmtT(sec)+spaceHint);
+    recBadge(t('● بيسجّل ','● Recording ')+fmtT(sec)+' · '+t('اضغط مسافة للإرسال','press Space to send'));
     if(sec>=30)stopRec(true);
   },250);
 }
@@ -3358,50 +2951,19 @@ function stopRec(send){
 }
 // Backgrounding the app ends the active recording session and frees the mic.
 document.addEventListener('visibilitychange',function(){
-  if(!document.hidden)return;
-  if(rec)stopRec(false);
-  if(S.spaceMode==='hold')cancelSpaceHold();
+  if(document.hidden&&rec)stopRec(false);
 });
-// مسافة = تسجيل صوتي — على الكمبيوتر فقط، بوضع "اضغط" أو "اضغط باستمرار".
-let spaceHeld=false,spaceReleasePending=false,spaceCancelPending=false,spaceAt=0;
-function cancelSpaceHold(){
-  spaceHeld=false;spaceReleasePending=false;spaceCancelPending=false;spaceAt=0;
-  if(rec)stopRec(false);
-}
-function spaceKeyOk(e){
-  if(mobileFeatureUI()||!S.spaceMic||!V)return false;
-  if(!(e.code==='Space'||e.key===' '||e.key==='Spacebar')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return false;
-  const el=e.target,tag=el&&el.tagName?el.tagName.toLowerCase():'';
-  if(tag==='input'||tag==='textarea'||tag==='select'||(el&&el.isContentEditable))return false;
-  if($('#ask')&&!$('#ask').hidden)return false;
-  if($('#overlay')&&$('#overlay').classList.contains('on'))return false;
-  return true;
-}
+// مسافة = ابدأ التسجيل، ومسافة تاني = ابعت. بيتجاهل الكتابة داخل الحقول.
 document.addEventListener('keydown',e=>{
-  if(!spaceKeyOk(e))return;
+  if(!S.spaceMic||!(e.code==='Space'||e.key===' '||e.key==='Spacebar')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  const el=e.target,tag=el&&el.tagName?el.tagName.toLowerCase():'';
+  if(tag==='input'||tag==='textarea'||tag==='select'||(el&&el.isContentEditable))return;
+  if($('#ask')&&!$('#ask').hidden)return;
+  if($('#overlay')&&$('#overlay').classList.contains('on'))return;
+  if(!V)return;
   e.preventDefault();
-  if(S.spaceMode==='hold'){
-    if(rec||recStarting)return;
-    spaceHeld=true;spaceAt=Date.now();spaceReleasePending=false;spaceCancelPending=false;
-    startRec().then(()=>{
-      if(spaceCancelPending){spaceCancelPending=false;spaceReleasePending=false;if(rec)stopRec(false)}
-      else if(spaceReleasePending){spaceReleasePending=false;if(rec)stopRec(true)}
-    }).catch(()=>{spaceHeld=false;spaceReleasePending=false;spaceCancelPending=false});
-  }else{
-    if(rec)stopRec(true);else startRec();
-  }
+  if(rec)stopRec(true);else startRec();
 },{passive:false});
-document.addEventListener('keyup',e=>{
-  if(!(e.code==='Space'||e.key===' '||e.key==='Spacebar'))return;
-  if(S.spaceMode!=='hold'||!spaceHeld)return;
-  spaceHeld=false;
-  // A quick tap (<250ms) is treated as accidental and sent silently to /dev/null.
-  const quick=spaceAt&&Date.now()-spaceAt<250;
-  spaceAt=0;
-  if(rec){stopRec(!quick);return}
-  if(recStarting){spaceCancelPending=quick;spaceReleasePending=!quick}
-});
-window.addEventListener('blur',()=>{if(S.spaceMode==='hold')cancelSpaceHold()});
 let playingId=null;
 // Mobile browsers can report a bogus duration for WebM blobs. The recorded
 // wall-clock length matches the single continuous blob closely, so use it as
@@ -3447,19 +3009,10 @@ function playVoice(id,auto){
 /* ---------- كونفتي ---------- */
 function confetti(){
   if(S.calm)return;
-  const ov=$('#overlay .ov');if(!ov)return;
   const cols=['#D9A93C','#F4ECD6','#C23B2E','#2c8f6b','#5aa9e6'];
   const box=document.createElement('div');box.className='confetti';
-  ov.appendChild(box);
-  // vh is multiplied by the page zoom, so pieces never reached the bottom when
-  // zoom was below 100%. Use the measured box height in CSS pixels instead.
-  const fall=Math.max(240,(box.clientHeight||0)+60);
-  box.style.setProperty('--fall',fall+'px');
   box.innerHTML=Array.from({length:36},()=>`<i style="left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${(2.4+Math.random()*2).toFixed(2)}s;animation-delay:${(Math.random()*.8).toFixed(2)}s"></i>`).join('');
-  box.addEventListener('animationend',e=>{
-    if(e.target&&e.target.parentElement===box)e.target.remove();
-    if(!box.childElementCount)box.remove();
-  });
+  const ov=$('#overlay .ov');if(ov)ov.appendChild(box);
 }
 
 /* =====================================================
@@ -3473,13 +3026,13 @@ const LEVEL_DESC={
   easy:'بيلعب شبه عشوائي، وبيكدب كتير، ونادراً بيشك.',
   medium:'بيلعب بحذر، وبيشك لما الحسبة متظبطش.',
   hard:'بيحسب القطع اللي معاه، وبيراقب كدب كل لاعب، وبيشك بذكاء.',
-  learn:'بيتعلم من الأدلة الظاهرة وسرعة قراراتك بعد كل جولة، من غير ما يشوف ورقك.'
+  learn:'بيتعلم أسلوبك بعد كل جولة، وبيعدّل شكّه وكدبه على أساس طريقة لعبك.'
 };
 const LEVEL_DESC_EN={
   easy:'Plays almost randomly, bluffs a lot, and rarely doubts.',
   medium:'Plays cautiously and doubts when the numbers do not add up.',
   hard:'Counts tiles, tracks every player\u2019s bluffing, and doubts smartly.',
-  learn:'Learns from public evidence and your decision speed after each game, without seeing your hand.'
+  learn:'Studies your style after every game and adjusts its doubts and bluffs to how you play.'
 };
 const lvlDesc=l=>(LANG==='en'?LEVEL_DESC_EN:LEVEL_DESC)[l]||'';
 const BOT_NAMES=['سمير','ليلى','كريم','هدى','عمر','نادين','يوسف','مها'];
@@ -3490,53 +3043,15 @@ const hasNum=(t,n)=>t.a===n||t.b===n;
 const lvlOf=i=>(lobby.botLv&&lobby.botLv[i])||botLevel;
 
 /* ذاكرة البوت المتعلّم — إحصائيات مجمّعة لأسلوب كل لاعب، محفوظة محليًا فقط. */
-const BOTMEM_KEY='dmnshk-botmem-v2',BOTLV_KEY='dmnshk-botlv-v1';
+const BOTMEM_KEY='dmnshk-botmem-v1',BOTLV_KEY='dmnshk-botlv-v1';
 function loadBotMem(){
   try{
-    let raw=localStorage.getItem(BOTMEM_KEY),m=raw?JSON.parse(raw):null;
-    if(!m){
-      const old=JSON.parse(localStorage.getItem('dmnshk-botmem-v1')||'{}');
-      if(old&&typeof old==='object'&&(old.games||old.players)){
-        m={v:2,games:old.games,players:old.players,levels:{},updated:old.updated};
-      }
-    }
-    m=m&&typeof m==='object'?m:{};
-    return {
-      v:2,games:Math.max(0,+m.games||0),
-      players:m.players&&typeof m.players==='object'?m.players:{},
-      levels:m.levels&&typeof m.levels==='object'?m.levels:{},
-      updated:+m.updated||0
-    };
-  }catch(e){return {v:2,games:0,players:{},levels:{},updated:0}}
+    const m=JSON.parse(localStorage.getItem(BOTMEM_KEY)||'{}');
+    return {games:Math.max(0,+m.games||0),players:m.players&&typeof m.players==='object'?m.players:{},updated:+m.updated||0};
+  }catch(e){return {games:0,players:{},updated:0}}
 }
 let botMem=loadBotMem();
 function saveBotMem(){try{localStorage.setItem(BOTMEM_KEY,JSON.stringify(botMem))}catch(e){}}
-function welford(level,value){
-  level=level||'learn';value=Math.max(0,+value||0);
-  const q=botMem.levels[level]||(botMem.levels[level]={decisionN:0,decisionMean:0,decisionM2:0});
-  q.decisionN++;
-  const d=value-q.decisionMean;
-  q.decisionMean+=d/q.decisionN;
-  q.decisionM2+=d*(value-q.decisionMean);
-  return q;
-}
-function botDecisionStats(level){
-  const q=botMem.levels&&botMem.levels[level];
-  if(!q||!q.decisionN)return null;
-  return {n:q.decisionN,mean:q.decisionMean,m2:q.decisionM2,
-    variance:q.decisionN>1?q.decisionM2/(q.decisionN-1):0};
-}
-function recordBotDecision(seat,started){
-  if(!started||!G||!G.players[seat])return;
-  const level=lvlOf(seat),ms=Date.now()-started;
-  welford(level,ms);
-  if(level==='learn'){
-    const p=G.players[seat],s=p.st||{};
-    s.decisionN=(s.decisionN||0)+1;
-    s.decisionMs=(s.decisionMs||0)+ms;
-  }
-  botMem.updated=Date.now();saveBotMem();
-}
 function learnStats(name){
   const m=botMem.players[name];if(!m||!m.plays)return null;
   const plays=Math.max(1,m.plays||0);
@@ -3544,7 +3059,6 @@ function learnStats(name){
     bluff:(m.lies||0)/plays,
     aggr:(m.hits||0)/Math.max(1,(m.hits||0)+(m.miss||0)),
     pass:(m.passes||0)/Math.max(1,(m.passes||0)+plays),
-    latency:(m.decisionN||0)?(m.decisionMs||0)/m.decisionN:0,
     sample:plays+(m.passes||0)
   };
 }
@@ -3553,10 +3067,9 @@ function learnFromGame(){
   botMem.games=(botMem.games||0)+1;
   G.players.forEach(p=>{
     const s=p.st||{};
-    const prev=botMem.players[p.name]||{plays:0,lies:0,truth:0,passes:0,hits:0,miss:0,caught:0,games:0,decisionN:0,decisionMs:0};
+    const prev=botMem.players[p.name]||{plays:0,lies:0,truth:0,passes:0,hits:0,miss:0,caught:0,games:0};
     prev.plays+=s.plays||0;prev.lies+=s.lies||0;prev.truth+=s.truth||0;prev.passes+=s.passes||0;
     prev.hits+=s.hits||0;prev.miss+=s.miss||0;prev.caught+=s.caught||0;prev.games=(prev.games||0)+1;
-    prev.decisionN+=(s.decisionN||0);prev.decisionMs+=(s.decisionMs||0);
     botMem.players[p.name]=prev;
   });
   botMem.updated=Date.now();saveBotMem();renderBotMemory();
@@ -3571,7 +3084,7 @@ function renderBotMemory(){
   el.innerHTML=`<span>${t('اتعلم من ','Studied ')}${trNum(botMem.games)} ${t('جولة','rounds')} · ${trNum(players)} ${t('لاعب','players')}</span><button type="button" id="botMemReset">${t('مسح الذاكرة','Reset memory')}</button>`;
   const b=$('#botMemReset');
   if(b)b.onclick=()=>ask(t('تمسح ذاكرة البوت المتعلّم؟','Reset the learner bot memory?'),t('أيوه، امسح','Yes, reset'),()=>{
-    botMem={v:2,games:0,players:{},levels:{},updated:0};saveBotMem();renderBotMemory();toast(t('اتمسحت الذاكرة','Memory cleared'));
+    botMem={games:0,players:{},updated:0};saveBotMem();renderBotMemory();toast(t('اتمسحت الذاكرة','Memory cleared'));
   });
 }
 
@@ -3617,41 +3130,13 @@ function initBotSetup(){
   };
 }
 initBotSetup();
-function showSoloPauseOverlay(auto){
-  if(revealOpen||overOpen||$('#overlay').classList.contains('on'))return;
-  openOv(`<h2>${t('اللعبة متوقفة','Game paused')}</h2>
-    <p class="ugc-note">${auto?t('رجعت للعبة — البوتات والمؤقّت مستنيينك تكمل.','Welcome back — the bots and timer are waiting for you to continue.'):t('البوتات والمؤقّت متوقفين. كمّل لما تكون جاهز.','The bots and timer are paused. Continue when you are ready.')}</p>
-    <button class="btn primary" id="resumeBtn" type="button">${t('كمّل اللعب','Resume')}</button>
-    <button class="btn ghost" id="pauseLeave" type="button">${t('اخرج من الطاولة','Leave the table')}</button>`,false);
-  $('#resumeBtn').onclick=resumeSolo;
-  $('#pauseLeave').onclick=()=>ask(t('متأكد إنك عايز تخرج من الطاولة؟','Leave the table?'),t('أيوه، اخرج','Yes, leave'),leaveTable);
-}
-function pauseSolo(auto){
-  if(!V||!V.solo||V.phase!=='play'||soloPaused)return;
-  soloPaused=true;
-  clearTimeout(botT);clearTimeout(turnTimeoutT);clearTimeout(turnStartT);clearTimeout(autoT);clearTimeout(moveUnlockT);
-  if(G){G.turnEnd=null;G.moveReadyAt=0}
-  showSoloPauseOverlay(!!auto);
-  render();
-}
-function resumeSolo(){
-  if(!soloPaused)return;
-  soloPaused=false;
-  turnArmKey='';
-  closeOv();
-  if(G)broadcast();else render();
-}
-function toggleSoloPause(){if(soloPaused)resumeSolo();else pauseSolo(false)}
-function showPendingSoloPause(){if(soloPaused)showSoloPauseOverlay(false)}
-
 function startSolo(n,level,name){
   closeOv();
-  soloPaused=false;
   const pool=shuffle((LANG==='en'?BOT_NAMES_EN:BOT_NAMES).slice()).slice(0,n-1).map(x=>x);
   const names=[name,...pool];
   myName=name;isHost=true;mySeat=0;hostSeat=0;epoch=0;roomCode='BOT';size=n;botLevel=level;
   aborted=false;leaving=false;peer=null;V=null;lastSnap=null;prevHand=new Set();
-  lobby={names,conns:names.map(()=>null),toks:names.map(()=>rand(6)),off:names.map(()=>false),away:names.map(()=>false),peerIds:names.map(()=>''),bots:names.map((_,i)=>i>0),botLv:names.map((_,i)=>i>0?level:null),pids:names.map((_,i)=>i?'bot-'+i:myPid)};
+  lobby={names,conns:names.map(()=>null),toks:names.map(()=>rand(6)),off:names.map(()=>false),bots:names.map((_,i)=>i>0),botLv:names.map((_,i)=>i>0?level:null),pids:names.map((_,i)=>i?'bot-'+i:myPid)};
   G=null;SESSION={games:[]};ready=[];
   startGame();
 }
@@ -3680,7 +3165,6 @@ function botWantsDoubt(seat){
     if(mem&&mem.sample>=4){
       p+=(mem.bluff-.35)*.55;          // لاعب بيكدب كتير → شك أكتر
       p-=(mem.aggr-.5)*.08;            // لاعب بيشك كتير → قلّل الشك العشوائي
-      if(mem.latency)p+=(mem.latency>1400?.035:mem.latency<500?-.025:0);
     }
     p=Math.min(.97,Math.max(.03,p));
   }
@@ -3729,17 +3213,9 @@ function botMove(seat){
   }
   return doPass(seat);
 }
-function botWaitMs(seat,base){
-  if(lvlOf(seat)!=='learn')return base;
-  const q=botDecisionStats('learn');
-  if(!q||q.n<4)return base;
-  // Learner latency is bounded and remains a delay, not a source of hidden
-  // information. It only changes when the learner commits to a public move.
-  return Math.max(350,Math.min(1800,Math.round(base*.55+q.mean*.45)));
-}
 function botSchedule(){
   clearTimeout(botT);
-  if(fastBotMode||soloPaused)return;
+  if(fastBotMode)return;
   if(!G||G.phase!=='play'||!inSolo())return;
   const key=G.logN;
   const wait=base=>fastBotMode?20:(S.botDelay?Math.min(base,400):base);
@@ -3750,7 +3226,7 @@ function botSchedule(){
     if(G.last&&botKeyChecked!==key){
       botKeyChecked=key;
       const order=shuffle(G.players.map((p,i)=>i).filter(i=>isBot(i)&&!G.players[i].finished&&i!==G.last.p));
-      for(const i of order){if(botWantsDoubt(i)){const started=Date.now();doDoubt(i);recordBotDecision(i,started);return}}
+      for(const i of order){if(botWantsDoubt(i)){doDoubt(i);return}}
     }
     const t=G.turn;
     if(isBot(t)&&!G.players[t].finished){
@@ -3758,14 +3234,14 @@ function botSchedule(){
         if(!G||G.phase!=='play'||G.logN!==key||G.turn!==t)return;
         if(revealOpen){botT=setTimeout(()=>botSchedule(),fastBotMode?20:400);return}
         botMove(t);
-      },botWaitMs(t,wait(600+Math.random()*900)));
+      },wait(600+Math.random()*900));
     }
   };
   botT=setTimeout(run,wait(700+Math.random()*700));
 }
 /* زر "سرّع البوتات": المضيف فقط يخلّص أدوار البوتات ويتوقف عند أول لاعب حقيقي من غير ما يلغي وقفته أو مؤقّته. */
 function fastBots(){
-  if(!isHost||!G||G.phase!=='play'||!inSolo()||soloPaused)return;
+  if(!isHost||!G||G.phase!=='play'||!inSolo())return;
   const botTurn=()=>isBot(G.turn)&&!G.players[G.turn].finished;
   if(!botTurn())return;                       // دور لاعب حقيقي: الزر ما يعملش أي حاجة
   fastBotMode=true;suppressSfx=true;clearTimeout(botT);
@@ -3773,48 +3249,23 @@ function fastBots(){
   const finish=()=>{
     fastBotMode=false;suppressSfx=false;clearTimeout(botT);
     // سيب moveReadyAt زي ما هو: لو الجاي لاعب حقيقي، وقفته لسه شغالة ومؤقّته هيبدأ بعدها.
+    if(V&&V.solo)toast(t('أدوار البوتات اتحسبت','Bot turns were skipped'));
     broadcast();
   };
   const step=()=>{
     if(!G||G.phase!=='play'||!inSolo()||!botTurn()){finish();return}
-    if(guard++>500){finish();return}
+    if(guard++>140){finish();return}
     if(revealOpen)afterReveal();
     const key=G.logN;
     if(G.last&&botKeyChecked!==key){
       botKeyChecked=key;
       const order=shuffle(G.players.map((p,i)=>i).filter(i=>isBot(i)&&!G.players[i].finished&&i!==G.last.p));
-      for(const i of order){if(botWantsDoubt(i)){const started=Date.now();doDoubt(i);recordBotDecision(i,started);step();return}}
+      for(const i of order){if(botWantsDoubt(i)){doDoubt(i);step();return}}
     }
-    if(botTurn()){const seat=G.turn,started=Date.now();botMove(seat);recordBotDecision(seat,started);step();return}
+    if(botTurn()){botMove(G.turn);step();return}
     finish();
   };
   step();
-}
-function runBotDebugValidation(total=200){
-  if(new URLSearchParams(location.search).get('debug')!=='1')return;
-  if(!G||!inSolo())startSolo(4,'learn',t('اختبار البوت','Debug bot'));
-  let done=0,failed=0,started=Date.now();
-  const run=()=>{
-    if(done>=total){
-      const report={games:done,failed,ms:Date.now()-started,
-        learner:botDecisionStats('learn'),memory:botMem};
-      try{console.info('[DominoShak bot debug]',report)}catch(e){}
-      toast(t(`اختبار البوتات: ${done-failed}/${done} جولة` ,`Bot validation: ${done-failed}/${done} games`));
-      return;
-    }
-    // This is deliberately opt-in and uses only the normal public game path.
-    // Seat zero is marked as a bot so fastBots can exercise all decisions.
-    lobby.bots=lobby.names.map(()=>true);
-    lobby.botLv=lobby.names.map(()=>'learn');
-    botLevel='learn';startGame();
-    try{
-      fastBots();
-      if(!G||G.phase!=='over')failed++;
-    }catch(e){failed++}
-    done++;
-    setTimeout(run,0);
-  };
-  setTimeout(run,250);
 }
 
 async function requestWake(){
@@ -3826,26 +3277,13 @@ async function requestWake(){
   }catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){
-    notifyTyping(false);
-    if(V&&V.solo&&V.phase==='play'){pauseSolo(true);return}
-    setAway(true);
-    return;
-  }
+  if(document.hidden)return;
   if(V)requestWake();
-  if(V&&V.solo&&soloPaused)showPendingSoloPause();
-  else setAway(false);
   if(!isHost&&hostConn&&!hostConn.open&&cli.welcomed&&!reconnecting)onHostLost(hostConn);
 });
-window.addEventListener('resize',syncCompactLayout);
-window.addEventListener('pagehide',saveResume);
-window.addEventListener('beforeunload',saveResume);
-window.addEventListener('pagehide',closeVoiceCalls);
-if(window.ResizeObserver)try{new ResizeObserver(syncCompactLayout).observe($('#game'))}catch(e){}
 initChat();
 applyS();
 document.addEventListener('pointerdown',()=>SFX.unlock(),{passive:true});
-if(new URLSearchParams(location.search).get('debug')==='1')runBotDebugValidation();
 })();
 </script>
 </body>
