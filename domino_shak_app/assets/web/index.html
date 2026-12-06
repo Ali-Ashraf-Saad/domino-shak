@@ -1160,12 +1160,44 @@ let seenReveal=0,revealOpen=false,overOpen=false,aborted=false,revealTimer=null;
 let histOpen=false,chatOpen=false,unread=0,lastRows=0,chatSeq=0,chatModeBlocked=null;
 let chatLog=[];const lastChatAt={},bubbles={};
 let customCode='',lastSnap=null,prevHand=new Set(),rvTimers=[],gidC=0;
+let quickMatch=false,quickLetter=0,quickFillT=null;
 let botLevel='medium',botLevels=['medium','medium','medium'],botT=null,botKeyChecked=-1;
 let epoch=0,hostSeat=0,ready=[],SESSION={games:[]},autoT=null,hbTimer=null,snapPayload=null;
 let turnTimeoutT=null,turnStartT=null,turnClockT=null,turnArmKey='',moveUnlockT=null,fastBotMode=false,awayFreezeT=null,awayRemain=0,awayFrozenSeat=-1;
 let cli={welcomed:false,tok:'',epoch:0,hostLeft:false,lostAt:0,tick:0,lastPong:0,rt:null,failTimer:null};
 let reconnecting=false,leaving=false,lastReveal=null,sweepClones=[],sweepGuard=null,voiceQ=[],wakeLock=null,probeEp=0,autoWarned=false,chatNewId=0,prevT=null,prevDrag=null,prevSwipeAt=0;
 let soloPaused=false;
+const REWARD_KEY='dmnshk-rewards-v1';
+function loadRewards(){
+  try{const r=JSON.parse(localStorage.getItem(REWARD_KEY)||'{}');return {
+    v:1,coins:Math.max(0,+r.coins||0),xp:Math.max(0,+r.xp||0),
+    level:Math.max(1,+r.level||1),streak:Math.max(0,+r.streak||0),
+    wins:Math.max(0,+r.wins||0),gids:Array.isArray(r.gids)?r.gids.slice(-80):[],
+    lastDay:r.lastDay||'',missions:r.missions&&typeof r.missions==='object'?r.missions:{}
+  }}catch(e){return {v:1,coins:0,xp:0,level:1,streak:0,wins:0,gids:[],lastDay:'',missions:{}}}
+}
+let rewards=loadRewards(),lastReward=null;
+function saveRewards(){try{localStorage.setItem(REWARD_KEY,JSON.stringify(rewards))}catch(e){}}
+function rewardNeed(){return rewards.level*100}
+function awardLocalRewards(v){
+  if(!v||v.phase!=='over'||!v.gid||rewards.gids.includes(v.gid))return;
+  const place=(v.ranking||[]).indexOf(v.me)+1;if(!place)return;
+  const today=new Date().toISOString().slice(0,10);
+  const won=place===1,base=won?100:Math.max(20,60-place*10);
+  const oldLevel=rewards.level;
+  rewards.coins+=won?25:8;rewards.xp+=base;rewards.wins+=won?1:0;
+  rewards.streak=won?(rewards.lastDay===today?rewards.streak+1:1):0;
+  rewards.lastDay=today;rewards.gids.push(v.gid);
+  while(rewards.xp>=rewardNeed()){rewards.xp-=rewardNeed();rewards.level++}
+  lastReward={coins:won?25:8,xp:base,won,levelUp:rewards.level>oldLevel};
+  saveRewards();SFX.coin();if(lastReward.levelUp)SFX.levelUp();
+}
+function rewardHTML(){
+  if(!lastReward)return '';
+  return `<div class="reward-card"><b>${lastReward.won?'🏆':'🪙'} +${trNum(lastReward.coins)}</b>
+    <span>${t('خبرة','XP')} +${trNum(lastReward.xp)} · ${t('المستوى','Level')} ${trNum(rewards.level)}</span>
+    ${lastReward.levelUp?`<em>${t('مستوى جديد!','Level up!')}</em>`:''}</div>`;
+}
 let voiceStream=null,voiceMuted=false,voiceCalls={},voiceAudio={},voiceCallBusy=false;
 function closeVoiceCalls(){
   Object.values(voiceCalls).forEach(c=>{try{c.close()}catch(e){}});
@@ -1512,6 +1544,9 @@ const SFX=(()=>{
     sweep(){noise(.4,.5,0,900);tone(260,.35,'sine',.12,0,110)},
     leave(){tone(500,.14,'sine',.12,0,300)},
     join(){tone(600,.1,'sine',.15);tone(800,.12,'sine',.15,.1)},
+    coin(){tone(880,.08,'triangle',.18);tone(1320,.16,'triangle',.16,.08)},
+    levelUp(){[523,659,1047].forEach((f,i)=>tone(f,.18,'triangle',.2,i*.1))},
+    chest(){noise(.16,.3,0,1800);tone(392,.2,'triangle',.18,.08,784)},
     test(){tone(660,.1,'triangle',.2);tone(880,.14,'triangle',.2,.09)}
   };
 })();
@@ -1599,6 +1634,11 @@ function openSettings(){
       <button class="ugc-act" id="sReports" type="button">${t('البلاغات','Reports')} (${trNum(reportsOutbox.length)})</button>
       <button class="ugc-act" id="sPrivacy" type="button">${t('الخصوصية','Privacy')}</button>
     </div>
+    <div class="ugc-row" style="justify-content:center;margin:8px 0 0">
+      <button class="ugc-act" id="rewardExport" type="button">${t('تصدير النسخة الاحتياطية','Export backup')}</button>
+      <button class="ugc-act" id="rewardImport" type="button">${t('استيراد نسخة','Import backup')}</button>
+      <input id="rewardFile" type="file" accept="application/json" hidden>
+    </div>
     ${inRoom?`<button class="btn danger" id="leaveBtn" type="button">${t('اخرج من الطاولة','Leave the table')}</button>`:''}
     <button class="btn primary" id="ovClose" type="button">${t('تمام','Done')}</button>
     <div class="legend" style="text-align:center;margin-top:10px">${t('الإصدار','Version')} ${APP_VERSION}</div>`,true);
@@ -1626,6 +1666,21 @@ function openSettings(){
   $('#sPrivacy').onclick=openPrivacy;
   $('#sBlocked').onclick=openBlocked;
   $('#sReports').onclick=openReports;
+  $('#rewardExport').onclick=()=>{
+    const blob=new Blob([JSON.stringify({v:1,rewards},null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='domino-shak-backup.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),500);
+  };
+  $('#rewardImport').onclick=()=>$('#rewardFile').click();
+  $('#rewardFile').onchange=e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    const r=new FileReader();r.onload=()=>{try{
+      const x=JSON.parse(r.result);if(!x||!x.rewards)throw Error();
+      rewards=Object.assign(loadRewards(),x.rewards,{gids:Array.isArray(x.rewards.gids)?x.rewards.gids.slice(-80):[]});
+      saveRewards();lastReward=null;toast(t('تم استيراد النسخة الاحتياطية','Backup imported'));openSettings();
+    }catch(_){toast(t('النسخة الاحتياطية غير صالحة','Invalid backup'))}};
+    r.readAsText(f);
+  };
   if(inRoom)$('#leaveBtn').onclick=()=>ask(t('متأكد إنك عايز تخرج من الطاولة؟','Leave the table?'),t('أيوه، اخرج','Yes, leave'),leaveTable);
 }
 function openBlocked(){
@@ -2717,7 +2772,7 @@ function render(){
 
   // الأوفرلاي: كشف الشك / نهاية اللعبة
   if(V.reveal&&V.reveal.id!==seenReveal){seenReveal=V.reveal.id;openReveal(V.reveal)}
-  else if(V.phase==='over'&&!revealOpen)openOver(!overOpen);
+  else if(V.phase==='over'&&!revealOpen){awardLocalRewards(V);openOver(!overOpen)}
   else if(V.phase!=='over'&&overOpen)closeOv();
 }
 
@@ -2816,6 +2871,7 @@ function openOver(first){
     :`<button class="btn ${V.ready[me]?'ghost':'primary'}" id="readyBtn" type="button">${V.ready[me]?t('✓ أنا مستعد (اضغط للإلغاء)',"✓ I'm ready (tap to cancel)"):t('أنا مستعد',"I'm ready")}</button>`;
   const html=`<h2>${t('اللعبة خلصت','Game over')}</h2>
     <ol class="rank">${rank}</ol>
+    ${rewardHTML()}
     <h3 class="sec">${t('لعبة تانية؟','Another game?')}</h3>
     <ul class="rdy">${rl}</ul>
     ${action}
