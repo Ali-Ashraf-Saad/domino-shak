@@ -313,7 +313,6 @@ def do_promote(ftp: FTP_TLS, staging: str, live: str) -> int:
         ftp, size = transfer(ftp, copy, f"promote {rel}")
         changed += 1
         print(f"  promoted {rel} ({size} bytes)")
-        print(f"  promoted {rel} ({len(payload)} bytes)")
     print(f"\nPromoted {changed} files into {live}. No remote files were deleted.")
     return changed
 
