@@ -67,8 +67,13 @@ h1,h2,.display{font-family:'Reem Kufi','Tajawal',sans-serif;font-weight:700}
 .panel label{font-size:14px;opacity:.9;display:block;margin-bottom:6px}
 .field{width:100%;height:54px;border-radius:12px;border:2px solid transparent;background:var(--ivory);color:var(--ink);font:700 18px 'Tajawal',sans-serif;padding:10px 16px;line-height:1.4}
 .field:focus{border-color:var(--brass);outline:none}
-.seg{display:flex;gap:8px}
-.seg button{flex:1;height:46px;border-radius:12px;border:2px solid rgba(217,169,60,.5);background:transparent;color:var(--txt);font:800 18px 'Tajawal',sans-serif}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-width:0;height:46px;border-radius:12px;border:2px solid rgba(217,169,60,.5);background:transparent;color:var(--txt);font:800 18px 'Tajawal',sans-serif}
+/* Difficulty labels are longer than the number segments. Two columns keep them
+   readable when the phone's system font is enlarged instead of pushing the
+   whole page wider than the screen. */
+#botL,#lobBotL{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#botL button,#lobBotL button{width:100%}
 .seg button.on{background:var(--brass);color:var(--ink);border-color:var(--brass)}
 .modepick{display:flex;gap:8px;margin:14px 0}
 .modepick button{flex:1;min-height:46px;padding:6px 4px;border-radius:12px;border:2px solid rgba(217,169,60,.5);background:transparent;color:var(--txt);font:800 13px 'Tajawal',sans-serif}
@@ -147,12 +152,29 @@ h1,h2,.display{font-family:'Reem Kufi','Tajawal',sans-serif;font-weight:700}
 /* ---------- board ---------- */
 #oldrows{display:flex;flex-direction:column;gap:3px;align-items:center;width:100%}
 .orow{display:flex;align-items:center;gap:8px;opacity:.5;font-size:12px}
+/* Keep previous rows visible even when the table is compact: they are the only
+   trace of tiles that were played before the current round was cleared. */
+body.compact #oldrows{gap:2px}
+body.compact .orow{font-size:10.5px;gap:5px}
+body.compact .orow span{min-width:44px}
+body.compact .orow .tile.xs{width:8px;height:15px;margin-left:-4px}
+body.compact .oldmore{font-size:10px}
 .orow span{min-width:58px;text-align:start}
 .orow .strip2{display:flex;direction:ltr;padding-left:5px}
 .tile.xs{width:11px;height:20px;border-radius:2px;border-width:1px;margin-left:-5px;box-shadow:none}
 .orow.enter{animation:aside .6s ease-out both}
 @keyframes aside{from{transform:translateY(60px) scale(1.7);opacity:.95}to{transform:none;opacity:.5}}
 .oldmore{font-size:11.5px;opacity:.5}
+/* Small, dismissible table tips. They appear one at a time and never repeat
+   after being seen, so they stay useful without getting in the way. */
+.tip-card{position:absolute;z-index:8;left:50%;transform:translateX(-50%);max-width:min(320px,88%);display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(20,12,5,.86);border:1px solid rgba(217,169,60,.55);box-shadow:0 8px 20px rgba(0,0,0,.35);font-size:12px;line-height:1.35;text-align:start;animation:tipIn .22s ease-out}
+.tip-card.at-top{top:6px}
+.tip-card.at-bottom{bottom:6px}
+.tip-card[hidden]{display:none}
+.tip-card span{flex:1}
+.tip-card button{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid rgba(246,239,220,.3);background:rgba(0,0,0,.3);color:var(--txt);font:700 14px/1 system-ui,sans-serif;padding:0}
+@keyframes tipIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+body.compact .tip-card{font-size:10.5px;padding:5px 8px;max-width:86%}
 #board{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;max-width:100%;min-height:50px;align-items:flex-end}
 .bw{display:flex;flex-direction:column;align-items:center;gap:2px}
 .batch{display:flex;direction:ltr;padding:4px 6px 4px 14px;border-radius:9px}
@@ -185,10 +207,13 @@ h1,h2,.display{font-family:'Reem Kufi','Tajawal',sans-serif;font-weight:700}
 
 /* ---------- chat ---------- */
 .bar .grp{display:flex;gap:8px}
+#callBtn{display:inline-flex;align-items:center;gap:6px}
+.call-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5b4a38;flex:none;transition:background .15s,box-shadow .15s}
+.call-dot.on{background:#4ade80;box-shadow:0 0 8px #4ade80}
 #chatBtn{position:relative}
 #chatBadge{position:absolute;top:-7px;left:-7px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:800 11px/18px 'Tajawal',sans-serif;text-align:center;padding:0 4px;font-style:normal}
 #chatBadge[hidden]{display:none}
-#chat{position:fixed;left:0;right:calc(100vw - 100vw / var(--ui-zoom));bottom:0;z-index:30;margin:0 auto;width:min(calc(520px / var(--ui-zoom)),100%);height:min(calc(64dvh / var(--ui-zoom)),calc(540px / var(--ui-zoom)));background:linear-gradient(#3f2a17,#2d1c0e);border:3px solid var(--brass);border-bottom:0;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px}
+#chat{position:fixed;left:50%;right:auto;bottom:0;z-index:30;margin:0;transform:translateX(-50%);width:min(calc(520px / var(--ui-zoom)),calc(100vw / var(--ui-zoom)));height:min(calc(64dvh / var(--ui-zoom)),calc(540px / var(--ui-zoom)));background:linear-gradient(#3f2a17,#2d1c0e);border:3px solid var(--brass);border-bottom:0;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px}
 #chat[hidden]{display:none}
 .chat-h{display:flex;justify-content:space-between;align-items:center;font-weight:800;gap:8px}
 .chat-h button{background:none;border:1px solid rgba(246,239,220,.35);color:var(--txt);border-radius:10px;padding:4px 12px;font:500 14px 'Tajawal',sans-serif}
@@ -236,9 +261,14 @@ h1,h2,.display{font-family:'Reem Kufi','Tajawal',sans-serif;font-weight:700}
 .verdict b{animation-delay:var(--d,1.5s)}
 @keyframes popIn{from{transform:scale(.4);opacity:0}}
 #chat{animation:slideUp .25s ease-out}
-@keyframes slideUp{from{transform:translateY(40px);opacity:0}}
+@keyframes slideUp{from{transform:translate(-50%,40px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 #chatBack{position:fixed;inset:0;right:auto;bottom:auto;width:calc(100vw / var(--ui-zoom));height:calc(100dvh / var(--ui-zoom));z-index:29;background:rgba(0,0,0,.35);animation:fade .2s}
 #chatBack[hidden]{display:none}
+/* The game-over/settings overlays are above the chat. When the chat is opened
+   from the results card it must be lifted above that overlay instead of
+   rendering invisibly underneath it. */
+body.chat-over-overlay #chat{z-index:62}
+body.chat-over-overlay #chatBack{z-index:61}
 .confetti{position:fixed;inset:0;right:auto;bottom:auto;width:calc(100vw / var(--ui-zoom));height:calc(100dvh / var(--ui-zoom));pointer-events:none;overflow:hidden;z-index:21}
 .confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(var(--fall,110vh)) rotate(720deg);opacity:0}}
@@ -431,6 +461,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 }
 html{
   -webkit-text-size-adjust:100%;
+  overflow-x:hidden;
   min-height:calc(100dvh / var(--ui-zoom));
   background-color:#33200f;
   background-image:
@@ -442,6 +473,7 @@ html{
 }
 body{
   line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
   min-height:calc(100dvh / var(--ui-zoom));
   background:transparent;
 }
@@ -514,7 +546,7 @@ html[dir="ltr"] .code,html[dir="ltr"] #claim b,html[dir="ltr"] .verdict b{
 .modepick button{
   min-height:50px;border:0;border-radius:11px;background:transparent;
   color:var(--txt);font:800 clamp(11px,3.5vw,13.5px) 'Tajawal',sans-serif;opacity:.82;
-  display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 2px;white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 2px;white-space:normal;line-height:1.15;overflow-wrap:anywhere;
   transition:background-color .18s,opacity .18s,box-shadow .18s,color .18s;
 }
 .modepick button:hover{opacity:1;background:rgba(233,196,106,.10)}
@@ -659,7 +691,6 @@ body.compact #claim b{font-size:clamp(24px,7vw,34px)}
 body.compact #claim .muted{font-size:14px}
 body.compact #status{font-size:14px}
 body.compact #last{display:none}
-body.compact #oldrows{display:none}
 body.compact #board{min-height:38px;gap:4px 8px}
 body.compact .batch{padding:2px 5px 2px 11px}
 body.compact #hist{max-width:48%;font-size:10.5px}
@@ -758,7 +789,7 @@ body.chat-docked #chatBack{display:none!important}
 body.chat-docked #chatBtn{display:none!important}
 body.chat-docked #chatX{display:none!important}
 body.chat-docked:not(.in-game) #chat{display:none!important}
-body.chat-docked.in-game #chat{display:flex!important;left:0;right:auto;top:0;bottom:0;height:100dvh;width:var(--chat-dock-w);margin:0;border-radius:0;border:0;border-right:3px solid var(--brass);border-bottom:0;padding-top:calc(10px + env(safe-area-inset-top));z-index:25}
+body.chat-docked.in-game #chat{display:flex!important;left:0;right:auto;top:0;bottom:0;height:100dvh;width:var(--chat-dock-w);margin:0;transform:none;animation:none;border-radius:0;border:0;border-right:3px solid var(--brass);border-bottom:0;padding-top:calc(10px + env(safe-area-inset-top));z-index:25}
 body.chat-dock-right.in-game #chat{left:auto;right:0;border-right:0;border-left:3px solid var(--brass)}
 body.chat-dock-left.in-game #game{padding-left:var(--chat-dock-w)}
 body.chat-dock-right.in-game #game{padding-right:var(--chat-dock-w)}
@@ -804,7 +835,7 @@ body.game-over .sweep-clone{display:none!important}
       <div id="modeLbl" data-en="Mode: Online (PeerJS)">الوضع الحالي: أونلاين (PeerJS)</div>
       <div id="rewardSummary" class="reward-summary" aria-live="polite"></div>
 
-      <div id="createBox" class="panel" style="padding:31px;border:0;background:none;gap:12px;backdrop-filter:none">
+      <div id="createBox" class="panel" style="padding:12px;border:0;background:none;gap:12px;backdrop-filter:none">
         <div>
           <label class="home-sec-label" data-en="Players">عدد اللاعبين</label>
           <div class="seg" id="sizeSeg">
@@ -822,7 +853,7 @@ body.game-over .sweep-clone{display:none!important}
         <button id="quickBtn" class="btn ghost" type="button" data-ar="لعب سريع" data-en="Quick Play">لعب سريع</button>
       </div>
 
-      <div id="soloBox" class="panel" style="padding:31px;border:0;background:none;gap:12px;backdrop-filter:none" hidden>
+      <div id="soloBox" class="panel" style="padding:12px;border:0;background:none;gap:12px;backdrop-filter:none" hidden>
         <div class="home-sec-label" data-ar="إعدادات البوتات" data-en="Bot settings">إعدادات البوتات</div>
         <div>
           <label class="home-sec-label" data-ar="عدد اللاعبين (معاك)" data-en="Players (including you)">عدد اللاعبين (معاك)</label>
@@ -894,7 +925,7 @@ body.game-over .sweep-clone{display:none!important}
 
 <!-- ============ GAME ============ -->
 <main id="game" class="screen">
-  <div class="bar"><span id="roomTag"></span><div class="grp"><button id="pauseBtn" type="button" hidden data-ar="إيقاف مؤقت" data-en="Pause">إيقاف مؤقت</button><button id="callBtn" type="button" hidden data-ar="اتصال" data-en="Call">اتصال</button><button id="chatBtn" type="button"><span data-en="Chat">دردشة</span><i id="chatBadge" hidden></i></button><button id="setBtn" type="button" data-en="Settings">إعدادات</button><button id="rulesBtn" type="button" data-en="Rules">القواعد</button></div></div>
+  <div class="bar"><span id="roomTag"></span><div class="grp"><button id="pauseBtn" type="button" hidden data-ar="إيقاف مؤقت" data-en="Pause">إيقاف مؤقت</button><button id="callBtn" type="button" hidden><i id="callDot" class="call-dot" aria-hidden="true"></i><span id="callLabel" data-ar="اتصال" data-en="Call">اتصال</span></button><button id="chatBtn" type="button"><span data-en="Chat">دردشة</span><i id="chatBadge" hidden></i></button><button id="setBtn" type="button" data-en="Settings">إعدادات</button><button id="rulesBtn" type="button" data-en="Rules">القواعد</button></div></div>
   <section id="logDockTop" class="logdock"></section>
   <section id="opps" aria-label="اللاعبين" data-en-aria="Players"></section>
   <section id="table" aria-live="polite">
@@ -903,6 +934,7 @@ body.game-over .sweep-clone{display:none!important}
     <div id="board"></div>
     <div id="status"></div>
     <div id="last"></div>
+    <div id="tipCard" class="tip-card at-top" hidden><span id="tipTxt"></span><button id="tipX" type="button" aria-label="إغلاق" data-en-aria="Close">×</button></div>
     <div id="hist"></div>
   </section>
   <section id="logDockBottom" class="logdock"></section>
@@ -943,7 +975,7 @@ body.game-over .sweep-clone{display:none!important}
    ثوابت وأدوات
    ===================================================== */
 const $=s=>document.querySelector(s);
-const APP_VERSION='1.1.1'; // حدّثه مع كل إصدار جديد في pubspec.yaml
+const APP_VERSION='1.2.0'; // حدّثه مع كل إصدار جديد في pubspec.yaml
 const NUMS=['صفرات','واحدات','اتنينات','تلاتات','أربعات','خمسات','ستات'];
 const ORD=['','الأول','التاني','التالت','الرابع','الخامس'];
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -1163,7 +1195,10 @@ let selected=new Set(),pickNum=null;
 let seenReveal=0,revealOpen=false,overOpen=false,aborted=false,revealTimer=null;
 let histOpen=false,chatOpen=false,unread=0,lastRows=0,chatSeq=0,chatModeBlocked=null;
 let chatLog=[];const lastChatAt={},bubbles={};
-let customCode='',lastSnap=null,prevHand=new Set(),rvTimers=[],gidC=0;
+// Start game ids from the current time so a new page session can never reuse an
+// id that is already recorded in rewards.gids (which persists in localStorage).
+// Reusing ids made wins after reopening the app/site silently skip their points.
+let customCode='',lastSnap=null,prevHand=new Set(),rvTimers=[],gidC=Date.now();
 let quickMatch=false,quickLetter=0,quickSlot=0,quickFillT=null;
 let botLevel='medium',botLevels=['medium','medium','medium'],botT=null,botKeyChecked=-1;
 let epoch=0,hostSeat=0,ready=[],SESSION={games:[]},autoT=null,hbTimer=null,snapPayload=null;
@@ -1172,17 +1207,34 @@ let cli={welcomed:false,tok:'',epoch:0,hostLeft:false,lostAt:0,tick:0,lastPong:0
 let reconnecting=false,leaving=false,lastReveal=null,sweepClones=[],sweepGuard=null,voiceQ=[],wakeLock=null,probeEp=0,autoWarned=false,chatNewId=0,prevT=null,prevDrag=null,prevSwipeAt=0;
 let soloPaused=false,awayDebounceT=null;
 const REWARD_KEY='dmnshk-rewards-v1';
+// Simple rewards: wins only, 100 points per level. Easy bots are excluded so
+// points cannot be farmed without any real challenge.
+const WIN_POINTS={easy:0,medium:15,hard:25,learn:35,online:40};
 function loadRewards(){
-  try{const r=JSON.parse(localStorage.getItem(REWARD_KEY)||'{}');return {
-    v:1,coins:Math.max(0,+r.coins||0),xp:Math.max(0,+r.xp||0),
-    level:Math.max(1,+r.level||1),streak:Math.max(0,+r.streak||0),
-    wins:Math.max(0,+r.wins||0),gids:Array.isArray(r.gids)?r.gids.slice(-80):[],
-    lastDay:r.lastDay||'',missions:r.missions&&typeof r.missions==='object'?r.missions:{}
-  }}catch(e){return {v:1,coins:0,xp:0,level:1,streak:0,wins:0,gids:[],lastDay:'',missions:{}}}
+  try{
+    const r=JSON.parse(localStorage.getItem(REWARD_KEY)||'{}');
+    // Migrate the old XP/level shape without losing the current level.
+    const points=Math.min(99,Math.max(0,+r.points||+r.xp||0));
+    return {
+      v:2,points,
+      level:Math.max(1,+r.level||1),
+      wins:Math.max(0,+r.wins||0),
+      gids:Array.isArray(r.gids)?r.gids.slice(-80):[]
+    };
+  }catch(e){return {v:2,points:0,level:1,wins:0,gids:[]}}
 }
 let rewards=loadRewards(),lastReward=null;
 function saveRewards(){try{localStorage.setItem(REWARD_KEY,JSON.stringify(rewards))}catch(e){}}
-function rewardNeed(){return rewards.level*100}
+function rewardNeed(){return 100}
+function winPoints(v){
+  if(!v||v.phase!=='over')return 0;
+  if(!v.solo)return WIN_POINTS.online;
+  const lv=(v.levels||[]).filter(Boolean);
+  if(!lv.length)return WIN_POINTS.medium;
+  const rank={easy:0,medium:1,hard:2,learn:3};
+  const top=lv.reduce((a,b)=>(rank[b]||0)>(rank[a]||0)?b:a,'easy');
+  return WIN_POINTS[top]||0;
+}
 function awardLocalRewards(v){
   if(!v||v.phase!=='over'||!v.gid||rewards.gids.includes(v.gid))return;
   const ranking=Array.isArray(v.ranking)?v.ranking:[];
@@ -1190,66 +1242,241 @@ function awardLocalRewards(v){
   const placeFromPlayer=Number(v.players?.[v.me]?.place)||0;
   const place=placeFromRanking||placeFromPlayer;
   if(!place)return;
-  const today=new Date().toISOString().slice(0,10);
-  const won=place===1,base=won?100:Math.max(20,60-place*10);
+  const won=place===1;
   const oldLevel=rewards.level;
-  rewards.coins+=won?25:8;rewards.xp+=base;rewards.wins+=won?1:0;
-  rewards.streak=won?(rewards.lastDay===today?rewards.streak+1:1):0;
-  rewards.lastDay=today;rewards.gids.push(v.gid);
-  while(rewards.xp>=rewardNeed()){rewards.xp-=rewardNeed();rewards.level++}
-  lastReward={coins:won?25:8,xp:base,won,levelUp:rewards.level>oldLevel};
-  saveRewards();renderRewardSummary();SFX.coin();if(lastReward.levelUp)SFX.levelUp();
+  let points=0;
+  if(won){
+    points=winPoints(v);
+    rewards.points+=points;rewards.wins+=1;
+    while(rewards.points>=rewardNeed()){rewards.points-=rewardNeed();rewards.level++}
+    lastReward={points,won:true,easy:!!v.solo&&points===0,levelUp:rewards.level>oldLevel};
+  }else{
+    lastReward=null;
+  }
+  rewards.gids.push(v.gid);
+  saveRewards();renderRewardSummary();
+  if(lastReward&&points>0){SFX.coin();if(lastReward.levelUp)SFX.levelUp()}
 }
 function rewardHTML(){
   if(!lastReward)return '';
-  return `<div class="reward-card"><b>${lastReward.won?t('فوز','Win'):t('مكافأة','Reward')} +${trNum(lastReward.coins)}</b>
-    <span>${t('كسبت','Earned')} ${trNum(lastReward.coins)} ${t('عملة','coins')} · ${t('خبرة','XP')} +${trNum(lastReward.xp)}</span>
-    <span>${t('الرصيد','Balance')} ${trNum(rewards.coins)} ${t('عملة','coins')} · ${t('المستوى','Level')} ${trNum(rewards.level)} · ${t('إجمالي XP','Total XP')} ${trNum(rewards.xp)}</span>
+  return `<div class="reward-card"><b>${t('فوز','Win')} +${trNum(lastReward.points)}</b>
+    <span>${t('نقاط','Points')} ${trNum(lastReward.points)} · ${t('المستوى','Level')} ${trNum(rewards.level)} · ${t('التقدم','Progress')} ${trNum(rewards.points)}/${trNum(rewardNeed())}</span>
+    ${lastReward.easy?`<span>${t('الوضع السهل لا يمنح نقاطًا','Easy mode gives no points')}</span>`:''}
     ${lastReward.levelUp?`<em>${t('مستوى جديد!','Level up!')}</em>`:''}</div>`;
 }
 function renderRewardSummary(){
   const el=$('#rewardSummary');if(!el)return;
+  if(!rewards.wins&&!rewards.points&&rewards.level<=1){el.innerHTML='';return}
   el.innerHTML=`<b>${t('المستوى','Level')} ${trNum(rewards.level)}</b>
-    <span>${t('XP','XP')} ${trNum(rewards.xp)}/${trNum(rewardNeed())}</span>
-    <span>${t('عملات','Coins')} ${trNum(rewards.coins)}</span>
+    <span>${t('النقاط','Points')} ${trNum(rewards.points)}/${trNum(rewardNeed())}</span>
     <span>${t('انتصارات','Wins')} ${trNum(rewards.wins)}</span>`;
 }
-let voiceStream=null,voiceMuted=false,voiceCalls={},voiceAudio={},voiceCallBusy=false;
+let voiceStream=null,voiceMuted=false,voiceActive=false,voiceCalls={},voiceAudio={},voiceCallBusy=false;
+let voiceMeterCtx=null,voiceMeterRaf=0,voiceDotUntil=0;
+function setCallLabel(label){
+  const l=$('#callLabel');
+  if(l)l.textContent=label;
+  else{const b=$('#callBtn');if(b)b.textContent=label}
+}
+function setCallDot(on){const d=$('#callDot');if(d)d.classList.toggle('on',!!on)}
+function stopVoiceMeter(){
+  if(voiceMeterRaf){try{cancelAnimationFrame(voiceMeterRaf)}catch(e){}voiceMeterRaf=0}
+  if(voiceMeterCtx){try{voiceMeterCtx.close()}catch(e){}voiceMeterCtx=null}
+  voiceDotUntil=0;
+  setCallDot(false);
+}
+function startVoiceMeter(){
+  stopVoiceMeter();
+  if(!voiceStream||voiceMuted)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    const ctx=new AC();
+    const src=ctx.createMediaStreamSource(voiceStream);
+    const an=ctx.createAnalyser();an.fftSize=512;src.connect(an);
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    const buf=new Uint8Array(an.fftSize);
+    voiceMeterCtx=ctx;
+    const tick=()=>{
+      if(!voiceStream||voiceMuted){setCallDot(false);return}
+      an.getByteTimeDomainData(buf);
+      let sum=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v}
+      const rms=Math.sqrt(sum/buf.length);
+      if(rms>0.02)voiceDotUntil=performance.now()+320;
+      const live=Object.values(voiceCalls).some(c=>c&&c._live);
+      setCallDot(live&&performance.now()<voiceDotUntil);
+      voiceMeterRaf=requestAnimationFrame(tick);
+    };
+    voiceMeterRaf=requestAnimationFrame(tick);
+  }catch(e){setCallDot(false)}
+}
+function getAudioSender(call){
+  try{
+    if(call&&call._audioSender)return call._audioSender;
+    const pc=call&&call.peerConnection;
+    if(!pc)return null;
+    let sender=pc.getSenders().find(s=>s.track&&s.track.kind==='audio');
+    if(!sender){
+      const tr=pc.getTransceivers().find(x=>x.receiver&&x.receiver.track&&x.receiver.track.kind==='audio');
+      if(tr)sender=tr.sender;
+    }
+    if(sender&&call)call._audioSender=sender;
+    return sender||null;
+  }catch(e){return null}
+}
+function applyVoiceMuteToCall(call){
+  try{
+    const sender=getAudioSender(call);
+    if(sender&&sender.replaceTrack)sender.replaceTrack(null).catch(()=>{});
+  }catch(e){}
+}
+function voiceDedupe(call,initiator){
+  const existing=voiceCalls[call.peer];
+  if(!existing||existing===call)return false;
+  const a=Number.isFinite(existing._initiator)?existing._initiator:null;
+  const b=Number.isFinite(initiator)?initiator:null;
+  // Keep one call per pair. The lower seat wins the tie so both clients agree
+  // when they tap Call at the same time.
+  if(b!==null&&a!==null&&b<a){
+    try{existing.close()}catch(e){}
+    if(voiceCalls[call.peer]===existing)delete voiceCalls[call.peer];
+    return false;
+  }
+  try{call.close()}catch(e){}
+  return true;
+}
+function attachVoiceCall(call){
+  if(!call)return;
+  if(voiceCalls[call.peer]&&voiceCalls[call.peer]!==call)return;
+  voiceCalls[call.peer]=call;
+  call.on('stream',stream=>{
+    call._live=true;
+    let a=voiceAudio[call.peer];
+    if(!a){a=new Audio();a.autoplay=true;voiceAudio[call.peer]=a}
+    a.srcObject=stream;
+    try{a.play().catch(()=>{})}catch(e){}
+    if(voiceMuted)applyVoiceMuteToCall(call);
+  });
+  call.on('close',()=>{
+    if(voiceCalls[call.peer]===call)delete voiceCalls[call.peer];
+    const a=voiceAudio[call.peer];
+    if(a){try{a.pause();a.src=''}catch(e){}delete voiceAudio[call.peer]}
+  });
+  if(call._incoming){
+    if(voiceActive&&voiceStream){
+      try{call.answer(voiceStream);call._answered=true;setTimeout(()=>getAudioSender(call),0)}catch(e){}
+    }else{
+      // Do not answer without a local stream. The call waits until this player
+      // opens the mic, then it is answered with audio in both directions.
+      call._pendingAnswer=true;
+    }
+  }
+  if(voiceMuted)applyVoiceMuteToCall(call);
+}
+function handleVoiceCall(call){
+  if(!call||V?.solo)return;
+  call._incoming=true;
+  const from=Number(call.metadata&&call.metadata.from);
+  call._initiator=Number.isFinite(from)?from:null;
+  if(voiceDedupe(call,call._initiator))return;
+  attachVoiceCall(call);
+}
+function answerPendingVoiceCalls(){
+  if(!voiceStream)return;
+  Object.values(voiceCalls).forEach(c=>{
+    if(c._pendingAnswer){
+      c._pendingAnswer=false;
+      try{c.answer(voiceStream);c._answered=true;setTimeout(()=>getAudioSender(c),0)}catch(e){}
+    }
+  });
+}
+function startVoiceCalls(){
+  if(!voiceStream||!V)return;
+  const me=V.me;
+  (V.players||[]).forEach((p,i)=>{
+    const id=p.callId;
+    if(i===me||!id||id===peer?.id)return;
+    if(voiceCalls[id])return;
+    if(Object.keys(voiceCalls).length>=4)return;
+    try{
+      const c=peer.call(id,voiceStream,{metadata:{room:roomCode,from:me}});
+      c._incoming=false;c._initiator=me;attachVoiceCall(c);
+    }catch(e){}
+  });
+}
+// Web builds must not stop the local track when the user only mutes or ends a
+// call: some mobile browsers (and "allow once" grants) ask for the microphone
+// again on the next getUserMedia. Keeping one disabled track alive means the
+// permission prompt appears exactly once per page session, while no audio is
+// sent because the sender track is detached. The Android shell has a real
+// native permission and releases the device completely instead.
+const keepsWebMic=()=>!inAppShell();
+function releaseVoiceStream(){
+  if(voiceStream){voiceStream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});voiceStream=null}
+}
+async function grabVoiceStream(){
+  let track=voiceStream&&voiceStream.getAudioTracks()[0];
+  if(track&&track.readyState==='live'){track.enabled=true;return voiceStream}
+  if(!(await requestNativeMic()))return null;
+  try{voiceStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false})}
+  catch(e){return null}
+  return voiceStream;
+}
+function muteVoice(){
+  if(!voiceActive)return;
+  voiceMuted=true;
+  Object.values(voiceCalls).forEach(applyVoiceMuteToCall);
+  if(keepsWebMic()){
+    if(voiceStream)voiceStream.getAudioTracks().forEach(t=>{t.enabled=false});
+  }else releaseVoiceStream();
+  stopVoiceMeter();
+  setCallLabel(t('فتح المايك','Unmute'));
+}
+async function unmuteVoice(){
+  if(!voiceActive)return;
+  if(!(await grabVoiceStream())){toast(t('اسمح باستخدام المايك للاتصال الصوتي','Allow microphone access for voice calls'));return}
+  const track=voiceStream.getAudioTracks()[0]||null;
+  voiceMuted=false;
+  if(track)track.enabled=true;
+  Object.values(voiceCalls).forEach(c=>{
+    try{
+      let sender=getAudioSender(c);
+      if(!sender&&track){try{sender=c.peerConnection.addTrack(track,voiceStream);c._audioSender=sender}catch(e){}}
+      if(sender&&sender.replaceTrack)sender.replaceTrack(track).catch(()=>{});
+    }catch(e){}
+  });
+  answerPendingVoiceCalls();
+  setCallLabel(t('كتم','Mute'));
+  startVoiceMeter();
+}
 function closeVoiceCalls(){
   Object.values(voiceCalls).forEach(c=>{try{c.close()}catch(e){}});
   voiceCalls={};
   Object.values(voiceAudio).forEach(a=>{try{a.pause();a.src=''}catch(e){}});
   voiceAudio={};
-  if(voiceStream){voiceStream.getTracks().forEach(t=>t.stop());voiceStream=null}
-  voiceCallBusy=false;voiceMuted=false;
-  const b=$('#callBtn');if(b){b.hidden=true;b.textContent=t('اتصال','Call')}
-}
-function handleVoiceCall(call){
-  if(!call||V?.solo)return;
-  voiceCalls[call.peer]=call;
-  call.on('stream',stream=>{
-    let a=voiceAudio[call.peer];
-    if(!a){a=new Audio();a.autoplay=true;voiceAudio[call.peer]=a}
-    a.srcObject=stream;
-  });
-  call.on('close',()=>{delete voiceCalls[call.peer];delete voiceAudio[call.peer]});
-  try{call.answer(voiceStream||undefined)}catch(e){}
+  if(voiceStream)releaseVoiceStream();
+  voiceActive=false;voiceMuted=false;voiceCallBusy=false;
+  stopVoiceMeter();
+  setCallLabel(t('اتصال','Call'));
+  const b=$('#callBtn');if(b)b.hidden=true;
 }
 async function toggleVoiceCalls(){
   if(!V||V.solo||netMode!=='online'||typeof navigator.mediaDevices?.getUserMedia!=='function')return;
-  if(voiceStream){voiceMuted=!voiceMuted;voiceStream.getAudioTracks().forEach(t=>t.enabled=!voiceMuted);
-    const b=$('#callBtn');if(b)b.textContent=voiceMuted?t('فتح المايك','Unmute'):t('كتم','Mute');return}
-  if(!(await requestNativeMic())){toast(t('اسمح باستخدام المايك للاتصال الصوتي','Allow microphone access for voice calls'));return}
-  try{voiceStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false})}
-  catch(e){toast(t('اسمح باستخدام المايك للاتصال الصوتي','Allow microphone access for voice calls'));return}
+  if(voiceCallBusy)return;
   voiceCallBusy=true;
-  const me=V.me;
-  (V.players||[]).forEach((p,i)=>{
-    const id=p.callId;
-    if(i<=me||!id||id===peer?.id||Object.keys(voiceCalls).length>=4)return;
-    try{const c=peer.call(id,voiceStream,{metadata:{room:roomCode}});handleVoiceCall(c)}catch(e){}
-  });
-  const b=$('#callBtn');if(b)b.textContent=t('كتم','Mute');
+  try{
+    if(voiceActive){
+      if(voiceMuted)await unmuteVoice();
+      else muteVoice();
+      return;
+    }
+    if(!(await grabVoiceStream())){toast(t('اسمح باستخدام المايك للاتصال الصوتي','Allow microphone access for voice calls'));return}
+    voiceActive=true;voiceMuted=false;
+    setCallLabel(t('كتم','Mute'));
+    answerPendingVoiceCalls();
+    startVoiceCalls();
+    startVoiceMeter();
+  }finally{voiceCallBusy=false}
 }
 const RESUME_KEY='dmnshk-resume-v1';
 function resumeLobbyData(){
@@ -1354,7 +1581,7 @@ function openTerms(){openOv(UGC_TERMS()+`<button class="btn primary" id="ovClose
 const LOG_POSITIONS=['in-br','in-bl','in-tr','in-tl','out-top','out-bottom'];
 const clampS=(v,d,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):d};
 const logPosValid=p=>LOG_POSITIONS.includes(p)?p:'in-br';
-let S={confirmDoubt:true,confirmPass:true,sound:true,vol:.7,calm:false,autoVoice:true,haptic:true,wake:true,showLog:true,logPos:'in-br',logOpacity:.84,zoom:1,turnTimer:false,turnSeconds:30,botDelay:false,spaceMic:true,spaceMode:'hold',chatDock:'off',v:3};
+let S={confirmDoubt:false,confirmPass:false,sound:true,vol:.7,calm:false,autoVoice:true,haptic:true,wake:true,showLog:true,logPos:'in-br',logOpacity:.84,zoom:1,turnTimer:false,turnSeconds:30,botDelay:false,spaceMic:true,spaceMode:'hold',chatDock:'off',hints:true,v:4};
 let migratedSettings=false;
 try{
   const saved=JSON.parse(localStorage.getItem('dmnshk-set')||'{}');
@@ -1370,11 +1597,14 @@ try{
   // v2: timer and the 3-second move pause are opt-in now.
   if(savedV<2){S.turnTimer=false;S.botDelay=false;migratedSettings=true}
   if(savedV<3){S.spaceMode='hold';migratedSettings=true}
+  // v4: confirmations are off by default and table tips are opt-in by default.
+  if(savedV<4){S.confirmDoubt=false;S.confirmPass=false;S.hints=true;migratedSettings=true}
   S.botDelay=S.botDelay===true;
   S.spaceMic=S.spaceMic!==false;
   S.spaceMode=S.spaceMode==='hold'?'hold':'toggle';
   S.chatDock=['left','right'].includes(S.chatDock)?S.chatDock:'off';
-  S.v=3;
+  S.hints=S.hints!==false;
+  S.v=4;
 }catch(e){}
 const saveS=()=>{try{localStorage.setItem('dmnshk-set',JSON.stringify(S))}catch(e){}};
 if(migratedSettings)saveS();
@@ -1436,6 +1666,7 @@ function applyChatDock(){
   }else{
     if(chatOpen){chatOpen=false;notifyTyping(false)}
     box.hidden=true;if(back)back.hidden=true;
+    document.body.classList.remove('chat-over-overlay');
   }
 }
 const applyS=()=>{
@@ -1652,8 +1883,16 @@ function openSettings(){
         <label class="sw"><span>${lbl(['موضع السجل','Log position'])}</span><select id="sLogPos">${logPosOpts.map(o=>lp(...o)).join('')}</select></label>
         <label class="sw"><span>${lbl(['شفافية السجل','Log opacity'])}</span><input type="range" id="sLogOp" min="35" max="100" value="${Math.round(clampS(S.logOpacity,.84,.35,1)*100)}"></label>
       </div>
+      <label class="sw"><span>${lbl(['تلميحات الطاولة','Table tips'])}</span><input type="checkbox" id="sHints"${S.hints?' checked':''}></label>
+      <div class="legend">${t('بطاقات صغيرة تظهر مرة واحدة أثناء اللعب وتشرح المزايا المهمة. اقفلها لو مش عايزها.','Small cards appear once during play to explain important features. Turn them off if you prefer.')}</div>
       ${(desktopDockingAllowed()&&!inSolo()&&!(V&&V.phase==='over'))?`<label class="sw"><span>${lbl(['دردشة جانبية دائمة','Persistent side chat'])}</span><select id="sChatDock">${dockOpts}</select></label>
       <div class="legend">${t('اختار يسار أو يمين لتظهر الدردشة دائمًا بجانب الطاولة.','Choose left or right to keep chat beside the table at all times.')}</div>`:''}
+    </div>
+    <h3 class="set-sec">${t('نقاط المكافآت','Reward points')}</h3>
+    <div class="set-group">
+      <div class="legend" style="text-align:start;line-height:1.8">
+        ${t('فوز ضد المتوسط: 15 نقطة · الصعب: 25 · المتعلّم: 35 · أونلاين: 40. كل 100 نقطة = مستوى جديد. الوضع السهل لا يمنح نقاطًا.','Medium bot win: 15 points · Hard: 25 · Learner: 35 · Online: 40. Every 100 points = 1 level. Easy mode gives no points.')}
+      </div>
     </div>
     <h3 class="set-sec">${t('المجتمع والخصوصية','Community & privacy')}</h3>
     <div class="ugc-row" style="justify-content:center;margin:0">
@@ -1685,6 +1924,7 @@ function openSettings(){
   if($('#sHap'))$('#sHap').onchange=e=>{S.haptic=e.target.checked;saveS();if(S.haptic)buzz(40)};
   if($('#sWake'))$('#sWake').onchange=e=>{S.wake=e.target.checked;saveS();if(S.wake&&V)requestWake();else if(wakeLock){try{wakeLock.release()}catch(_){}wakeLock=null}};
   $('#sCalm').onchange=e=>{S.calm=e.target.checked;saveS();applyS()};
+  if($('#sHints'))$('#sHints').onchange=e=>{S.hints=e.target.checked;saveS();if(!S.hints)hideTip(true)};
   $('#sShowLog').onchange=e=>{S.showLog=e.target.checked;saveS();$('#logOpts').hidden=!S.showLog;applyS()};
   $('#sLogPos').onchange=e=>{S.logPos=logPosValid(e.target.value);saveS();applyS();if(V)renderHist()};
   $('#sLogOp').oninput=e=>{S.logOpacity=e.target.value/100;saveS();applyS()};
@@ -1695,7 +1935,7 @@ function openSettings(){
   $('#sBlocked').onclick=openBlocked;
   $('#sReports').onclick=openReports;
   $('#rewardExport').onclick=()=>{
-    const blob=new Blob([JSON.stringify({v:1,rewards},null,2)],{type:'application/json'});
+    const blob=new Blob([JSON.stringify({v:2,rewards},null,2)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='domino-shak-backup.json';a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),500);
   };
@@ -1710,6 +1950,67 @@ function openSettings(){
     r.readAsText(f);
   };
   if(inRoom)$('#leaveBtn').onclick=()=>ask(t('متأكد إنك عايز تخرج من الطاولة؟','Leave the table?'),t('أيوه، اخرج','Yes, leave'),leaveTable);
+}
+
+/* ---------- تلميحات صغيرة على الطاولة ---------- */
+const TIPS_KEY='dmnshk-tips-v1';
+let tipSeen={},tipTimer=null,tipDelayT=null,tipRetryT=null,tipShownGame=null,currentTip=null;
+try{tipSeen=JSON.parse(localStorage.getItem(TIPS_KEY)||'{}')||{}}catch(e){tipSeen={}}
+function saveTipSeen(){try{localStorage.setItem(TIPS_KEY,JSON.stringify(tipSeen))}catch(e){}}
+const TIPS=[
+  {id:'log',ar:'تقدر تخفي السجل أو تغيّر مكانه من الإعدادات > العرض والراحة.',en:'You can hide or move the log from Settings > Display & comfort.',can:()=>!!S.showLog},
+  {id:'confirm',ar:'فعّل تأكيد الشك والتخطي من الإعدادات لمنع الضغط الخطأ.',en:'Enable doubt/pass confirmation in Settings to avoid misclicks.',can:()=>!S.confirmDoubt||!S.confirmPass},
+  {id:'zoom',ar:'كبّر أو صغّر المحتوى من الإعدادات > العرض والراحة.',en:'Adjust content zoom from Settings > Display & comfort.',can:()=>S.zoom===1},
+  {id:'space',ar:'اضغط باستمرار على Space للتسجيل، وسيبها للإرسال.',en:'Hold Space to record and release to send.',can:()=>!mobileFeatureUI()&&S.spaceMic&&S.spaceMode==='hold'},
+  {id:'voice',ar:'اضغط «اتصال» لفتح المايك. اللمبة تنوّر لما صوتك يتبعت.',en:'Tap Call to open the mic. The lamp lights when your voice is sent.',can:()=>netMode==='online'&&!!V&&!V.solo},
+  {id:'pause',ar:'لو خرجت أو قفلت الشاشة، اللعبة تتوقف وتقدر تكمّل من حيث وقفت.',en:'If you leave or lock the screen, the game pauses and you can continue where you left off.',can:()=>mobileFeatureUI()}
+];
+function hideTip(mark){
+  const box=$('#tipCard');if(box)box.hidden=true;
+  clearTimeout(tipTimer);tipTimer=null;
+  if(mark){
+    if(currentTip){tipSeen[currentTip.id]=1;saveTipSeen()}
+  }else{
+    // An overlay (reveal/settings) interrupted the hint. Allow it to appear
+    // again when the table is visible instead of losing it for this round.
+    clearTimeout(tipDelayT);tipShownGame=null;
+    clearTimeout(tipRetryT);tipRetryT=setTimeout(maybeShowTip,1200);
+  }
+  currentTip=null;
+}
+function showTip(tip){
+  if(!S.hints||!tip||!V||V.phase!=='play'||overOpen||revealOpen)return;
+  if($('#overlay').classList.contains('on'))return;
+  const box=$('#tipCard'),txt=$('#tipTxt');if(!box||!txt)return;
+  const topLog=S.logPos==='in-tr'||S.logPos==='in-tl'||S.logPos==='out-top';
+  box.classList.toggle('at-top',!topLog);
+  box.classList.toggle('at-bottom',topLog);
+  txt.textContent=t(tip.ar,tip.en);
+  box.hidden=false;currentTip=tip;
+  clearTimeout(tipTimer);tipTimer=setTimeout(()=>hideTip(true),9000);
+}
+function maybeShowTip(){
+  if(!S.hints||!V||V.phase!=='play'||document.hidden)return;
+  if(tipShownGame===V.gid)return;
+  if(overOpen||revealOpen||$('#overlay').classList.contains('on')){
+    // Reveals and settings can interrupt the first seconds of a game. Retry
+    // after they close instead of dropping the hint for the whole round.
+    clearTimeout(tipRetryT);
+    tipRetryT=setTimeout(maybeShowTip,1800);
+    return;
+  }
+  const tip=TIPS.find(x=>!tipSeen[x.id]&&(!x.can||x.can()));
+  if(!tip)return;
+  tipShownGame=V.gid;
+  clearTimeout(tipDelayT);
+  tipDelayT=setTimeout(()=>{
+    if(!V||V.gid!==tipShownGame)return;
+    if(V.phase!=='play'||!S.hints||overOpen||revealOpen||$('#overlay').classList.contains('on')){
+      if(V.phase==='play'&&S.hints){tipShownGame=null;maybeShowTip()}
+      return;
+    }
+    showTip(tip);
+  },4200);
 }
 function openBlocked(){
   const list=blocklist.length?blocklist.map(p=>`<div class="ugc-row" style="justify-content:space-between"><span class="ugc-note" dir="auto">${esc(p)}</span><button class="ugc-act" data-unblock="${esc(p)}" type="button">${t('إلغاء الحظر','Unblock')}</button></div>`).join(''):`<p class="ugc-note">${t('مفيش لاعبين محظورين.','No blocked players.')}</p>`;
@@ -1757,16 +2058,13 @@ function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   document.body.classList.toggle('in-game',id==='game');
   if(id!=='game')document.body.classList.remove('game-over');
-  if(id==='home'){
-    renderRewardSummary();
-    const r=$('#rewardSummary');
-    if(r&&!rewards.wins&&!rewards.coins&&!rewards.xp&&!rewards.streak)r.innerHTML='';
-  }
+  if(id!=='game')hideTip(false);
+  if(id==='home')renderRewardSummary();
 }
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
-function openOv(html,dismiss){$('#overlay').innerHTML=`<div class="ov"${dismiss?' data-dismiss="1"':''}><div class="card">${html}</div></div>`;$('#overlay').classList.add('on');applyI18n($('#overlay'))}
-function closeOv(){document.querySelectorAll('.confetti').forEach(el=>el.remove());$('#overlay').classList.remove('on');$('#overlay').innerHTML='';revealOpen=false;overOpen=false;clearTimeout(revealTimer);rvTimers.forEach(clearTimeout);rvTimers=[];clearSweep()}
+function openOv(html,dismiss){hideTip(false);$('#overlay').innerHTML=`<div class="ov"${dismiss?' data-dismiss="1"':''}><div class="card">${html}</div></div>`;$('#overlay').classList.add('on');applyI18n($('#overlay'))}
+function closeOv(){document.querySelectorAll('.confetti').forEach(el=>el.remove());$('#overlay').classList.remove('on');$('#overlay').innerHTML='';revealOpen=false;overOpen=false;document.body.classList.remove('chat-over-overlay');clearTimeout(revealTimer);rvTimers.forEach(clearTimeout);rvTimers=[];clearSweep()}
 
 /* =====================================================
    رابط دعوة: اختيار التطبيق أم الموقع
@@ -2021,7 +2319,12 @@ function showLanHostInfo(code){
 function attachHostPeer(id,onOpen){
   peer=new Peer(id,PEER_OPTS);
   peer.on('call',handleVoiceCall);
-  peer.on('open',()=>{if(onOpen)onOpen();startHeartbeat()});
+  peer.on('open',()=>{
+    // Keep the host's own call id in the lobby snapshot so clients can call
+    // the host even in Quick Play, where the lobby is created before the peer.
+    if(lobby&&lobby.peerIds){lobby.peerIds[hostSeat]=peer.id;if(!lobby.peerIds[0])lobby.peerIds[0]=peer.id}
+    if(onOpen)onOpen();startHeartbeat();
+  });
   peer.on('connection',conn=>{
     conn._seen=Date.now();
     conn.on('data',d=>hostData(conn,d));
@@ -2725,6 +3028,8 @@ function render(){
   if(callBtn){
     callBtn.hidden=!!V.solo||netMode!=='online';
     callBtn.onclick=toggleVoiceCalls;
+    setCallLabel(!voiceActive?t('اتصال','Call'):voiceMuted?t('فتح المايك','Unmute'):t('كتم','Mute'));
+    if(!voiceActive||voiceMuted)setCallDot(false);
   }
   const pauseBtn=$('#pauseBtn');
   if(pauseBtn){pauseBtn.hidden=!V.solo;pauseBtn.textContent=soloPaused?t('استئناف','Resume'):t('إيقاف مؤقت','Pause')}
@@ -2740,6 +3045,7 @@ function render(){
   }else if(newGame){SFX.deal();requestWake();if(myTurn)setTimeout(()=>SFX.turn(),500)}
   const numChanged=!!snap&&!newGame&&V.num!==snap.num&&V.num!==null;
   lastSnap={gid:V.gid,batches:V.batches.length,pile:V.pile,passes:V.passes.length,turn:V.turn,phase:V.phase};
+  if(newGame)setTimeout(maybeShowTip,900);
 
   // اللاعبين التانيين
   let o='';
@@ -2913,11 +3219,11 @@ function openOver(first){
   awardLocalRewards(V);
   const card=document.querySelector('#overlay .card');
   const sc=(!first&&card)?card.scrollTop:0;
-  const medal=['','🥇','🥈','🥉'];
+  const medal=['','#1','#2','#3'];
   const youTag=LANG==='en'?' (you)':' (إنت)';
   const rank=V.ranking.map((i,k)=>`<li><b>${medal[k+1]||''}</b><span>${ordWord(k+1)}</span>${avHTML(i,P[i].name,V.host===i)}<span style="background:none;color:inherit;padding:0">${esc(P[i].name)}${i===me?youTag:''}</span></li>`).join('');
   const rl=P.map((p,i)=>{
-    const st=i===V.host?`<em class="rs host">${t('صاحب الطاولة','Host')}</em>`:p.off?`<em class="rs off">${t('فاصل','offline')}</em>`:V.ready[i]?`<em class="rs ok">${t('✓ مستعد','✓ Ready')}</em>`:`<em class="rs wait">${t('… مستني','… waiting')}</em>`;
+    const st=i===V.host?`<em class="rs host">${t('صاحب الطاولة','Host')}</em>`:p.off?`<em class="rs off">${t('فاصل','offline')}</em>`:V.ready[i]?`<em class="rs ok">${t('مستعد','Ready')}</em>`:`<em class="rs wait">${t('مستني','waiting')}</em>`;
     return `<li>${avHTML(i,p.name,i===V.host)}<span class="rn">${esc(p.name)}${i===me?youTag:''}</span>${st}</li>`;
   }).join('');
   const others=P.map((p,i)=>i).filter(i=>i!==V.host&&!P[i].off);
@@ -2925,7 +3231,7 @@ function openOver(first){
   const canStart=others.length>=1&&readyN===others.length;
   const action=V.host===me
     ?`<button class="btn primary" id="againBtn" type="button"${canStart?'':' disabled'}>${canStart?t('ابدأ لعبة تانية','Start another game'):t('مستنيين اللاعبين (','Waiting for players (')+trNum(readyN)+'/'+trNum(others.length)+')'}</button>`
-    :`<button class="btn ${V.ready[me]?'ghost':'primary'}" id="readyBtn" type="button">${V.ready[me]?t('✓ أنا مستعد (اضغط للإلغاء)',"✓ I'm ready (tap to cancel)"):t('أنا مستعد',"I'm ready")}</button>`;
+    :`<button class="btn ${V.ready[me]?'ghost':'primary'}" id="readyBtn" type="button">${V.ready[me]?t('أنا مستعد (اضغط للإلغاء)',"I'm ready (tap to cancel)"):t('أنا مستعد',"I'm ready")}</button>`;
   const html=`<h2>${t('اللعبة خلصت','Game over')}</h2>
     <ol class="rank">${rank}</ol>
     ${rewardHTML()}
@@ -3130,12 +3436,15 @@ function toggleChat(force){
   if(document.body.classList.contains('chat-docked')){
     chatOpen=true;unread=0;
     $('#chat').hidden=false;$('#chatBack').hidden=true;
+    const ovOn=$('#overlay').classList.contains('on');
+    document.body.classList.toggle('chat-over-overlay',ovOn);
     renderChat();updBadge();
     return;
   }
   chatOpen=force===undefined?!chatOpen:force;
   $('#chat').hidden=!chatOpen;
   $('#chatBack').hidden=!chatOpen;
+  document.body.classList.toggle('chat-over-overlay',chatOpen&&$('#overlay').classList.contains('on'));
   if(!chatOpen&&rec)stopRec(false);
   if(!chatOpen){notifyTyping(false);const tp=$('#typing');if(tp){tp.hidden=true;tp.textContent=''}}
   if(chatOpen){unread=0;renderChat()}
@@ -3917,6 +4226,7 @@ window.addEventListener('pagehide',closeVoiceCalls);
 initChat();
 applyS();
 renderRewardSummary();
+if($('#tipX'))$('#tipX').onclick=()=>hideTip(true);
 document.addEventListener('pointerdown',()=>SFX.unlock(),{passive:true});
 if(new URLSearchParams(location.search).get('debug')==='1')runBotDebugValidation();
 })();

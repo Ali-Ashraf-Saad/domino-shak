@@ -30,28 +30,20 @@ APK_SHA="$(sha256sum "$APK" | awk '{print $1}')"
 INDEX_SHA="$(sha256sum "$INDEX" | awk '{print $1}')"
 
 read -r -d '' NOTES <<EOF || true
-## Domino Shak $TAG
+## Domino Shak v1.2.0
 
-Tagged release of the modernized Domino Shak experience.
+### ما الجديد مقارنة بـ 1.1.1
 
-### Highlights
-- Modernized UI/UX for Android WebView and the public website, keeping the brown/gold dark identity.
-- Arabic RTL and English LTR with a persisted language preference (Settings only).
-- Local Network (LAN) play available in the Android app; hidden on the public website.
-- Bots, online multiplayer, and core gameplay/networking preserved.
-- Direct bot setup from the mode picker; no redundant extra step.
-- Responsive layouts, comfortable inputs, and a centered lobby Share button.
-- Plain-text mode labels and bot names (no globe, robot, or signal emoji).
-- Wood-striped background painted on a fixed viewport layer, so it has no lower seam or solid band at any zoom level.
-- After a challenge, the table clears and the challenge winner takes the next turn: a correct challenge passes the turn to the challenger, while a false challenge returns it to the challenged player.
-- Voice capture records one continuous clip, disables mobile microphone processing that silenced the start/end and muffled speech, keeps the clean 24 kbps setting on web, and uses the recorded duration for accurate playback progress.
-- v1.0.11: host start-with-bots with one shared bot difficulty, sequenced turn timer and 3-second pause, accelerated bots that ignore the pause, clearer host controls, and settings/chat/audio refinements.
-
-### Changes in 1.0.12
-- Settings shows the current app version at the bottom, with a release-time check that it matches pubspec.yaml.
-- Skip bots is host-only and appears only on a bot turn; pressing it on a human turn does nothing.
-- Fast-forwarding bots stops at the first human and preserves the 3-second pause; timer overlap at 31 seconds is fixed.
-- Bot seat data is sent in each player's view so button visibility is correct for every seat.
+- نظام مكافآت جديد: مستوى كل 100 نقطة، ونقاط الفوز حسب الصعوبة — سهل 0، متوسط 15، صعب 25، متعلّم 35، وأونلاين 40.
+- إصلاح عدم احتساب نقاط بعض الانتصارات بعد إعادة فتح التطبيق أو الموقع بمعرّفات ألعاب فريدة لكل جلسة.
+- مكالمات صوتية أوضح: صوت الطرفين يصل، ولمبة تنوّر أثناء إرسال الصوت.
+- كتم الصوت يوقف المايك فعليًا مع إمكانية فتحه من جديد. على الويب يُطلب إذن المايك مرة واحدة فقط ويُعاد استخدامه عند إلغاء الكتم.
+- تلميحات صغيرة غير مزعجة على الطاولة مع خيار إيقافها من الإعدادات.
+- تأكيد الشك والتخطي مقفول افتراضيًا ويمكن تفعيله من الإعدادات.
+- إصلاح انزياح نافذة الدردشة على الشاشات الصغيرة.
+- إظهار ورق الصفوف السابقة على الطاولة حتى في الوضع المضغوط.
+- إصلاح زر الدردشة بعد نهاية اللعبة أونلاين: كان يفتح الدردشة خلف شاشة النتيجة.
+- إصلاح تخطيط الرئيسية وإعدادات البوتات عند تكبير خط الهاتف (شبكة 2x2 للمستوى وهامش داخلي مناسب).
 
 ### Verification
 - APK SHA-256: \`$APK_SHA\`
