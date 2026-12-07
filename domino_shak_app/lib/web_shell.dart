@@ -74,6 +74,16 @@ class _WebShellState extends State<WebShell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      // Android may kill the process without dispatching pagehide or
+      // beforeunload. Persist the current game snapshot while the WebView is
+      // still alive so the next cold launch can offer "Resume last game?".
+      _controller?.evaluateJavascript(
+        source: 'window.__dsSaveResume && window.__dsSaveResume();',
+      );
+    }
     if (state == AppLifecycleState.resumed) {
       // Nudge the page's own visibilitychange handler so it re-checks the
       // connection and re-requests the screen wake lock after backgrounding.

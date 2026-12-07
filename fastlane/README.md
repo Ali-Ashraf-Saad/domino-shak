@@ -47,6 +47,14 @@ Upload the signed AAB to internal testing
 
 Upload the signed AAB to closed testing (alpha)
 
+### android update_alpha_notes
+
+```sh
+[bundle exec] fastlane android update_alpha_notes
+```
+
+Update closed-testing release notes without re-uploading version code
+
 ### android promote_alpha
 
 ```sh

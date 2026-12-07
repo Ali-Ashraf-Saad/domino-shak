@@ -943,7 +943,7 @@ body.game-over .sweep-clone{display:none!important}
    ثوابت وأدوات
    ===================================================== */
 const $=s=>document.querySelector(s);
-const APP_VERSION='1.1.0'; // حدّثه مع كل إصدار جديد في pubspec.yaml
+const APP_VERSION='1.1.1'; // حدّثه مع كل إصدار جديد في pubspec.yaml
 const NUMS=['صفرات','واحدات','اتنينات','تلاتات','أربعات','خمسات','ستات'];
 const ORD=['','الأول','التاني','التالت','الرابع','الخامس'];
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -1268,6 +1268,10 @@ function saveResume(){
   else data.snap=snapPayload||null;
   try{localStorage.setItem(RESUME_KEY,JSON.stringify(data))}catch(e){}
 }
+// Native Android calls this before putting the WebView in the background.
+// Force-stopping an app does not guarantee that pagehide/beforeunload will
+// run, so the resume snapshot must also be available through the bridge.
+window.__dsSaveResume=saveResume;
 function loadResume(){
   try{
     const d=JSON.parse(localStorage.getItem(RESUME_KEY)||'null');
@@ -3888,6 +3892,7 @@ async function requestWake(){
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
+    saveResume();
     notifyTyping(false);
     if(V&&V.solo&&V.phase==='play'){pauseSolo(true);return}
     // Android WebView can briefly report hidden during focus/permission and
