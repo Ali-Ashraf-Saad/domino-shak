@@ -228,6 +228,13 @@ const String _shimTemplate = r'''
     }
   }
 
+  // Called only after the user presses a microphone/call control. Keeping the
+  // token inside this injected shim prevents page content from manufacturing
+  // an unrestricted native permission request.
+  window.__dsRequestMic = function () {
+    return bridge('requestMic', []);
+  };
+
   function roomCode() {
     var el = document.querySelector('#lobCode');
     var text = el ? String(el.textContent || '').trim() : '';

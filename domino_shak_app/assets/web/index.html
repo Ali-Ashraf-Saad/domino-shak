@@ -715,6 +715,9 @@ body.tiny #hand{gap:4px;padding-top:4px}
 .sess-chip{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 6px;background:rgba(246,239,220,.12);white-space:nowrap}
 .reward-card{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid rgba(217,169,60,.45);border-radius:12px;background:linear-gradient(110deg,rgba(217,169,60,.2),rgba(0,0,0,.2));margin:8px 0;font-size:12px}
 .reward-card b{font-size:17px;color:var(--brass)}.reward-card span{opacity:.9}.reward-card em{margin-inline-start:auto;color:#ffe08a;font-style:normal;font-weight:800}
+.reward-summary{width:min(440px,100%);display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:9px 12px;border:1px solid rgba(217,169,60,.4);border-radius:13px;background:rgba(0,0,0,.2);font-size:13px}
+.reward-summary b{color:var(--brass);font-size:15px}
+.reward-summary:empty{display:none}
 .sess-chip.p1{background:var(--brass);color:var(--ink)}
 .sess-chip.p2{background:#c8d0d8;color:#151515}
 .sess-chip.p3{background:#c9845a;color:#fff}
@@ -799,6 +802,7 @@ body.game-over .sweep-clone{display:none!important}
         <button type="button" data-mode="solo"><span data-en="Bots">بوتات</span></button>
       </div>
       <div id="modeLbl" data-en="Mode: Online (PeerJS)">الوضع الحالي: أونلاين (PeerJS)</div>
+      <div id="rewardSummary" class="reward-summary" aria-live="polite"></div>
 
       <div id="createBox" class="panel" style="padding:31px;border:0;background:none;gap:12px;backdrop-filter:none">
         <div>
@@ -815,7 +819,7 @@ body.game-over .sweep-clone{display:none!important}
           <input id="roomIn" class="field" maxlength="8" placeholder="عشوائي" data-en-ph="Random" autocapitalize="characters" autocomplete="off" style="direction:ltr;text-align:center;letter-spacing:.15em">
         </div>
         <button id="createBtn" class="btn primary" type="button" data-en="Create new table">اعمل طاولة جديدة</button>
-        <button id="quickBtn" class="btn ghost" type="button" data-ar="⚡ لعب سريع" data-en="⚡ Quick Play">⚡ لعب سريع</button>
+        <button id="quickBtn" class="btn ghost" type="button" data-ar="لعب سريع" data-en="Quick Play">لعب سريع</button>
       </div>
 
       <div id="soloBox" class="panel" style="padding:31px;border:0;background:none;gap:12px;backdrop-filter:none" hidden>
@@ -890,7 +894,7 @@ body.game-over .sweep-clone{display:none!important}
 
 <!-- ============ GAME ============ -->
 <main id="game" class="screen">
-  <div class="bar"><span id="roomTag"></span><div class="grp"><button id="pauseBtn" type="button" hidden data-ar="إيقاف مؤقت" data-en="Pause">إيقاف مؤقت</button><button id="callBtn" type="button" hidden data-ar="🎙️ اتصال" data-en="🎙️ Call">🎙️ اتصال</button><button id="chatBtn" type="button"><span data-en="Chat">دردشة</span><i id="chatBadge" hidden></i></button><button id="setBtn" type="button" data-en="Settings">إعدادات</button><button id="rulesBtn" type="button" data-en="Rules">القواعد</button></div></div>
+  <div class="bar"><span id="roomTag"></span><div class="grp"><button id="pauseBtn" type="button" hidden data-ar="إيقاف مؤقت" data-en="Pause">إيقاف مؤقت</button><button id="callBtn" type="button" hidden data-ar="اتصال" data-en="Call">اتصال</button><button id="chatBtn" type="button"><span data-en="Chat">دردشة</span><i id="chatBadge" hidden></i></button><button id="setBtn" type="button" data-en="Settings">إعدادات</button><button id="rulesBtn" type="button" data-en="Rules">القواعد</button></div></div>
   <section id="logDockTop" class="logdock"></section>
   <section id="opps" aria-label="اللاعبين" data-en-aria="Players"></section>
   <section id="table" aria-live="polite">
@@ -917,7 +921,7 @@ body.game-over .sweep-clone{display:none!important}
   <div id="chatMsgs"></div>
   <div class="strip" id="quickBar"></div>
   <div class="strip emos" id="emoBar"></div>
-  <div class="chat-in" id="chatInRow"><button id="micBtn" class="btn ghost mic" type="button" aria-label="رسالة صوتية" data-en-aria="Voice message">🎤</button><input id="chatIn" class="field" maxlength="80" placeholder="اكتب رسالة أو إيموجي…" data-en-ph="Type a message or emoji…"><button id="chatSend" class="btn primary" type="button" data-en="Send">ابعت</button></div>
+  <div class="chat-in" id="chatInRow"><button id="micBtn" class="btn ghost mic" type="button" aria-label="رسالة صوتية" data-en-aria="Voice message">صوت</button><input id="chatIn" class="field" maxlength="80" placeholder="اكتب رسالة…" data-en-ph="Type a message…"><button id="chatSend" class="btn primary" type="button" data-en="Send">ابعت</button></div>
   <div class="chat-in rec" id="recRow" hidden><span id="recInfo">● بيسجّل 0:00</span><span id="recLevel" class="reclevel" aria-hidden="true"><b></b></span><button id="recCancel" class="btn ghost" type="button" data-en="Cancel">إلغاء</button><button id="recSend" class="btn primary" type="button" data-en="Send">ابعت</button></div>
 </div>
 
@@ -958,7 +962,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const SEATC=['#E8B04B','#6FB1E0','#E07A6F','#7FD1A0','#C58BE0'];
 const seatColor=i=>SEATC[(((i|0)%5)+5)%5];
 const initial=n=>[...String(n||'?').trim()][0]||'?';
-const avHTML=(i,name,crown)=>`<span class="av" style="--c:${seatColor(i)}">${esc(initial(name))}${crown?'<i class="crown">👑</i>':''}</span>`;
+const avHTML=(i,name,crown)=>`<span class="av" style="--c:${seatColor(i)}">${esc(initial(name))}${crown?'<i class="crown">مضيف</i>':''}</span>`;
 const hostId=(code,ep)=>/^QM[2-5][A-F]$/.test(code)?code:ID_PREFIX+code+(ep?'-'+ep:'');
 
 /* =====================================================
@@ -1160,13 +1164,13 @@ let seenReveal=0,revealOpen=false,overOpen=false,aborted=false,revealTimer=null;
 let histOpen=false,chatOpen=false,unread=0,lastRows=0,chatSeq=0,chatModeBlocked=null;
 let chatLog=[];const lastChatAt={},bubbles={};
 let customCode='',lastSnap=null,prevHand=new Set(),rvTimers=[],gidC=0;
-let quickMatch=false,quickLetter=0,quickFillT=null;
+let quickMatch=false,quickLetter=0,quickSlot=0,quickFillT=null;
 let botLevel='medium',botLevels=['medium','medium','medium'],botT=null,botKeyChecked=-1;
 let epoch=0,hostSeat=0,ready=[],SESSION={games:[]},autoT=null,hbTimer=null,snapPayload=null;
 let turnTimeoutT=null,turnStartT=null,turnClockT=null,turnArmKey='',moveUnlockT=null,fastBotMode=false,awayFreezeT=null,awayRemain=0,awayFrozenSeat=-1;
 let cli={welcomed:false,tok:'',epoch:0,hostLeft:false,lostAt:0,tick:0,lastPong:0,rt:null,failTimer:null};
 let reconnecting=false,leaving=false,lastReveal=null,sweepClones=[],sweepGuard=null,voiceQ=[],wakeLock=null,probeEp=0,autoWarned=false,chatNewId=0,prevT=null,prevDrag=null,prevSwipeAt=0;
-let soloPaused=false;
+let soloPaused=false,awayDebounceT=null;
 const REWARD_KEY='dmnshk-rewards-v1';
 function loadRewards(){
   try{const r=JSON.parse(localStorage.getItem(REWARD_KEY)||'{}');return {
@@ -1181,7 +1185,11 @@ function saveRewards(){try{localStorage.setItem(REWARD_KEY,JSON.stringify(reward
 function rewardNeed(){return rewards.level*100}
 function awardLocalRewards(v){
   if(!v||v.phase!=='over'||!v.gid||rewards.gids.includes(v.gid))return;
-  const place=(v.ranking||[]).indexOf(v.me)+1;if(!place)return;
+  const ranking=Array.isArray(v.ranking)?v.ranking:[];
+  const placeFromRanking=ranking.indexOf(v.me)+1;
+  const placeFromPlayer=Number(v.players?.[v.me]?.place)||0;
+  const place=placeFromRanking||placeFromPlayer;
+  if(!place)return;
   const today=new Date().toISOString().slice(0,10);
   const won=place===1,base=won?100:Math.max(20,60-place*10);
   const oldLevel=rewards.level;
@@ -1190,13 +1198,21 @@ function awardLocalRewards(v){
   rewards.lastDay=today;rewards.gids.push(v.gid);
   while(rewards.xp>=rewardNeed()){rewards.xp-=rewardNeed();rewards.level++}
   lastReward={coins:won?25:8,xp:base,won,levelUp:rewards.level>oldLevel};
-  saveRewards();SFX.coin();if(lastReward.levelUp)SFX.levelUp();
+  saveRewards();renderRewardSummary();SFX.coin();if(lastReward.levelUp)SFX.levelUp();
 }
 function rewardHTML(){
   if(!lastReward)return '';
-  return `<div class="reward-card"><b>${lastReward.won?'🏆':'🪙'} +${trNum(lastReward.coins)}</b>
-    <span>${t('خبرة','XP')} +${trNum(lastReward.xp)} · ${t('المستوى','Level')} ${trNum(rewards.level)}</span>
+  return `<div class="reward-card"><b>${lastReward.won?t('فوز','Win'):t('مكافأة','Reward')} +${trNum(lastReward.coins)}</b>
+    <span>${t('كسبت','Earned')} ${trNum(lastReward.coins)} ${t('عملة','coins')} · ${t('خبرة','XP')} +${trNum(lastReward.xp)}</span>
+    <span>${t('الرصيد','Balance')} ${trNum(rewards.coins)} ${t('عملة','coins')} · ${t('المستوى','Level')} ${trNum(rewards.level)} · ${t('إجمالي XP','Total XP')} ${trNum(rewards.xp)}</span>
     ${lastReward.levelUp?`<em>${t('مستوى جديد!','Level up!')}</em>`:''}</div>`;
+}
+function renderRewardSummary(){
+  const el=$('#rewardSummary');if(!el)return;
+  el.innerHTML=`<b>${t('المستوى','Level')} ${trNum(rewards.level)}</b>
+    <span>${t('XP','XP')} ${trNum(rewards.xp)}/${trNum(rewardNeed())}</span>
+    <span>${t('عملات','Coins')} ${trNum(rewards.coins)}</span>
+    <span>${t('انتصارات','Wins')} ${trNum(rewards.wins)}</span>`;
 }
 let voiceStream=null,voiceMuted=false,voiceCalls={},voiceAudio={},voiceCallBusy=false;
 function closeVoiceCalls(){
@@ -1206,7 +1222,7 @@ function closeVoiceCalls(){
   voiceAudio={};
   if(voiceStream){voiceStream.getTracks().forEach(t=>t.stop());voiceStream=null}
   voiceCallBusy=false;voiceMuted=false;
-  const b=$('#callBtn');if(b){b.hidden=true;b.textContent=t('🎙️ اتصال','🎙️ Call')}
+  const b=$('#callBtn');if(b){b.hidden=true;b.textContent=t('اتصال','Call')}
 }
 function handleVoiceCall(call){
   if(!call||V?.solo)return;
@@ -1222,7 +1238,8 @@ function handleVoiceCall(call){
 async function toggleVoiceCalls(){
   if(!V||V.solo||netMode!=='online'||typeof navigator.mediaDevices?.getUserMedia!=='function')return;
   if(voiceStream){voiceMuted=!voiceMuted;voiceStream.getAudioTracks().forEach(t=>t.enabled=!voiceMuted);
-    const b=$('#callBtn');if(b)b.textContent=voiceMuted?t('🔇 فتح المايك','🔇 Unmute'):t('🎙️ كتم','🎙️ Mute');return}
+    const b=$('#callBtn');if(b)b.textContent=voiceMuted?t('فتح المايك','Unmute'):t('كتم','Mute');return}
+  if(!(await requestNativeMic())){toast(t('اسمح باستخدام المايك للاتصال الصوتي','Allow microphone access for voice calls'));return}
   try{voiceStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false})}
   catch(e){toast(t('اسمح باستخدام المايك للاتصال الصوتي','Allow microphone access for voice calls'));return}
   voiceCallBusy=true;
@@ -1232,7 +1249,7 @@ async function toggleVoiceCalls(){
     if(i<=me||!id||id===peer?.id||Object.keys(voiceCalls).length>=4)return;
     try{const c=peer.call(id,voiceStream,{metadata:{room:roomCode}});handleVoiceCall(c)}catch(e){}
   });
-  const b=$('#callBtn');if(b)b.textContent=t('🎙️ كتم','🎙️ Mute');
+  const b=$('#callBtn');if(b)b.textContent=t('كتم','Mute');
 }
 const RESUME_KEY='dmnshk-resume-v1';
 function resumeLobbyData(){
@@ -1333,7 +1350,7 @@ function openTerms(){openOv(UGC_TERMS()+`<button class="btn primary" id="ovClose
 const LOG_POSITIONS=['in-br','in-bl','in-tr','in-tl','out-top','out-bottom'];
 const clampS=(v,d,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):d};
 const logPosValid=p=>LOG_POSITIONS.includes(p)?p:'in-br';
-let S={confirmDoubt:true,confirmPass:true,sound:true,vol:.7,calm:false,autoVoice:true,haptic:true,wake:true,showLog:true,logPos:'in-br',logOpacity:.84,zoom:1,turnTimer:false,turnSeconds:30,botDelay:false,spaceMic:true,spaceMode:'toggle',chatDock:'off',v:2};
+let S={confirmDoubt:true,confirmPass:true,sound:true,vol:.7,calm:false,autoVoice:true,haptic:true,wake:true,showLog:true,logPos:'in-br',logOpacity:.84,zoom:1,turnTimer:false,turnSeconds:30,botDelay:false,spaceMic:true,spaceMode:'hold',chatDock:'off',v:3};
 let migratedSettings=false;
 try{
   const saved=JSON.parse(localStorage.getItem('dmnshk-set')||'{}');
@@ -1348,11 +1365,12 @@ try{
   S.turnSeconds=clampS(S.turnSeconds,30,30,300);
   // v2: timer and the 3-second move pause are opt-in now.
   if(savedV<2){S.turnTimer=false;S.botDelay=false;migratedSettings=true}
+  if(savedV<3){S.spaceMode='hold';migratedSettings=true}
   S.botDelay=S.botDelay===true;
   S.spaceMic=S.spaceMic!==false;
   S.spaceMode=S.spaceMode==='hold'?'hold':'toggle';
   S.chatDock=['left','right'].includes(S.chatDock)?S.chatDock:'off';
-  S.v=2;
+  S.v=3;
 }catch(e){}
 const saveS=()=>{try{localStorage.setItem('dmnshk-set',JSON.stringify(S))}catch(e){}};
 if(migratedSettings)saveS();
@@ -1363,6 +1381,9 @@ function setZoom(v){
   if(S.zoom===target&&root.style.zoom===css)return;
   S.zoom=target;
   root.style.setProperty('--ui-zoom',css);
+  // Keep the original content zoom behavior. The resize feedback loop is
+  // prevented separately by making compact mode viewport-only and removing
+  // the #game ResizeObserver.
   root.style.zoom=css;
   syncCompactLayout();
 }
@@ -1380,6 +1401,10 @@ function applyLogPrefs(){
   if(dockBottom)dockBottom.classList.toggle('on',!!dock&&S.showLog&&dock===dockBottom);
 }
 const inAppShell=()=>!!(window.flutter_inappwebview&&window.flutter_inappwebview.callHandler);
+async function requestNativeMic(){
+  if(!inAppShell())return true;
+  try{return (await window.__dsRequestMic?.())===true}catch(e){return false}
+}
 const mobileDevice=()=>{
   try{
     if(navigator.userAgentData&&navigator.userAgentData.mobile)return true;
@@ -1423,13 +1448,12 @@ function syncCompactLayout(){
   // clientHeight is already divided by the zoom, so convert back to real
   // device pixels before deciding how cramped the viewport actually is.
   const dh=h*z,dw=w*z;
-  const table=$('#table');
-  const th=table?table.clientHeight:0;
-  const dth=th*z;
   const on=document.body.classList.contains('compact');
-  // Hysteresis avoids a compact/normal feedback loop while the hand resizes.
-  const want=(h>0&&(dh<660||dw<380||dth<240));
-  const keep=(h>0&&(dh<760&&dw<410&&dth<270));
+  // Compact mode must depend only on the viewport. Measuring #table here made
+  // selecting a tile change the table height, which toggled compact mode and
+  // looked like the whole screen was zooming in and out.
+  const want=(h>0&&(dh<660||dw<380));
+  const keep=(h>0&&(dh<760&&dw<410));
   const next=on?keep:want;
   if(next!==on)document.body.classList.toggle('compact',next);
   // "tiny" is a second, more aggressive step for very short viewports
@@ -1729,6 +1753,11 @@ function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   document.body.classList.toggle('in-game',id==='game');
   if(id!=='game')document.body.classList.remove('game-over');
+  if(id==='home'){
+    renderRewardSummary();
+    const r=$('#rewardSummary');
+    if(r&&!rewards.wins&&!rewards.coins&&!rewards.xp&&!rewards.streak)r.innerHTML='';
+  }
 }
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -1919,9 +1948,22 @@ function quickPlay(){
   const n=readName();if(!n)return;
   if(!needPeer())return;
   quickMatch=true;quickLetter=0;size=+document.querySelector('#sizeSeg .on').dataset.n;
-  customCode='QM'+size+String.fromCharCode(65+quickLetter);
+  // Both fresh players get the same short-lived rendezvous. If that slot is
+  // already occupied by a game in progress, both clients advance together
+  // after receiving the same "full" response.
+  quickSlot=Math.floor(Date.now()/60000)%26;
+  customCode='QM'+size+String.fromCharCode(65+quickSlot);
   myName=n;isHost=true;mySeat=0;hostSeat=0;epoch=0;
   lobby={names:[n],conns:[null],toks:[rand(10)],off:[false],away:[false],pids:[myPid],peerIds:['']};
+  G=null;SESSION={games:[]};ready=[];showConnecting(customCode);openHostPeer();
+}
+function retryQuickSlot(){
+  if(!quickMatch)return;
+  quickSlot=(quickSlot+1)%26;quickLetter=quickSlot;
+  customCode='QM'+size+String.fromCharCode(65+quickSlot);
+  try{peer&&peer.destroy()}catch(e){}
+  peer=null;isHost=true;mySeat=0;hostSeat=0;epoch=0;
+  lobby={names:[myName],conns:[null],toks:[rand(10)],off:[false],away:[false],pids:[myPid],peerIds:['']};
   G=null;SESSION={games:[]};ready=[];showConnecting(customCode);openHostPeer();
 }
 function cancelQuick(){
@@ -1987,12 +2029,11 @@ function attachHostPeer(id,onOpen){
     if(e.type==='unavailable-id'){
       try{peer.destroy()}catch(_){}
       if(quickMatch&&quickLetter===0){
-        const occupied=customCode;quickMatch=false;quickLetter=0;
+        const occupied=customCode;quickLetter=quickSlot;
         netMode='online';useLanTransport(false);doJoinRoom(occupied);return;
       }
-      if(quickMatch&&quickLetter<5){
-        quickLetter++;customCode='QM'+size+String.fromCharCode(65+quickLetter);
-        setTimeout(openHostPeer,120);return;
+      if(quickMatch){
+        netMode='online';useLanTransport(false);doJoinRoom(customCode);return;
       }
       if(G){abortUI(t('مقدرناش نفتح الطاولة من جديد','We could not reopen the table'));return}
       if(customCode){toast(t('الكود ده مستخدم دلوقتي — اختار كود تاني','That code is taken — choose another'));goHomeSoft();return}
@@ -2166,7 +2207,11 @@ function clientData(d){
   if(d.t==='welcome')onWelcome(d);
   else if(d.t==='lobby'){size=d.size;hostSeat=d.host||0;renderLobby(d.names,d.size,d.code,d.host)}
   else if(d.t==='state'){V=d;render()}
-  else if(d.t==='full'){clearTimeout(cli.failTimer);toast(d.why==='started'?'اللعبة بدأت — لو كنت لاعب فيها ادخل بنفس الاسم':'الطاولة دي كاملة');goHomeSoft()}
+  else if(d.t==='full'){
+    clearTimeout(cli.failTimer);
+    if(quickMatch){retryQuickSlot();return}
+    toast(d.why==='started'?'اللعبة بدأت — لو كنت لاعب فيها ادخل بنفس الاسم':'الطاولة دي كاملة');goHomeSoft()
+  }
   else if(d.t==='abort')abortUI(d.m);
   else if(d.t==='chat')onChat(d.m);
   else if(d.t==='typing')showTyping(d.from,d.on);
@@ -2222,7 +2267,7 @@ function becomeHost(){
   showNet('بتاخد ملكية الطاولة…');
   attachHostPeer(hostId(roomCode,epoch),()=>{
     hideNet();
-    sysMsg(lobby.names[hostSeat]+t(' بقى صاحب الطاولة 👑',' is now the host 👑'));
+    sysMsg(lobby.names[hostSeat]+t(' بقى صاحب الطاولة',' is now the host'));
     toast(t('إنت دلوقتي صاحب الطاولة','You are the host now'));
     broadcast();
   });
@@ -2701,12 +2746,12 @@ function render(){
     const spk=playingId!==null&&((chatLog.find(x=>x.id===playingId)||{}).from===i);
     const spid=p.pid||'';
     const sTools=(!V.solo&&i!==me&&spid&&spid!==myPid)
-      ?`<div class="ugc-row ugc-tools"><button class="ugc-act" type="button" data-seat-report="${esc(spid)}" data-sname="${esc(p.name)}">🚩</button><button class="ugc-act danger" type="button" data-seat-block="${esc(spid)}" data-bname="${esc(p.name)}">🚫</button></div>`:'';
+      ?`<div class="ugc-row ugc-tools"><button class="ugc-act" type="button" data-seat-report="${esc(spid)}" data-sname="${esc(p.name)}">${t('بلاغ','Report')}</button><button class="ugc-act danger" type="button" data-seat-block="${esc(spid)}" data-bname="${esc(p.name)}">${t('حظر','Block')}</button></div>`:'';
     o+=`<div class="seat${turn?' turn':''}${p.finished?' done':''}${p.off?' off':''}${p.away?' away':''}${spk?' speaking':''}" data-seat="${i}">
       ${bubHTML(i)}<div class="top">${avHTML(i,p.name,V.host===i)}<div class="nm">${esc(p.name)}</div></div>
       <div class="minis">${'<i class="tile back mini"></i>'.repeat(Math.min(p.count,14))}</div>
       <div class="cnt">${p.count?pcs(p.count):'—'}</div>
-      <div class="st">${p.off?`<span class="offb">${t('فاصل','offline')}</span>`:p.away?`<span class="awayb">${t('بعيد 💤','away 💤')}</span>`:st}</div>${sTools}</div>`;
+      <div class="st">${p.off?`<span class="offb">${t('فاصل','offline')}</span>`:p.away?`<span class="awayb">${t('بعيد','away')}</span>`:st}</div>${sTools}</div>`;
   }
   $('#opps').innerHTML=o;
   $('#opps').className=n>=5?'many':'';
@@ -2803,7 +2848,12 @@ function afterReveal(){
   const r=lastReveal;
   closeOv();
   if(r)sweepPile(r.loser);
-  if(V&&V.phase==='over')openOver(true);
+  if(V&&V.phase==='over'){
+    // Doubt reveals pause the normal render path; award before opening the
+    // final results card so the round's reward is always visible.
+    awardLocalRewards(V);
+    openOver(true);
+  }
 }
 /* سحب الورق بانيميشن للي هياخده */
 function captureBoard(){
@@ -2854,6 +2904,9 @@ function sweepPile(loser){
 }
 function openOver(first){
   const P=V.players,me=V.me;
+  // Results can be opened from the reveal flow without another normal render.
+  // Award here as well; awardLocalRewards is idempotent per game id.
+  awardLocalRewards(V);
   const card=document.querySelector('#overlay .card');
   const sc=(!first&&card)?card.scrollTop:0;
   const medal=['','🥇','🥈','🥉'];
@@ -2999,7 +3052,6 @@ function renderQuickPhrases(){
   const bar=$('#quickBar');if(!bar)return;
   bar.innerHTML=(LANG==='en'?PHRASES_EN:PHRASES).map(p=>`<button type="button" data-say="${esc(p)}">${esc(p)}</button>`).join('');
 }
-const EMOJIS=['😂','😎','🤔','😱','😡','👏','🔥','👀','🤥','😏','🙏','❤️','👍','🤝','😭','🥱'];
 const isEmoji=t=>/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u.test(t);
 function hidePreview(){const el=$('#cprev');if(!el)return;el.hidden=true;clearTimeout(prevT)}
 function initPreviewSwipe(){
@@ -3037,7 +3089,7 @@ function initPreviewSwipe(){
 }
 function initChat(){
   renderQuickPhrases();
-  $('#emoBar').innerHTML=EMOJIS.map(e=>`<button type="button" data-say="${e}">${e}</button>`).join('');
+  $('#emoBar').hidden=true;
   $('#chatBtn').onclick=()=>toggleChat();
   $('#chatX').onclick=()=>toggleChat(false);
   $('#chatBack').onclick=()=>toggleChat(false);
@@ -3122,14 +3174,14 @@ function renderChat(keep){
     if(typeof m.voice==='string'){
       const on=playingId===m.id;
       body=`<button type="button" class="vplay${on?' on':''}" data-voice="${m.id}" aria-label="${on?t('إيقاف','Pause'):t('تشغيل','Play')}"><span class="vic">${on?'⏸':'▶'}</span><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="vt">${trNum(m.dur)}${t(' ث','s')}</span><span class="prog" style="--p:${on&&curAudio?voiceProg(curAudio,m):0}"></span></button>`;
-    }else if(m.dur)body='🎤 '+t('رسالة صوتية (انتهت)','voice message (ended)');
+    }else if(m.dur)body=t('رسالة صوتية (انتهت)','voice message (ended)');
     else body=`<span class="txt">${esc(m.text||'')}</span>`;
     const pid=m.pid||((seatPids||[])[m.from]||'');
-    const snippet=typeof m.text==='string'?m.text:'🎤 '+t('رسالة صوتية','voice message');
+    const snippet=typeof m.text==='string'?m.text:t('رسالة صوتية','voice message');
     const tools=(!mine&&pid&&pid!==myPid)
-      ?`<div class="ugc-row ugc-tools"><button class="ugc-act" type="button" data-report="${esc(pid)}" data-rname="${esc(nm)}" data-rsnippet="${esc(snippet)}">🚩 ${t('بلاغ','Report')}</button><button class="ugc-act danger" type="button" data-block="${esc(pid)}" data-bname="${esc(nm)}">🚫 ${t('حظر','Block')}</button></div>`:'';
+      ?`<div class="ugc-row ugc-tools"><button class="ugc-act" type="button" data-report="${esc(pid)}" data-rname="${esc(nm)}" data-rsnippet="${esc(snippet)}">${t('بلاغ','Report')}</button><button class="ugc-act danger" type="button" data-block="${esc(pid)}" data-bname="${esc(nm)}">${t('حظر','Block')}</button></div>`:'';
     return `<div class="cm${mine?' me':''}${emo?' emo':''}${m.id===chatNewId?' new':''}" style="--c:${seatColor(m.from)}">${avHTML(m.from,nm,false)}<div class="bb"><div class="who"><span>${mine?t('إنت','You'):esc(nm)}</span><time>${fmtClock(m.ts)}</time></div>${body}${tools}</div></div>`;
-  }).join('')||`<div class="chatempty">${t('ابدأ الكلام… ✋','Start chatting… ✋')}</div>`;
+  }).join('')||`<div class="chatempty">${t('ابدأ الكلام…','Start chatting…')}</div>`;
   box.scrollTop=keep?st:box.scrollHeight;
 }
 function showPreview(m,label){
@@ -3173,11 +3225,11 @@ function onChat(m){
   chatNewId=m.id;
   const mine=!!V&&m.from===V.me;
   const isV=typeof m.voice==='string';
-  bubbles[m.from]={text:isV?'🎤 '+t('رسالة صوتية','voice message'):m.text,id:m.id};
+  bubbles[m.from]={text:isV?t('رسالة صوتية','voice message'):m.text,id:m.id};
   setTimeout(()=>{if(bubbles[m.from]&&bubbles[m.from].id===m.id){delete bubbles[m.from];if(V)render()}},4200);
   if(V&&!mine){
     SFX.pop();
-    if(!chatOpen){unread++;updBadge();showPreview(m,isV?'🎤 '+t('رسالة صوتية','voice message'):m.text)}
+    if(!chatOpen){unread++;updBadge();showPreview(m,isV?t('رسالة صوتية','voice message'):m.text)}
   }
   if(chatOpen)renderChat();
   if(!isV&&isEmoji(m.text))floatEmoji(m.text,m.from);
@@ -3245,6 +3297,15 @@ async function startRec(){
     if(micBtn)micBtn.classList.remove('busy');
     recBadge('');
     toast(t('المتصفح ده مش بيدعم تسجيل الصوت','This browser does not support voice recording'));return;
+  }
+  // Android WebView needs the app-level permission before Chromium is allowed
+  // to surface its microphone request. This remains behind the explicit mic
+  // button (and is skipped on the normal web version).
+  if(!(await requestNativeMic())){
+    recStarting=false;$('#chatInRow').hidden=false;$('#recRow').hidden=true;
+    if(micBtn)micBtn.classList.remove('busy');recBadge('');
+    vpReport('native_permission_denied');
+    toast(t('اسمح باستخدام الميكروفون عشان تسجّل','Allow microphone access to record'));return;
   }
   try{
     const ps=navigator.permissions&&navigator.permissions.query
@@ -3829,21 +3890,28 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
     notifyTyping(false);
     if(V&&V.solo&&V.phase==='play'){pauseSolo(true);return}
-    setAway(true);
+    // Android WebView can briefly report hidden during focus/permission and
+    // viewport transitions while the player is still actively in the game.
+    // Do not publish "away" for those short false positives.
+    clearTimeout(awayDebounceT);
+    awayDebounceT=setTimeout(()=>{if(document.hidden)setAway(true)},1200);
     return;
   }
+  clearTimeout(awayDebounceT);awayDebounceT=null;
   if(V)requestWake();
   if(V&&V.solo&&soloPaused)showPendingSoloPause();
   else setAway(false);
   if(!isHost&&hostConn&&!hostConn.open&&cli.welcomed&&!reconnecting)onHostLost(hostConn);
 });
-window.addEventListener('resize',syncCompactLayout);
+window.addEventListener('resize',()=>requestAnimationFrame(syncCompactLayout));
 window.addEventListener('pagehide',saveResume);
 window.addEventListener('beforeunload',saveResume);
 window.addEventListener('pagehide',closeVoiceCalls);
-if(window.ResizeObserver)try{new ResizeObserver(syncCompactLayout).observe($('#game'))}catch(e){}
+// Do not observe #game: rendering a selected tile changes its content size,
+// and observing it creates a resize/re-render feedback loop on WebView.
 initChat();
 applyS();
+renderRewardSummary();
 document.addEventListener('pointerdown',()=>SFX.unlock(),{passive:true});
 if(new URLSearchParams(location.search).get('debug')==='1')runBotDebugValidation();
 })();
