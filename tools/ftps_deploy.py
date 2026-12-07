@@ -31,6 +31,7 @@ import posixpath
 import ssl
 import stat
 import sys
+import time
 from datetime import datetime
 from ftplib import FTP_TLS, error_perm, error_temp
 from pathlib import Path
@@ -71,6 +72,45 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(65536), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+# Set by deploy_noninteractive() so a stalled data channel can be replaced with
+# a fresh authenticated TLS connection without asking for credentials again.
+_RECONNECT = None  # type: ignore[assignment]
+
+
+def _reconnect(old: "FTP_TLS | None" = None) -> FTP_TLS:
+    if _RECONNECT is None:
+        raise RuntimeError("Reconnect is not configured")
+    if old is not None:
+        try:
+            old.close()
+        except Exception:
+            pass
+    return _RECONNECT()
+
+
+def transfer(ftp: FTP_TLS, operation, label: str, attempts: int = 6) -> tuple[FTP_TLS, object]:
+    """Run one FTP transfer, retrying stalled data channels.
+
+    The host occasionally accepts a data connection and then never sends or
+    receives bytes. The control channel stays healthy, so we retry the whole
+    transfer (each retry opens a new data connection) and, from the third
+    attempt on, drop and reconnect the control channel too.
+    """
+    delay = 2
+    for attempt in range(1, attempts + 1):
+        try:
+            return ftp, operation(ftp)
+        except (TimeoutError, ssl.SSLError, OSError, EOFError, error_temp) as exc:
+            print(f"  retry {attempt}/{attempts} for {label}: {exc}", flush=True)
+            if attempt == attempts:
+                raise
+            time.sleep(delay)
+            delay = min(delay * 2, 20)
+            ftp.timeout = min(300, 45 * attempt)
+            if attempt >= 2 and _RECONNECT is not None:
+                ftp = _reconnect(ftp)
+    raise AssertionError("unreachable")
 
 
 # --------------------------------------------------------------------------- #
@@ -188,14 +228,22 @@ def do_backup(ftp: FTP_TLS, root: str) -> Path:
     hashes: list[str] = []
     count = 0
 
-    for rel, kind in sorted(walk(ftp, root).items()):
+    ftp, tree = transfer(ftp, lambda f: walk(f, root), "list live site")
+    for rel, kind in sorted(tree.items()):
         destination = target / rel
         if kind == "dir":
             destination.mkdir(parents=True, exist_ok=True)
             continue
         destination.parent.mkdir(parents=True, exist_ok=True)
-        with destination.open("wb") as handle:
-            ftp.retrbinary(f"RETR {posixpath.join(root, rel)}", handle.write)
+        remote = posixpath.join(root, rel)
+
+        def fetch(f, remote=remote):
+            buffer = io.BytesIO()
+            f.retrbinary(f"RETR {remote}", buffer.write)
+            return buffer.getvalue()
+
+        ftp, payload = transfer(ftp, fetch, f"RETR {rel}")
+        destination.write_bytes(payload)
         hashes.append(f"{sha256_file(destination)}  {rel}")
         count += 1
 
@@ -218,9 +266,14 @@ def do_upload(ftp: FTP_TLS, destination: str) -> int:
             if rel != ".well-known/assetlinks.json":
                 continue
         remote_dir = posixpath.join(destination, posixpath.dirname(rel))
-        ensure_dir(ftp, remote_dir)
-        with path.open("rb") as handle:
-            ftp.storbinary(f"STOR {posixpath.join(destination, rel)}", handle)
+        ftp, _ = transfer(ftp, lambda f, d=remote_dir: ensure_dir(f, d) or None, f"mkdir {remote_dir}")
+        payload = path.read_bytes()
+        remote_file = posixpath.join(destination, rel)
+
+        def store(f, payload=payload, remote_file=remote_file):
+            f.storbinary(f"STOR {remote_file}", io.BytesIO(payload))
+
+        ftp, _ = transfer(ftp, store, f"STOR {rel}")
         uploaded += 1
         print(f"  uploaded {rel} ({path.stat().st_size} bytes)")
     print(f"\nUploaded {uploaded} files to {destination}")
@@ -235,24 +288,31 @@ def remote_bytes(ftp: FTP_TLS, path: str) -> bytes:
 
 def do_promote(ftp: FTP_TLS, staging: str, live: str) -> int:
     """Copy managed files from staging into live. Never deletes remote files."""
-    staged = walk(ftp, staging)
+    ftp, staged = transfer(ftp, lambda f: walk(f, staging), "list staging")
     changed = 0
     for rel, kind in sorted(staged.items()):
         top = rel.split("/", 1)[0]
         if kind == "dir":
             if top in MANAGED_DIRS:
-                ensure_dir(ftp, posixpath.join(live, rel))
+                target_dir = posixpath.join(live, rel)
+                ftp, _ = transfer(ftp, lambda f, d=target_dir: ensure_dir(f, d) or None, f"mkdir {target_dir}")
             continue
         allowed = rel in MANAGED_FILES or top in MANAGED_DIRS
         if not allowed:
             print(f"  skipped unmanaged file: {rel}")
             continue
         destination = posixpath.join(live, rel)
-        ensure_dir(ftp, posixpath.dirname(destination))
-        payload = remote_bytes(ftp, posixpath.join(staging, rel))
-        with io.BytesIO(payload) as handle:
-            ftp.storbinary(f"STOR {destination}", handle)
+        remote_dir = posixpath.dirname(destination)
+        ftp, _ = transfer(ftp, lambda f, d=remote_dir: ensure_dir(f, d) or None, f"mkdir {remote_dir}")
+
+        def copy(f, src=posixpath.join(staging, rel), dst=destination):
+            payload = remote_bytes(f, src)
+            f.storbinary(f"STOR {dst}", io.BytesIO(payload))
+            return len(payload)
+
+        ftp, size = transfer(ftp, copy, f"promote {rel}")
         changed += 1
+        print(f"  promoted {rel} ({size} bytes)")
         print(f"  promoted {rel} ({len(payload)} bytes)")
     print(f"\nPromoted {changed} files into {live}. No remote files were deleted.")
     return changed
@@ -268,9 +328,14 @@ def do_rollback(ftp: FTP_TLS, backup: Path, live: str) -> int:
         if rel == "BACKUP_SHA256SUMS.txt":
             continue
         destination = posixpath.join(live, rel)
-        ensure_dir(ftp, posixpath.dirname(destination))
-        with path.open("rb") as handle:
-            ftp.storbinary(f"STOR {destination}", handle)
+        remote_dir = posixpath.dirname(destination)
+        ftp, _ = transfer(ftp, lambda f, d=remote_dir: ensure_dir(f, d) or None, f"mkdir {remote_dir}")
+        payload = path.read_bytes()
+
+        def store(f, payload=payload, destination=destination):
+            f.storbinary(f"STOR {destination}", io.BytesIO(payload))
+
+        ftp, _ = transfer(ftp, store, f"restore {rel}")
         restored += 1
         print(f"  restored {rel}")
     print(f"\nRestored {restored} files into {live} from {backup}.")
@@ -319,9 +384,22 @@ def read_credentials(path: Path) -> tuple[str, str]:
 
 
 def deploy_noninteractive(credentials_file: Path, live_root: str | None) -> None:
+    global _RECONNECT
     user, password = read_credentials(credentials_file)
     ftp = connect(user, password)
-    del user, password
+
+    def reconnect(_old=None):
+        for attempt in range(1, 6):
+            try:
+                return connect(user, password)
+            except (TimeoutError, ssl.SSLError, OSError, EOFError, error_temp) as exc:
+                print(f"  reconnect retry {attempt}/5: {exc}", flush=True)
+                if attempt == 5:
+                    raise
+                time.sleep(3 * attempt)
+        raise AssertionError("unreachable")
+
+    _RECONNECT = reconnect
 
     try:
         root = live_root or detect_live_root(ftp) or DEFAULT_LIVE_ROOT
@@ -338,6 +416,8 @@ def deploy_noninteractive(credentials_file: Path, live_root: str | None) -> None
         print(f"\nDeployment complete: https://liardominoes.gt.tc/")
         print(f"Local backup: {backup}")
     finally:
+        _RECONNECT = None
+        del user, password
         try:
             ftp.quit()
         except Exception:

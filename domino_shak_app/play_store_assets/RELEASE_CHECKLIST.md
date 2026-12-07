@@ -1,10 +1,44 @@
 # Play release checklist
 
-Status: **web 1.0.12 deployed; AAB 1.0.12 uploaded to Closed testing - Alpha on
-2026-11-29 with Fastlane Supply**. `track_info` reports version code `12` on
-Alpha; Internal testing remains paused on `1.0.10`, and production has not been
-rolled out. This checklist tracks what is ready and what still blocks production
-release.
+Status: **1.2.0 published on 2026-12-07 — web deployed, GitHub release
+`v1.2.0`, and AAB `versionCode 15` uploaded to Closed testing - Alpha with
+Fastlane Supply**. Internal testing remains paused on `1.0.10`, and production
+has not been rolled out. This checklist tracks what is ready and what still
+blocks production release.
+
+## Current build (2026-12-07) — 1.2.0
+
+- Version: `1.2.0` (`versionCode 15`, `pubspec.yaml version: 1.2.0+15`).
+- Built with `flutter build apk --release` and `flutter build appbundle --release`
+  with `DOMINO_UPLOAD_KEY_PROPERTIES` outside the project. Signer cert SHA-256
+  `83:6A:88:…:4A:7C` (upload key).
+- `app-release.aab` SHA-256: `e70d2b6090ca5635808dff04ce17fd6b201157b84329c6be22318e687f30de92`.
+- Release APK SHA-256: `3ae407c01f9ffda0cf2d68ee4152f2d26a0d32c325247facd0fa1af8e106b958`.
+- Bundled `assets/web/index.html` SHA-256:
+  `3e1f8479b459dbca94a7285706def042f56331fbd0f1765a0cbb7637f7dec052`
+  (matches the canonical source and the synced public site).
+- Changes vs `1.1.1`: rewards system (100 points per level; win points Easy 0,
+  Medium 15, Hard 25, Learner 35, Online 40); fixed wins not counting after
+  reopening the app/site (session-unique game ids); clearer voice calls with a
+  talking lamp; mute now stops the microphone for real (web asks for the mic
+  permission once and reuses the stream); dismissible table hints; doubt/skip
+  confirmations off by default; chat window offset fixed on small screens;
+  previous rows stay visible in compact mode; results-screen chat button no
+  longer opens behind the overlay; Home/bot setup layout no longer overflows
+  when the phone font is enlarged.
+- Website `domino_shak_web/` deployed to `https://liardominoes.gt.tc/` via
+  explicit FTPS; live files verified against `SHA256SUMS.txt`.
+- GitHub: tag `v1.2.0` and release
+  `https://github.com/Ali-Ashraf-Saad/domino-shak/releases/tag/v1.2.0` with the
+  signed APK and `SHA256SUMS.txt`.
+- Play: the AAB was uploaded to `alpha` with
+  `./tools/play_supply.sh android upload_alpha`. Arabic release notes live in
+  `fastlane/metadata/android/ar/changelogs/15.txt` (488 characters, under the
+  500-character Play limit). `track_info`: internal `[10]` (paused), alpha
+  `[12, 15]`.
+- Still open before production: real UGC moderation/report intake, content
+  rating, Data Safety verification, and completion of the 12-tester/14-day
+  closed test.
 
 ## Ready
 
@@ -53,7 +87,7 @@ release.
 | `icon.png` | 512x512 Play icon (owner-updated appearance) | `8beec35d2d78564cfaff65c497bfbd981f58236c796fd0600eeecfc8df625abd` |
 | `feature_graphic.png` | 1024x500 feature graphic (owner-updated appearance) | `039b7eb0f9b09538a57de452ceee94a9efbfe97f95865af657b647ca5c78f3e8` |
 | `screenshots/*.png` | 7 real phone screenshots, 1080x1920 | See `SHA256SUMS.txt` |
-| `app-release.aab` | Final upload-key-signed AAB, version `1.0.12` (`versionCode 12`) | `3f9ac099bd762e8fe464b59b1d3f5f1943592baa477f4724db425b65b2044378` |
+| `app-release.aab` | Final upload-key-signed AAB, version `1.2.0` (`versionCode 15`) | `e70d2b6090ca5635808dff04ce17fd6b201157b84329c6be22318e687f30de92` |
 | `listings/` | Arabic and English listing drafts | — |
 | `PRIVACY_POLICY.html` | Privacy policy copy (confirmed contact + target URL) | `8a652aab2dc9edc398b5aaaa103f79a41ce6022438ba6ef508411773f2d755fd` |
 
