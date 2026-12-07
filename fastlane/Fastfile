@@ -64,6 +64,19 @@ platform :android do
     )
   end
 
+  desc "Update closed-testing release notes without re-uploading version code"
+  lane :update_alpha_notes do
+    supply(
+      **SUPPLY_SHARED,
+      track: "alpha",
+      version_code: 13,
+      metadata_path: METADATA_PATH,
+      skip_upload_aab: true,
+      skip_upload_apk: true,
+      skip_upload_changelogs: false
+    )
+  end
+
   desc "Promote the active internal-testing release to closed testing (alpha)"
   lane :promote_alpha do
     supply(
