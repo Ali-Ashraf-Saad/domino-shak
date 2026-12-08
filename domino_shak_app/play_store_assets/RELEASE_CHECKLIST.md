@@ -1,21 +1,22 @@
 # Play release checklist
 
-Status: **1.2.0 published on 2026-12-07 — web deployed, GitHub release
-`v1.2.0`, and AAB `versionCode 15` uploaded to Closed testing - Alpha with
-Fastlane Supply**. Internal testing remains paused on `1.0.10`, and production
+Status: **1.2.0 published on 2026-12-08 — web deployed, GitHub release
+`v1.2.0`, and AAB `versionCode 16` uploaded to Closed testing - Alpha with
+Fastlane Supply**. The earlier `versionCode 15` release was cancelled and
+removed from the track because it was stuck in review. Internal testing remains paused on `1.0.10`, and production
 has not been rolled out. This checklist tracks what is ready and what still
 blocks production release.
 
 ## Current build (2026-12-07) — 1.2.0
 
-- Version: `1.2.0` (`versionCode 15`, `pubspec.yaml version: 1.2.0+15`).
+- Version: `1.2.0` (`versionCode 16`, `pubspec.yaml version: 1.2.0+16`).
 - Built with `flutter build apk --release` and `flutter build appbundle --release`
   with `DOMINO_UPLOAD_KEY_PROPERTIES` outside the project. Signer cert SHA-256
   `83:6A:88:…:4A:7C` (upload key).
-- `app-release.aab` SHA-256: `e70d2b6090ca5635808dff04ce17fd6b201157b84329c6be22318e687f30de92`.
-- Release APK SHA-256: `3ae407c01f9ffda0cf2d68ee4152f2d26a0d32c325247facd0fa1af8e106b958`.
+- `app-release.aab` SHA-256: `4e4d540dbbccc6f40aade76b26b1c9bbcc61b1daa6ef5c6f9be9790a34008d14`.
+- Release APK SHA-256: `0609a0804e95fcc5f661536e982202418c70a97776f649792e0b6cc3446cb49c`.
 - Bundled `assets/web/index.html` SHA-256:
-  `3e1f8479b459dbca94a7285706def042f56331fbd0f1765a0cbb7637f7dec052`
+  `79bd73b108a3927b33e6109d69a67d9a7d1387e0d58523997fe9921f99f53b16`
   (matches the canonical source and the synced public site).
 - Changes vs `1.1.1`: rewards system (100 points per level; win points Easy 0,
   Medium 15, Hard 25, Learner 35, Online 40); fixed wins not counting after
@@ -25,7 +26,8 @@ blocks production release.
   confirmations off by default; chat window offset fixed on small screens;
   previous rows stay visible in compact mode; results-screen chat button no
   longer opens behind the overlay; Home/bot setup layout no longer overflows
-  when the phone font is enlarged.
+  when the phone font is enlarged; the chat emoji row is back; the bot level
+  description no longer touches the level buttons.
 - Website `domino_shak_web/` deployed to `https://liardominoes.gt.tc/` via
   explicit FTPS; live files verified against `SHA256SUMS.txt`.
 - GitHub: tag `v1.2.0` and release
@@ -33,9 +35,9 @@ blocks production release.
   signed APK and `SHA256SUMS.txt`.
 - Play: the AAB was uploaded to `alpha` with
   `./tools/play_supply.sh android upload_alpha`. Arabic release notes live in
-  `fastlane/metadata/android/ar/changelogs/15.txt` (488 characters, under the
-  500-character Play limit). `track_info`: internal `[10]` (paused), alpha
-  `[12, 15]`.
+  `fastlane/metadata/android/ar/changelogs/16.txt` (278 characters including
+  the `<ar>` wrapper, under the 500-character Play limit). `track_info`:
+  internal `[10]` (paused), alpha `[16]`.
 - Still open before production: real UGC moderation/report intake, content
   rating, Data Safety verification, and completion of the 12-tester/14-day
   closed test.
@@ -87,7 +89,7 @@ blocks production release.
 | `icon.png` | 512x512 Play icon (owner-updated appearance) | `8beec35d2d78564cfaff65c497bfbd981f58236c796fd0600eeecfc8df625abd` |
 | `feature_graphic.png` | 1024x500 feature graphic (owner-updated appearance) | `039b7eb0f9b09538a57de452ceee94a9efbfe97f95865af657b647ca5c78f3e8` |
 | `screenshots/*.png` | 7 real phone screenshots, 1080x1920 | See `SHA256SUMS.txt` |
-| `app-release.aab` | Final upload-key-signed AAB, version `1.2.0` (`versionCode 15`) | `e70d2b6090ca5635808dff04ce17fd6b201157b84329c6be22318e687f30de92` |
+| `app-release.aab` | Final upload-key-signed AAB, version `1.2.0` (`versionCode 16`) | `4e4d540dbbccc6f40aade76b26b1c9bbcc61b1daa6ef5c6f9be9790a34008d14` |
 | `listings/` | Arabic and English listing drafts | — |
 | `PRIVACY_POLICY.html` | Privacy policy copy (confirmed contact + target URL) | `8a652aab2dc9edc398b5aaaa103f79a41ce6022438ba6ef508411773f2d755fd` |
 

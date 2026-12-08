@@ -44,6 +44,8 @@ read -r -d '' NOTES <<EOF || true
 - إظهار ورق الصفوف السابقة على الطاولة حتى في الوضع المضغوط.
 - إصلاح زر الدردشة بعد نهاية اللعبة أونلاين: كان يفتح الدردشة خلف شاشة النتيجة.
 - إصلاح تخطيط الرئيسية وإعدادات البوتات عند تكبير خط الهاتف (شبكة 2x2 للمستوى وهامش داخلي مناسب).
+- رجوع صف الرموز التعبيرية في الدردشة كما كان.
+- إصلاح التصاق وصف مستوى البوت بأزرار المستوى من الأعلى.
 
 ### Verification
 - APK SHA-256: \`$APK_SHA\`
@@ -61,7 +63,19 @@ EXISTING="$(curl -fsS \
 
 if [[ -n "$EXISTING" ]]; then
   RESPONSE="$EXISTING"
-  echo "Using existing release for $TAG"
+  echo "Updating existing release for $TAG"
+  RELEASE_ID="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])' <<<"$EXISTING")"
+  PATCH_PAYLOAD="$(python3 - "$TITLE" "$NOTES" <<'PY'
+import json, sys
+print(json.dumps({"name": sys.argv[1], "body": sys.argv[2], "prerelease": False}))
+PY
+)"
+  RESPONSE="$(curl -fsS -X PATCH \
+    -H "Authorization: Bearer $TOKEN" \
+    -H "Accept: application/vnd.github+json" \
+    -H "X-GitHub-Api-Version: 2022-11-28" \
+    "https://api.github.com/repos/$REPO/releases/$RELEASE_ID" \
+    --data-binary "$PATCH_PAYLOAD")"
 else
   PAYLOAD="$(python3 - "$TAG" "$TITLE" "$NOTES" <<'PY'
 import json, sys

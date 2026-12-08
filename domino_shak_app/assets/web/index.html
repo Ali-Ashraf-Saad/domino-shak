@@ -380,6 +380,8 @@ body.compact .seat .awayb{font-size:11px}
 .stt .nmr{display:flex;align-items:center;gap:6px;max-width:96px;font:700 14px 'Tajawal',sans-serif}
 .stt .nmr span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .legend{font-size:12px;opacity:.65;line-height:1.5}
+/* Keep the bot description clear of the difficulty buttons above it. */
+#botDesc,#lobBotDesc{margin:8px 0 2px}
 
 .card label{font-size:14px;opacity:.9;display:block;margin-bottom:6px;text-align:start}
 .card label.sw{display:flex;justify-content:space-between;align-items:center;gap:16px}
@@ -953,7 +955,7 @@ body.game-over .sweep-clone{display:none!important}
   <div id="chatMsgs"></div>
   <div class="strip" id="quickBar"></div>
   <div class="strip emos" id="emoBar"></div>
-  <div class="chat-in" id="chatInRow"><button id="micBtn" class="btn ghost mic" type="button" aria-label="رسالة صوتية" data-en-aria="Voice message">صوت</button><input id="chatIn" class="field" maxlength="80" placeholder="اكتب رسالة…" data-en-ph="Type a message…"><button id="chatSend" class="btn primary" type="button" data-en="Send">ابعت</button></div>
+  <div class="chat-in" id="chatInRow"><button id="micBtn" class="btn ghost mic" type="button" aria-label="رسالة صوتية" data-en-aria="Voice message">صوت</button><input id="chatIn" class="field" maxlength="80" placeholder="اكتب رسالة أو إيموجي…" data-en-ph="Type a message or emoji…"><button id="chatSend" class="btn primary" type="button" data-en="Send">ابعت</button></div>
   <div class="chat-in rec" id="recRow" hidden><span id="recInfo">● بيسجّل 0:00</span><span id="recLevel" class="reclevel" aria-hidden="true"><b></b></span><button id="recCancel" class="btn ghost" type="button" data-en="Cancel">إلغاء</button><button id="recSend" class="btn primary" type="button" data-en="Send">ابعت</button></div>
 </div>
 
@@ -3358,6 +3360,7 @@ function sessionHTML(){
    ===================================================== */
 const PHRASES=['شكّ فيه!','أنا صادق','أنت كذاب بس مش هشك','ده كذّاب','يلا بسرعة','لعبة حلوة','حظ سعيد','استحمل بقى','مش هشك فيك','جامد!','هههه'];
 const PHRASES_EN=['Doubt it!','I’m telling the truth','You’re lying but I won’t doubt you','That’s a liar','Hurry up','Nice game','Good luck','Hold on then','I won’t doubt you','Solid!','Hahaha'];
+const EMOJIS=['😂','😎','🤔','😱','😡','👏','🔥','👀','🤥','😏','🙏','❤️','👍','🤝','😭','🥱'];
 function renderQuickPhrases(){
   const bar=$('#quickBar');if(!bar)return;
   bar.innerHTML=(LANG==='en'?PHRASES_EN:PHRASES).map(p=>`<button type="button" data-say="${esc(p)}">${esc(p)}</button>`).join('');
@@ -3399,7 +3402,8 @@ function initPreviewSwipe(){
 }
 function initChat(){
   renderQuickPhrases();
-  $('#emoBar').hidden=true;
+  const emo=$('#emoBar');
+  if(emo){emo.hidden=false;emo.innerHTML=EMOJIS.map(e=>`<button type="button" data-say="${e}" aria-label="${e}">${e}</button>`).join('')}
   $('#chatBtn').onclick=()=>toggleChat();
   $('#chatX').onclick=()=>toggleChat(false);
   $('#chatBack').onclick=()=>toggleChat(false);
