@@ -28,9 +28,9 @@ platform :android do
     validate_play_store_json_key(json_key: JSON_KEY)
   end
 
-  desc "Read current version codes on internal and alpha tracks"
+  desc "Read current version codes on internal, alpha, and production tracks"
   lane :track_info do
-    ["internal", "alpha"].each do |track_name|
+    ["internal", "alpha", "production"].each do |track_name|
       codes = google_play_track_version_codes(
         package_name: PACKAGE_NAME,
         track: track_name,
@@ -59,6 +59,18 @@ platform :android do
       aab: AAB_PATH,
       version_name: VERSION_NAME,
       track: "alpha",
+      metadata_path: METADATA_PATH,
+      skip_upload_changelogs: false
+    )
+  end
+
+  desc "Upload the signed AAB to production"
+  lane :upload_production do
+    supply(
+      **SUPPLY_SHARED,
+      aab: AAB_PATH,
+      version_name: VERSION_NAME,
+      track: "production",
       metadata_path: METADATA_PATH,
       skip_upload_changelogs: false
     )

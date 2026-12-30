@@ -1,7 +1,7 @@
 # Play release checklist
 
 Status: **1.3.0 published on 2026-12-31 — web deployed, GitHub release
-`v1.3.0`, and AAB `versionCode 17` uploaded to Closed testing - Alpha.** The
+`v1.3.0`, and AAB `versionCode 17` uploaded to Production.** The
 earlier
 1.2.0 release was published on 2026-12-08 with web deployed, GitHub release
 `v1.2.0`, and AAB `versionCode 16` uploaded to Closed testing - Alpha with
@@ -55,7 +55,8 @@ blocks production release.
 - Published website: `https://liardominoes.gt.tc/`.
 - Published GitHub release: `https://github.com/Ali-Ashraf-Saad/domino-shak/releases/tag/v1.3.0`
   with `app-release.apk` and `SHA256SUMS.txt`.
-- Published Play Alpha release: `versionCode 17` (confirmed by `track_info`).
+- Published Play Production release: `versionCode 17`; the Alpha/closed-testing
+  track was cleared after the production upload.
 
 ## Current build (2026-12-07) — 1.2.0
 
