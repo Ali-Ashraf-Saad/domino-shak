@@ -55,8 +55,11 @@ blocks production release.
 - Published website: `https://liardominoes.gt.tc/`.
 - Published GitHub release: `https://github.com/Ali-Ashraf-Saad/domino-shak/releases/tag/v1.3.0`
   with `app-release.apk` and `SHA256SUMS.txt`.
-- Published Play Production release: `versionCode 17`; the Alpha/closed-testing
-  track was cleared after the production upload.
+- Published Play Production release: `versionCode 17`. The completed Alpha
+  release remains in Play's track history; Google Play's Publisher API does not
+  delete an already-completed release. The Alpha track itself should be
+  deactivated from Play Console with **Deactivate track** if closed testing
+  must be removed entirely.
 
 ## Current build (2026-12-07) — 1.2.0
 
