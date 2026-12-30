@@ -20,10 +20,11 @@ final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 /// Small, explicit bridge between the bundled web app and Android.
 ///
-/// Only three capabilities are exposed to JavaScript:
+/// Only these capabilities are exposed to JavaScript:
 /// - shareRoom(code)
 /// - copyCode(code)
 /// - requestMic()
+/// - exportBackup(json)
 /// plus a native toast helper.
 ///
 /// Every call must include a per-launch random token. The WebView only ever
@@ -58,6 +59,20 @@ class NativeBridge {
     if (value is! String) return false;
     if (value.length > _maxCodeLength) return false;
     return _codePattern.hasMatch(value);
+  }
+
+  /// Saves a signed JSON backup into the public Downloads folder (Android 10+)
+  /// and returns the saved path/name, or null on failure.
+  Future<String?> saveBackup(Object? json) async {
+    if (json is! String) return null;
+    if (json.isEmpty || json.length > 100000) return null;
+    try {
+      final saved = await _native.invokeMethod<String>('saveBackup', json);
+      if (saved == null || saved.isEmpty) return null;
+      return saved;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> showToast(String message) async {
@@ -235,6 +250,15 @@ const String _shimTemplate = r'''
     return bridge('requestMic', []);
   };
 
+  // Saves the signed reward backup through the native Android download store
+  // so the export button also works inside the app WebView (no blob downloads).
+  window.__dsExportBackup = function (json) {
+    if (typeof json !== 'string' || json.length === 0 || json.length > 100000) {
+      return Promise.resolve(null);
+    }
+    return bridge('exportBackup', [json]);
+  };
+
   function roomCode() {
     var el = document.querySelector('#lobCode');
     var text = el ? String(el.textContent || '').trim() : '';
@@ -250,27 +274,6 @@ const String _shimTemplate = r'''
     if (copy) copy.textContent = 'انسخ اللينك';
     var share = document.querySelector('#waBtn');
     if (share) share.textContent = 'مشاركة';
-
-    // Native sharing copies/opens the public invitation URL. Keep the lobby
-    // hint aligned when the game re-renders it.
-    var hint = document.querySelector('#lobHint');
-    if (hint) {
-      var fixHint = function () {
-        // LAN rooms show local connection details instead of a public link.
-        if (window.__dsLanMode === true) return;
-        var text = hint.textContent || '';
-        if (text.indexOf('ابعت اللينك') === -1) {
-          hint.textContent =
-              'ابعت اللينك لصحابك — اللعبة هتبدأ أول ما الطاولة تكمل.';
-        }
-      };
-      new MutationObserver(fixHint).observe(hint, {
-        childList: true,
-        characterData: true,
-        subtree: true
-      });
-      fixHint();
-    }
   });
 
   // Capture phase: stop the web handlers before they run.

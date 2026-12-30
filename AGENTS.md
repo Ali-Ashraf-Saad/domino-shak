@@ -22,6 +22,10 @@ it when a new pitfall is discovered.
   `domino_shak_web/SHA256SUMS.txt`.
 - Verify with `diff -q domino_shak_app/assets/web/index.html domino_shak_web/index.html`.
 - Live copy hash must match both afterwards.
+- `sync_web_assets.sh` deletes `domino_shak_web/.well-known/assetlinks.json` unless
+  `PLAY_APP_SIGNING_SHA256` / `UPLOAD_KEY_SHA256` are set. The committed production
+  file must be restored (`git checkout -- domino_shak_web/.well-known/assetlinks.json`)
+  after syncing without those env vars; never deploy with it missing.
 
 ## Building, versioning, verifying builds
 
@@ -90,6 +94,18 @@ export DOMINO_UPLOAD_KEY_PROPERTIES=/home/ali/.config/domino_shak/upload-key.pro
   (WebView follows it), then restore `1.0` when done.
 - If the phone is not listed by `adb devices -l`, it is disconnected; do not
   assume installation succeeded.
+- Emulator WebView inspection needs a **debug** APK: `flutter build apk --debug`,
+  install, then `adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>`
+  (socket from `/proc/net/unix`); release WebViews are not inspectable.
+- Local desktop↔emulator PeerJS tests: pass
+  `--disable-features=WebRtcHideLocalIpsWithMdns` to headless Chrome, otherwise
+  mDNS host candidates never connect to the emulator.
+- PeerJS emits `open` again after a signalling reconnect. Host code must only
+  run its pre-game `onOpen` (e.g. `renderLobby`) while `!G`, or a reconnect can
+  overwrite an active game with the lobby.
+- Android backup export uses the native `saveBackup` MethodChannel to Downloads;
+  release AAB/APK build config is AGP 9.0.1 / Gradle 9.1.0 with R8 full mode,
+  optimized resource shrinking, and explicit release minify/shrink + ProGuard.
 
 ## Google Play release
 

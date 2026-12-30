@@ -131,6 +131,21 @@ class _WebShellState extends State<WebShell> with WidgetsBindingObserver {
       },
     );
 
+    controller.addJavaScriptHandler(
+      handlerName: 'exportBackup',
+      callback: (args) async {
+        if (args.isEmpty || !_bridge.isTokenValid(args[0])) return null;
+        final json = args.length > 1 ? args[1] : null;
+        final saved = await _bridge.saveBackup(json);
+        if (saved == null) {
+          await _bridge.showToast('مش قادر أصدّر النسخة الاحتياطية');
+          return null;
+        }
+        await _bridge.showToast('اتحفظت النسخة الاحتياطية في التنزيلات');
+        return saved;
+      },
+    );
+
     // ---- Offline LAN signalling (local sockets only) ----
     _lan.onMessage = (from, data) {
       final detail = jsonEncode({'from': from, 'data': data});

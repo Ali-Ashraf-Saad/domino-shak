@@ -53,10 +53,12 @@ void main() {
       expect(shim, contains("bridge('shareRoom'"));
       expect(shim, contains("bridge('copyCode'"));
       expect(shim, contains("bridge('requestMic'"));
+      expect(shim, contains("window.__dsExportBackup"));
       expect(shim, contains('window.__dominoBack'));
       expect(shim, contains('window.__dominoLeave'));
       expect(shim, contains("return 'lobby'"));
-      expect(shim, contains('ابعت اللينك لصحابك'));
+      // Lobby hints stay owned by the web UI so they follow language changes.
+      expect(shim, isNot(contains('ابعت اللينك لصحابك')));
     });
 
     test('does not contain a localhost invite URL', () {

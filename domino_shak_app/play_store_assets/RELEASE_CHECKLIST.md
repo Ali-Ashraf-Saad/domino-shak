@@ -1,11 +1,56 @@
 # Play release checklist
 
-Status: **1.2.0 published on 2026-12-08 — web deployed, GitHub release
+Status: **1.3.0 release in progress — web, GitHub, and Play publishing authorized**
+with AAB `versionCode 17` targeted for Closed testing - Alpha. The earlier
+1.2.0 release was published on 2026-12-08 with web deployed, GitHub release
 `v1.2.0`, and AAB `versionCode 16` uploaded to Closed testing - Alpha with
 Fastlane Supply**. The earlier `versionCode 15` release was cancelled and
 removed from the track because it was stuck in review. Internal testing remains paused on `1.0.10`, and production
 has not been rolled out. This checklist tracks what is ready and what still
 blocks production release.
+
+## Local build (2026-12-30) — 1.3.0 (NOT published, uploaded, or deployed)
+
+- Version: `1.3.0` (`versionCode 17`, `pubspec.yaml version: 1.3.0+17`).
+- Built with `flutter build apk --release` and `flutter build appbundle --release`
+  using AGP 9.0.1 / Gradle 9.1.0 with R8 full mode, optimized resource shrinking,
+  explicit release minify/shrink and ProGuard rules.
+- Release APK: `domino_shak_app/build/app/outputs/flutter-apk/app-release.apk`
+  (50,082,427 bytes), SHA-256 `f4d47fd402c0c56bca29f0361cd7c07e8692ed6cc0b4c4a016d91c0ad735c9f9`.
+- `app-release.aab` (copied to this folder): 42,879,087 bytes, SHA-256 `0b99559eec4cea14ec2763f85b8bc566e3c547d3baa0588ffb486ad30e177fda`;
+  `jarsigner -verify` = `jar verified` (upload key `CN=Domino Shak…`).
+- Bundled `assets/web/index.html` SHA-256:
+  `8a76fb6f7459ae75cbd03275df4383a6bd8dd8fe40a2f6062b4816a22019570d`
+  (matches canonical and synced `domino_shak_web/index.html` in both APK and AAB).
+- Local fixes/features: mobile web parity; visible Quick Play countdown and wait
+  setting (default 60 seconds, plus an endless/forever option); deterministic
+  Quick Play slots with join-until-full; chat replies and emoji reactions with
+  counts; signed tamper-proof backup export/import (native Android Downloads
+  export); Space toggle-only recording gated to open chat; chat available with
+  2+ real players even alongside bots; independent bot/online reward pools
+  (mixed games = online); claim soft highlight; rate screen opens Play Store;
+  rotating tips; reward section now hides when empty and separates bot/online pools; Quick Play keeps deterministic QM slots, has a clear compact wait setting, and lets the host add 60 seconds while waiting; chat replies support double-click on desktop and horizontal swipe on touch; the Quick Play wait strip is simplified to time plus +60s; Space voice recording works during desktop online play without opening Chat, requires at least two real players, and is disabled in bot games; voice calls are receive-first, show each player mic state, and support per-player local muting. Review fixes: Home shows only the active mode's level with no
+  bot/online prefix (Local network shows none), Settings keeps both levels;
+  app/site/GitHub links open only in a new tab/external app leaving the game
+  untouched; removed WebView ghost overlap near the table-code divider
+  (dropped `backdrop-filter`); rotating tips are shorter, less frequent and
+  swipe-dismissible; informational/legal content moved into a new `معلومات` /
+  `Information` dialog reachable from Home and Settings. Post-build emulator
+  testing also fixed a PeerJS reconnect re-rendering the lobby over an active
+  game, and removed the stale Android shim lobby-hint override so host/guest
+  hints follow the web UI language.
+- Tests: `flutter analyze` clean, `flutter test` 11/11; headless Chrome CDP
+  suites 57/57 core, 59/59 UI, 12/12 two-to-five-player Quick Play, 32/32
+  extras/mobile, and 170/170 for the latest review batch (mode levels, new-tab links, info dialog,
+  Quick Play 60/forever plus timed countdown, reward gating, tips, layout/no-overflow
+  at multiple viewport sizes and zoom, no JS errors).
+  Android checks passed on the Android 14 emulator and physical SM-A525F
+  (`RZ8T30GA9ZX`, Android 14): signed backup export/import and tamper
+  rejection, external app/site/GitHub links, Play rating intent, privacy
+  back navigation, Quick Play forever branding/start, tips dismiss, Info
+  dialog, and font_scale 1.7 layout.
+- Prepared Arabic Play notes in `../../fastlane/metadata/android/ar/changelogs/17.txt`
+  with the latest Quick Play, voice, chat reply, UI, and Android build changes.
 
 ## Current build (2026-12-07) — 1.2.0
 
@@ -89,7 +134,7 @@ blocks production release.
 | `icon.png` | 512x512 Play icon (owner-updated appearance) | `8beec35d2d78564cfaff65c497bfbd981f58236c796fd0600eeecfc8df625abd` |
 | `feature_graphic.png` | 1024x500 feature graphic (owner-updated appearance) | `039b7eb0f9b09538a57de452ceee94a9efbfe97f95865af657b647ca5c78f3e8` |
 | `screenshots/*.png` | 7 real phone screenshots, 1080x1920 | See `SHA256SUMS.txt` |
-| `app-release.aab` | Final upload-key-signed AAB, version `1.2.0` (`versionCode 16`) | `4e4d540dbbccc6f40aade76b26b1c9bbcc61b1daa6ef5c6f9be9790a34008d14` |
+| `app-release.aab` | Upload-key-signed local AAB, version `1.3.0` (`versionCode 17`) — not uploaded; prior published `1.2.0` (`versionCode 16`) hash was `4e4d540dbbccc6f40aade76b26b1c9bbcc61b1daa6ef5c6f9be9790a34008d14` | `eacfdef897737c3930b7e13d5fd08e45d4c06b70faf1f14e0ecb3023d395038c` |
 | `listings/` | Arabic and English listing drafts | — |
 | `PRIVACY_POLICY.html` | Privacy policy copy (confirmed contact + target URL) | `8a652aab2dc9edc398b5aaaa103f79a41ce6022438ba6ef508411773f2d755fd` |
 

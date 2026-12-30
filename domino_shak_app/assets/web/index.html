@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#36210f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <title>دومينو شك</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -21,6 +25,7 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
   color:var(--txt);
@@ -28,9 +33,17 @@ body{
     radial-gradient(120% 80% at 50% 0%,rgba(255,200,120,.10),transparent 60%),
     repeating-linear-gradient(90deg,#3b2514 0 4px,#33200f 4px 11px);
   overflow-x:hidden;
+  -webkit-touch-callout:none;
+  overscroll-behavior:none;
 }
+input,textarea{-webkit-user-select:text;user-select:text}
 button{font-family:inherit;cursor:pointer}
 button:disabled{cursor:not-allowed}
+button,a,input,select,textarea{touch-action:manipulation}
+@supports(padding:max(0px)){
+  #home,#lobby{padding-top:calc(clamp(16px,4vw,40px) + env(safe-area-inset-top));padding-bottom:calc(clamp(16px,4vw,40px) + env(safe-area-inset-bottom))}
+  #game .bar{padding-top:calc(10px + env(safe-area-inset-top))}
+}
 :focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 .screen{display:none;min-height:calc(100dvh / var(--ui-zoom));flex-direction:column}
 .screen.on{display:flex}
@@ -63,7 +76,7 @@ h1,h2,.display{font-family:'Reem Kufi','Tajawal',sans-serif;font-weight:700}
 .sign p{margin-top:8px;opacity:.85;font-size:16px}
 #fan{display:flex;justify-content:center;gap:0;height:120px;align-items:center;margin-top:6px}
 #fan .tile{--tw:54px;--th:102px;margin:0 -8px}
-.panel{width:min(440px,100%);background:rgba(20,12,5,.55);border:2px solid rgba(217,169,60,.45);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;backdrop-filter:blur(3px)}
+.panel{width:min(440px,100%);background:rgba(20,12,5,.64);border:2px solid rgba(217,169,60,.45);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
 .panel label{font-size:14px;opacity:.9;display:block;margin-bottom:6px}
 .field{width:100%;height:54px;border-radius:12px;border:2px solid transparent;background:var(--ivory);color:var(--ink);font:700 18px 'Tajawal',sans-serif;padding:10px 16px;line-height:1.4}
 .field:focus{border-color:var(--brass);outline:none}
@@ -86,8 +99,11 @@ h1,h2,.display{font-family:'Reem Kufi','Tajawal',sans-serif;font-weight:700}
 .btn.danger:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #7d2219}
 .btn.ghost{background:transparent;color:var(--txt);border:2px solid rgba(246,239,220,.35)}
 .btn:disabled{background:#4b4034;color:#948872;box-shadow:none}
-.divider{display:flex;align-items:center;gap:10px;opacity:.6;font-size:14px}
+.divider{display:flex;align-items:center;gap:10px;opacity:.6;font-size:14px;flex:0 0 auto;width:100%;min-height:22px;line-height:1.2;position:relative;z-index:0}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:rgba(246,239,220,.35)}
+#home .panel>*{flex:0 0 auto;min-width:0}
+#createBox,#soloBox,#joinBox{width:100%}
+#joinBox{position:relative;z-index:1}
 .row{display:flex;gap:8px}
 .invite{background:rgba(217,169,60,.16);border:1px solid var(--brass);border-radius:12px;padding:10px 12px;font-size:15px}
 .linklink{background:none;border:0;color:var(--brass);font:700 15px 'Tajawal',sans-serif;text-decoration:underline;align-self:center}
@@ -134,8 +150,10 @@ h1,h2,.display{font-family:'Reem Kufi','Tajawal',sans-serif;font-weight:700}
 #picker{display:flex;flex-direction:column;gap:6px;align-items:center}
 #picker span{font-size:14px;opacity:.9}
 .chips{display:flex;gap:6px;justify-content:center}
-.chip{width:42px;height:46px;border-radius:11px;border:2px solid transparent;background:var(--ivory);color:var(--ink);font:800 21px 'Tajawal',sans-serif}
+.chip{width:42px;height:46px;border-radius:11px;border:2px solid transparent;background:var(--ivory);color:var(--ink);font:800 21px 'Tajawal',sans-serif;transition:box-shadow .18s,transform .12s}
 .chip.on{background:var(--brass);border-color:#fff3c9;transform:translateY(-3px)}
+.chip.best{box-shadow:0 0 0 2px rgba(233,196,106,.78),0 0 13px rgba(217,169,60,.55)}
+.chip.best:not(.on){background:#fff8df}
 #hand{--tw:42px;--th:80px;display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding-top:12px;min-height:60px}
 #hand.tight .tile{margin-inline-start:calc(var(--ov,0px) * -1)}
 #hand.tight{padding-inline-start:var(--ov,0px)}
@@ -167,14 +185,14 @@ body.compact .oldmore{font-size:10px}
 .oldmore{font-size:11.5px;opacity:.5}
 /* Small, dismissible table tips. They appear one at a time and never repeat
    after being seen, so they stay useful without getting in the way. */
-.tip-card{position:absolute;z-index:8;left:50%;transform:translateX(-50%);max-width:min(320px,88%);display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(20,12,5,.86);border:1px solid rgba(217,169,60,.55);box-shadow:0 8px 20px rgba(0,0,0,.35);font-size:12px;line-height:1.35;text-align:start;animation:tipIn .22s ease-out}
-.tip-card.at-top{top:6px}
-.tip-card.at-bottom{bottom:6px}
+.tip-card{position:fixed;z-index:48;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(340px,calc(90vw / var(--ui-zoom)));display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:12px;background:rgba(20,12,5,.82);border:1px solid rgba(217,169,60,.42);box-shadow:0 6px 16px rgba(0,0,0,.28);font-size:11.5px;line-height:1.35;text-align:start;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;animation:tipIn .22s ease-out;transition:transform .18s ease-out,opacity .18s ease-out}
+.tip-card.dragging{animation:none;transition:none;cursor:grabbing}
+.tip-card.at-top,.tip-card.at-bottom{top:auto}
 .tip-card[hidden]{display:none}
-.tip-card span{flex:1}
-.tip-card button{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid rgba(246,239,220,.3);background:rgba(0,0,0,.3);color:var(--txt);font:700 14px/1 system-ui,sans-serif;padding:0}
+.tip-card span{flex:1;min-width:0}
+.tip-card button{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid rgba(246,239,220,.3);background:rgba(0,0,0,.3);color:var(--txt);font:700 14px/1 system-ui,sans-serif;padding:0;pointer-events:auto;touch-action:manipulation}
 @keyframes tipIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
-body.compact .tip-card{font-size:10.5px;padding:5px 8px;max-width:86%}
+body.compact .tip-card{font-size:10px;padding:4px 7px;max-width:84%}
 #board{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;max-width:100%;min-height:50px;align-items:flex-end}
 .bw{display:flex;flex-direction:column;align-items:center;gap:2px}
 .batch{display:flex;direction:ltr;padding:4px 6px 4px 14px;border-radius:9px}
@@ -316,6 +334,11 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 .seat .offb{font-size:12px;color:#ff9a8c;font-weight:800}
 .seat .awayb{font-size:12px;color:#f0c96a;font-weight:800}
 body.compact .seat .awayb{font-size:11px}
+.mic-state{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:800;color:#8f8b80;white-space:nowrap}
+.mic-state.on{color:#73d69a}
+.mic-state.off{color:#ff9a8c}
+.mic-state i{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}
+.voice-local{font-size:10px;padding:2px 5px;border:1px solid rgba(246,239,220,.28);border-radius:7px;background:rgba(0,0,0,.25);color:var(--txt)}
 .seat.speaking .av{animation:speak .8s ease-in-out infinite}
 @keyframes speak{50%{box-shadow:0 0 0 6px rgba(217,169,60,.4)}}
 #myline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
@@ -426,7 +449,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .rank{list-style:none!important;padding:0!important;counter-reset:r}
 .rank li{display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.28);border-radius:12px;padding:10px 14px;font-weight:800;font-size:18px}
 .rank li span{background:var(--brass);color:var(--ink);border-radius:999px;padding:2px 12px;font-size:14px;white-space:nowrap}
-#toast{position:fixed;left:50%;bottom:calc(90px / var(--ui-zoom));transform:translateX(-50%);z-index:50;background:var(--ivory);color:var(--ink);font-weight:800;padding:10px 18px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(90vw / var(--ui-zoom));text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(90px / var(--ui-zoom));transform:translateX(-50%);z-index:70;background:var(--ivory);color:var(--ink);font-weight:800;padding:10px 18px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(90vw / var(--ui-zoom));text-align:center}
 #toast.on{opacity:1}
 
 @media (min-width:720px){
@@ -443,11 +466,20 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 /* UGC safety controls (mobile copy only) */
 .ugc-act{font-size:11px;padding:4px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.34);color:#fff;cursor:pointer;white-space:nowrap}
 .ugc-act.danger{border-color:#e07a6f;color:#ffc4bc}
+a.ugc-act{text-decoration:none;display:inline-flex;align-items:center}
 .ugc-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:5px}
 .ugc-note{font-size:12px;opacity:.82;line-height:1.7;text-align:right}
 .ugc-terms{max-height:42vh;overflow:auto;text-align:right;font-size:13px;line-height:1.85;background:rgba(0,0,0,.25);border-radius:10px;padding:10px}
 .ugc-reasons{display:grid;gap:5px;text-align:right;font-size:13px;margin:10px 0}
 .ugc-link{color:var(--brass);text-decoration:none;font-size:13px}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;text-align:start}
+.info-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid rgba(217,169,60,.35);background:rgba(0,0,0,.24);color:var(--txt);font:700 14px 'Tajawal',sans-serif;text-align:start;text-decoration:none;line-height:1.35}
+.info-item:hover{background:rgba(217,169,60,.12);border-color:var(--brass)}
+.info-item span{min-width:0;overflow-wrap:anywhere}
+.info-note{text-align:start;line-height:1.8}
+.info-actions{display:flex;gap:8px;flex-wrap:wrap}
+.info-actions .btn{flex:1 1 120px}
+.privacy-frame{width:100%;height:min(62dvh,560px);min-height:210px;border:1px solid rgba(217,169,60,.28);border-radius:12px;background:#1b120b;display:block}
 .cm .ugc-tools{justify-content:flex-end}
 
 /* =====================================================================
@@ -634,7 +666,7 @@ html[dir="ltr"] .code,html[dir="ltr"] #claim b,html[dir="ltr"] .verdict b{
   .sign h1{font-size:clamp(72px,7.4vw,108px);line-height:1}
   .sign p{max-width:38ch}
   #fan{justify-content:flex-start;height:132px}
-  .panel{backdrop-filter:blur(4px);justify-self:center}
+  .panel{justify-self:center}
   #lobby .panel{width:min(560px,100%)}
   .card{width:min(560px,100%)}
   #table{width:min(1040px,96vw);margin:0 auto;border-width:11px}
@@ -748,9 +780,12 @@ body.tiny #hand{gap:4px;padding-top:4px}
 .sess-chip{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 6px;background:rgba(246,239,220,.12);white-space:nowrap}
 .reward-card{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid rgba(217,169,60,.45);border-radius:12px;background:linear-gradient(110deg,rgba(217,169,60,.2),rgba(0,0,0,.2));margin:8px 0;font-size:12px}
 .reward-card b{font-size:17px;color:var(--brass)}.reward-card span{opacity:.9}.reward-card em{margin-inline-start:auto;color:#ffe08a;font-style:normal;font-weight:800}
-.reward-summary{width:min(440px,100%);display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:9px 12px;border:1px solid rgba(217,169,60,.4);border-radius:13px;background:rgba(0,0,0,.2);font-size:13px}
+.reward-summary{width:min(440px,100%);display:flex;justify-content:center;gap:10px 14px;flex-wrap:wrap;padding:9px 12px;border:1px solid rgba(217,169,60,.4);border-radius:13px;background:rgba(0,0,0,.2);font-size:13px}
 .reward-summary b{color:var(--brass);font-size:15px}
 .reward-summary:empty{display:none}
+.reward-pool{display:flex;justify-content:center;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.reward-summary.set-summary{flex-direction:column;align-items:stretch;gap:8px}
+.reward-summary.set-summary .reward-pool{justify-content:center;background:rgba(0,0,0,.18);border:1px solid rgba(217,169,60,.22);border-radius:10px;padding:7px 10px}
 .sess-chip.p1{background:var(--brass);color:var(--ink)}
 .sess-chip.p2{background:#c8d0d8;color:#151515}
 .sess-chip.p3{background:#c9845a;color:#fff}
@@ -809,6 +844,47 @@ body.game-over #game #opps,
 body.game-over #game #table,
 body.game-over #game #me{visibility:hidden!important}
 body.game-over .sweep-clone{display:none!important}
+
+/* ---------- v1.3.0: chat replies, reactions, hints, quick timer, rating ---------- */
+.cm .bb{display:flex;flex-direction:column;gap:3px}
+.cm .reply-q{display:flex;flex-direction:column;gap:1px;border-inline-start:3px solid var(--brass);background:rgba(0,0,0,.22);border-radius:7px;padding:3px 7px;font-size:11.5px;line-height:1.35;max-width:100%}
+.cm .reply-q b{color:var(--brass);font-size:11px}
+.cm .reply-q span{opacity:.82;word-break:break-word}
+.cm.gesture-reply{touch-action:pan-y}
+.quick-wait .quick-add{flex:none;padding:4px 9px;border:1px solid rgba(233,196,106,.55);border-radius:999px;background:rgba(217,169,60,.14);color:var(--txt);font:800 12px 'Tajawal',sans-serif}
+.quick-wait .quick-add:hover{background:rgba(217,169,60,.28)}
+.reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.react-chip{display:inline-flex;align-items:center;gap:3px;border:1px solid rgba(246,239,220,.28);background:rgba(0,0,0,.28);color:var(--txt);border-radius:999px;padding:1px 7px;font-size:13px;line-height:1.5}
+.react-chip.mine{border-color:var(--brass);background:rgba(217,169,60,.24)}
+.react-chip span{font-size:11px;font-weight:800}
+.cm-acts{display:flex;gap:5px;margin-top:2px}
+.cm-acts button{background:none;border:0;color:var(--brass);font:700 11px 'Tajawal',sans-serif;padding:2px 4px;border-radius:6px;opacity:.85}
+.cm-acts button:hover{background:rgba(233,196,106,.12);opacity:1}
+.react-pick{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;padding:3px 6px;border-radius:999px;background:rgba(0,0,0,.36);border:1px solid rgba(217,169,60,.35);width:max-content;max-width:100%}
+.react-pick button{background:none;border:0;font-size:20px;line-height:1.3;padding:1px 4px;border-radius:8px}
+.react-pick button:hover{background:rgba(233,196,106,.16)}
+#replyBar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(0,0,0,.3);border-inline-start:3px solid var(--brass);border-radius:9px;padding:5px 8px;font-size:12px;text-align:start;min-width:0}
+#replyBar[hidden]{display:none}
+#replyTxt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
+#replyTxt b{color:var(--brass)}
+#replyCancel{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid rgba(246,239,220,.3);background:rgba(0,0,0,.25);color:var(--txt);font:700 15px/1 system-ui,sans-serif;padding:0}
+.quick-wait{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:800;color:var(--gold-2);background:rgba(0,0,0,.22);border:1px solid rgba(233,196,106,.32);border-radius:12px;padding:5px 8px;margin:2px auto 0;max-width:max-content}
+.quick-wait[hidden]{display:none}
+.quick-wait b{min-width:4.2ch;font-size:16px;color:var(--brass);direction:ltr;text-align:center}
+.quick-wait b.forever{direction:inherit;font-size:19px}
+.ov-hint{font-size:12px;line-height:1.55;text-align:start;color:var(--txt);opacity:.86;background:rgba(0,0,0,.22);border:1px solid rgba(217,169,60,.24);border-radius:10px;padding:7px 10px;min-height:34px;display:flex;align-items:center}
+.ov-hint:empty{display:none}
+.stars{display:flex;justify-content:center;gap:4px}
+.star{background:none;border:0;padding:4px;border-radius:10px;line-height:0}
+.star svg path{transition:fill .15s}
+.star:focus-visible{box-shadow:0 0 0 3px rgba(233,196,106,.6)}
+.tip-card{z-index:48}
+body.in-game .tip-card{top:calc(56px + env(safe-area-inset-top));bottom:auto}
+.rate-stars{display:flex;justify-content:center;gap:2px}
+.rate-stars .star{cursor:pointer}
+@media (max-width:480px){
+  .cm-acts button{font-size:11.5px;padding:3px 5px}
+}
 </style>
 </head>
 <body>
@@ -837,7 +913,7 @@ body.game-over .sweep-clone{display:none!important}
       <div id="modeLbl" data-en="Mode: Online (PeerJS)">الوضع الحالي: أونلاين (PeerJS)</div>
       <div id="rewardSummary" class="reward-summary" aria-live="polite"></div>
 
-      <div id="createBox" class="panel" style="padding:12px;border:0;background:none;gap:12px;backdrop-filter:none">
+      <div id="createBox" class="panel" style="padding:12px;border:0;background:none;gap:12px">
         <div>
           <label class="home-sec-label" data-en="Players">عدد اللاعبين</label>
           <div class="seg" id="sizeSeg">
@@ -855,7 +931,7 @@ body.game-over .sweep-clone{display:none!important}
         <button id="quickBtn" class="btn ghost" type="button" data-ar="لعب سريع" data-en="Quick Play">لعب سريع</button>
       </div>
 
-      <div id="soloBox" class="panel" style="padding:12px;border:0;background:none;gap:12px;backdrop-filter:none" hidden>
+      <div id="soloBox" class="panel" style="padding:12px;border:0;background:none;gap:12px" hidden>
         <div class="home-sec-label" data-ar="إعدادات البوتات" data-en="Bot settings">إعدادات البوتات</div>
         <div>
           <label class="home-sec-label" data-ar="عدد اللاعبين (معاك)" data-en="Players (including you)">عدد اللاعبين (معاك)</label>
@@ -889,10 +965,9 @@ body.game-over .sweep-clone{display:none!important}
         <button id="invBack" class="btn ghost" type="button" hidden data-en="Back to home">رجوع للصفحة الرئيسية</button>
       </div>
       <div class="footlinks">
-        <button id="rulesHome" class="linklink" type="button" data-en="How to play">إزاي بنلعب؟</button>
-        <button id="termsHome" class="linklink" type="button" data-en="Community rules">شروط المجتمع</button>
-        <button id="privacyHome" class="linklink" type="button" data-en="Privacy">الخصوصية</button>
+        <button id="infoHome" class="linklink" type="button" data-en="Information">معلومات</button>
         <button id="setHome" class="linklink" type="button" data-en="Settings">الإعدادات</button>
+        <button id="rateHome" class="linklink" type="button" data-en="Rate the game">قيّم اللعبة</button>
       </div>
     </div>
   </div>
@@ -905,6 +980,7 @@ body.game-over .sweep-clone{display:none!important}
     <div class="code" id="lobCode">-----</div>
     <ul id="seats"></ul>
     <div id="lobCount" style="text-align:center;font-weight:800"></div>
+    <div id="quickWait" class="quick-wait" hidden></div>
     <div id="lobHint" style="text-align:center;font-size:14px;opacity:.85"></div>
     <div id="lobBotBox" hidden>
       <label class="home-sec-label" data-ar="مستوى البوتات" data-en="Bot difficulty">مستوى البوتات</label>
@@ -936,7 +1012,6 @@ body.game-over .sweep-clone{display:none!important}
     <div id="board"></div>
     <div id="status"></div>
     <div id="last"></div>
-    <div id="tipCard" class="tip-card at-top" hidden><span id="tipTxt"></span><button id="tipX" type="button" aria-label="إغلاق" data-en-aria="Close">×</button></div>
     <div id="hist"></div>
   </section>
   <section id="logDockBottom" class="logdock"></section>
@@ -955,6 +1030,7 @@ body.game-over .sweep-clone{display:none!important}
   <div id="chatMsgs"></div>
   <div class="strip" id="quickBar"></div>
   <div class="strip emos" id="emoBar"></div>
+  <div id="replyBar" hidden><span id="replyTxt"></span><button id="replyCancel" type="button" aria-label="إلغاء الرد" data-en-aria="Cancel reply">×</button></div>
   <div class="chat-in" id="chatInRow"><button id="micBtn" class="btn ghost mic" type="button" aria-label="رسالة صوتية" data-en-aria="Voice message">صوت</button><input id="chatIn" class="field" maxlength="80" placeholder="اكتب رسالة أو إيموجي…" data-en-ph="Type a message or emoji…"><button id="chatSend" class="btn primary" type="button" data-en="Send">ابعت</button></div>
   <div class="chat-in rec" id="recRow" hidden><span id="recInfo">● بيسجّل 0:00</span><span id="recLevel" class="reclevel" aria-hidden="true"><b></b></span><button id="recCancel" class="btn ghost" type="button" data-en="Cancel">إلغاء</button><button id="recSend" class="btn primary" type="button" data-en="Send">ابعت</button></div>
 </div>
@@ -968,6 +1044,7 @@ body.game-over .sweep-clone{display:none!important}
 
 <div id="overlay"></div>
 <div id="toast" role="status"></div>
+<div id="tipCard" class="tip-card" hidden><span id="tipTxt"></span><button id="tipX" type="button" aria-label="إغلاق" data-en-aria="Close">×</button></div>
 
 <script>
 (()=>{
@@ -977,7 +1054,12 @@ body.game-over .sweep-clone{display:none!important}
    ثوابت وأدوات
    ===================================================== */
 const $=s=>document.querySelector(s);
-const APP_VERSION='1.2.0'; // حدّثه مع كل إصدار جديد في pubspec.yaml
+const APP_VERSION='1.3.0'; // حدّثه مع كل إصدار جديد في pubspec.yaml
+const LINKS={
+  play:'https://play.google.com/store/apps/details?id=com.dominoshak.domino_shak',
+  site:'https://liardominoes.gt.tc',
+  github:'https://github.com/Ali-Ashraf-Saad/domino-shak'
+};
 const NUMS=['صفرات','واحدات','اتنينات','تلاتات','أربعات','خمسات','ستات'];
 const ORD=['','الأول','التاني','التالت','الرابع','الخامس'];
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -997,7 +1079,7 @@ const SEATC=['#E8B04B','#6FB1E0','#E07A6F','#7FD1A0','#C58BE0'];
 const seatColor=i=>SEATC[(((i|0)%5)+5)%5];
 const initial=n=>[...String(n||'?').trim()][0]||'?';
 const avHTML=(i,name,crown)=>`<span class="av" style="--c:${seatColor(i)}">${esc(initial(name))}${crown?'<i class="crown">مضيف</i>':''}</span>`;
-const hostId=(code,ep)=>/^QM[2-5][A-F]$/.test(code)?code:ID_PREFIX+code+(ep?'-'+ep:'');
+const hostId=(code,ep)=>/^QM[2-5][A-Z]{1,2}$/.test(code)?code:ID_PREFIX+code+(ep?'-'+ep:'');
 
 /* =====================================================
    اللغة — عربي (RTL) / English (LTR)
@@ -1036,6 +1118,9 @@ function rerenderLangSensitive(){
   try{renderQuickPhrases()}catch(e){}
   try{renderBotMemory()}catch(e){}
   try{const inv=$('#invited');if(inv&&!inv.hidden){const rc=($('#codeIn').value||'').toUpperCase();inv.textContent=t('اتدعيت لطاولة '+rc+' — اكتب اسمك وادخل.','You are invited to table '+rc+' — enter your name to join.')}}catch(e){}
+  try{if(currentTip){const txt=$('#tipTxt');if(txt)txt.textContent=t(currentTip.ar,currentTip.en)}}catch(e){}
+  try{renderReplyBar()}catch(e){}
+  try{syncLinkVisibility(document)}catch(e){}
 }
 let syncHomeMode=null;
 function setLang(l){
@@ -1196,12 +1281,15 @@ let V=null;                         // نسخة اللاعب من الحالة
 let selected=new Set(),pickNum=null;
 let seenReveal=0,revealOpen=false,overOpen=false,aborted=false,revealTimer=null;
 let histOpen=false,chatOpen=false,unread=0,lastRows=0,chatSeq=0,chatModeBlocked=null;
-let chatLog=[];const lastChatAt={},bubbles={};
+let chatLog=[];const lastChatAt={},lastReactAt={},bubbles={};
+let replyTo=null,reactPickId=null;
+const REACT_EMOJIS=['👍','❤️','😂','😮','😢'];
 // Start game ids from the current time so a new page session can never reuse an
 // id that is already recorded in rewards.gids (which persists in localStorage).
 // Reusing ids made wins after reopening the app/site silently skip their points.
 let customCode='',lastSnap=null,prevHand=new Set(),rvTimers=[],gidC=Date.now();
-let quickMatch=false,quickLetter=0,quickSlot=0,quickFillT=null;
+let quickMatch=false,quickLetter=0,quickSlot=0,quickFillT=null,quickTickT=null,quickDeadline=0,quickEndless=false,quickWasQuickHost=false;
+let quickIdx=0,lobbyView={names:[],size:0,host:0};
 let botLevel='medium',botLevels=['medium','medium','medium'],botT=null,botKeyChecked=-1;
 let epoch=0,hostSeat=0,ready=[],SESSION={games:[]},autoT=null,hbTimer=null,snapPayload=null;
 let turnTimeoutT=null,turnStartT=null,turnClockT=null,turnArmKey='',moveUnlockT=null,fastBotMode=false,awayFreezeT=null,awayRemain=0,awayFrozenSeat=-1;
@@ -1209,28 +1297,47 @@ let cli={welcomed:false,tok:'',epoch:0,hostLeft:false,lostAt:0,tick:0,lastPong:0
 let reconnecting=false,leaving=false,lastReveal=null,sweepClones=[],sweepGuard=null,voiceQ=[],wakeLock=null,probeEp=0,autoWarned=false,chatNewId=0,prevT=null,prevDrag=null,prevSwipeAt=0;
 let soloPaused=false,awayDebounceT=null;
 const REWARD_KEY='dmnshk-rewards-v1';
-// Simple rewards: wins only, 100 points per level. Easy bots are excluded so
-// points cannot be farmed without any real challenge.
+// Simple rewards: wins only, 100 points per level. Bot and online pools are
+// tracked independently; mixed games with bots count as online.
 const WIN_POINTS={easy:0,medium:15,hard:25,learn:35,online:40};
+const freshPool=()=>({points:0,level:1,wins:0});
+function normPool(p){
+  p=p&&typeof p==='object'?p:{};
+  return {
+    points:Math.min(99,Math.max(0,Math.floor(+p.points||0))),
+    level:Math.max(1,Math.min(1000000,Math.floor(+p.level||1))),
+    wins:Math.max(0,Math.min(1000000000,Math.floor(+p.wins||0)))
+  };
+}
 function loadRewards(){
   try{
     const r=JSON.parse(localStorage.getItem(REWARD_KEY)||'{}');
-    // Migrate the old XP/level shape without losing the current level.
+    if(r&&r.v>=3&&r.bot&&r.online){
+      return {v:3,bot:normPool(r.bot),online:normPool(r.online),gids:Array.isArray(r.gids)?r.gids.slice(-80):[]};
+    }
+    // Migrate the old single-pool shape into the bot pool without losing level.
     const points=Math.min(99,Math.max(0,+r.points||+r.xp||0));
     return {
-      v:2,points,
-      level:Math.max(1,+r.level||1),
-      wins:Math.max(0,+r.wins||0),
+      v:3,
+      bot:{points,level:Math.max(1,+r.level||1),wins:Math.max(0,+r.wins||0)},
+      online:freshPool(),
       gids:Array.isArray(r.gids)?r.gids.slice(-80):[]
     };
-  }catch(e){return {v:2,points:0,level:1,wins:0,gids:[]}}
+  }catch(e){return {v:3,bot:freshPool(),online:freshPool(),gids:[]}}
 }
 let rewards=loadRewards(),lastReward=null;
 function saveRewards(){try{localStorage.setItem(REWARD_KEY,JSON.stringify(rewards))}catch(e){}}
 function rewardNeed(){return 100}
+function realPlayersOfV(v){
+  const total=Array.isArray(v&&v.players)?v.players.length:0;
+  const bots=Array.isArray(v&&v.bots)?v.bots:[];
+  let n=0;for(let i=0;i<total;i++)if(!bots[i])n++;
+  return n;
+}
+function botOnlyGame(v){return !!(v&&v.solo)&&realPlayersOfV(v)<2}
 function winPoints(v){
   if(!v||v.phase!=='over')return 0;
-  if(!v.solo)return WIN_POINTS.online;
+  if(!v.solo||!botOnlyGame(v))return WIN_POINTS.online;
   const lv=(v.levels||[]).filter(Boolean);
   if(!lv.length)return WIN_POINTS.medium;
   const rank={easy:0,medium:1,hard:2,learn:3};
@@ -1245,35 +1352,53 @@ function awardLocalRewards(v){
   const place=placeFromRanking||placeFromPlayer;
   if(!place)return;
   const won=place===1;
-  const oldLevel=rewards.level;
+  const botOnly=botOnlyGame(v);
+  const poolKey=botOnly?'bot':'online';
+  const pool=rewards[poolKey];
+  const oldLevel=pool.level;
   let points=0;
   if(won){
     points=winPoints(v);
-    rewards.points+=points;rewards.wins+=1;
-    while(rewards.points>=rewardNeed()){rewards.points-=rewardNeed();rewards.level++}
-    lastReward={points,won:true,easy:!!v.solo&&points===0,levelUp:rewards.level>oldLevel};
+    pool.points+=points;pool.wins+=1;
+    while(pool.points>=rewardNeed()){pool.points-=rewardNeed();pool.level++}
+    lastReward={points,won:true,pool:poolKey,easy:botOnly&&points===0,levelUp:pool.level>oldLevel,level:pool.level,progress:pool.points};
   }else{
     lastReward=null;
   }
-  rewards.gids.push(v.gid);
+  rewards.gids.push(v.gid);if(rewards.gids.length>80)rewards.gids=rewards.gids.slice(-80);
   saveRewards();renderRewardSummary();
   if(lastReward&&points>0){SFX.coin();if(lastReward.levelUp)SFX.levelUp()}
 }
+function poolLabel(k){return k==='online'?t('أونلاين','Online'):t('بوتات','Bots')}
 function rewardHTML(){
   if(!lastReward)return '';
   return `<div class="reward-card"><b>${t('فوز','Win')} +${trNum(lastReward.points)}</b>
-    <span>${t('نقاط','Points')} ${trNum(lastReward.points)} · ${t('المستوى','Level')} ${trNum(rewards.level)} · ${t('التقدم','Progress')} ${trNum(rewards.points)}/${trNum(rewardNeed())}</span>
+    <span>${poolLabel(lastReward.pool)} · ${t('المستوى','Level')} ${trNum(lastReward.level)} · ${t('التقدم','Progress')} ${trNum(lastReward.progress)}/${trNum(rewardNeed())}</span>
     ${lastReward.easy?`<span>${t('الوضع السهل لا يمنح نقاطًا','Easy mode gives no points')}</span>`:''}
     ${lastReward.levelUp?`<em>${t('مستوى جديد!','Level up!')}</em>`:''}</div>`;
 }
-function renderRewardSummary(){
-  const el=$('#rewardSummary');if(!el)return;
-  if(!rewards.wins&&!rewards.points&&rewards.level<=1){el.innerHTML='';return}
-  el.innerHTML=`<b>${t('المستوى','Level')} ${trNum(rewards.level)}</b>
-    <span>${t('النقاط','Points')} ${trNum(rewards.points)}/${trNum(rewardNeed())}</span>
-    <span>${t('انتصارات','Wins')} ${trNum(rewards.wins)}</span>`;
+function rewardPoolHTML(pool,label){
+  if(!pool||(!pool.wins&&!pool.points&&pool.level<=1))return '';
+  const prefix=label?`${label}: `:'';
+  return `<div class="reward-pool"><b>${prefix}${t('مستوى','Lv')} ${trNum(pool.level)}</b>
+    <span>${trNum(pool.points)}/${trNum(rewardNeed())} · ${t('فوز','wins')} ${trNum(pool.wins)}</span></div>`;
 }
-let voiceStream=null,voiceMuted=false,voiceActive=false,voiceCalls={},voiceAudio={},voiceCallBusy=false;
+function renderRewardSummary(){
+  const b=rewards.bot,o=rewards.online;
+  const botHtml=rewardPoolHTML(b,t('بوتات','Bots')),onlineHtml=rewardPoolHTML(o,t('أونلاين','Online'));
+  const setEl=$('#rewardSummarySet');
+  if(setEl)setEl.innerHTML=botHtml+onlineHtml;
+  const hasSet=!!(botHtml||onlineHtml);
+  const head=$('#rewardSecHead'),group=$('#rewardSecGroup');
+  if(head)head.hidden=!hasSet;
+  if(group)group.hidden=!hasSet;
+  const homeEl=$('#rewardSummary');
+  if(homeEl){
+    const pool=netMode==='solo'?b:(netMode==='lan'?null:o);
+    homeEl.innerHTML=pool?rewardPoolHTML(pool,''):'';
+  }
+}
+let voiceStream=null,voiceMuted=false,voiceActive=false,voiceCalls={},voiceAudio={},voiceCallBusy=false,remoteVoiceMuted={};
 let voiceMeterCtx=null,voiceMeterRaf=0,voiceDotUntil=0;
 function setCallLabel(label){
   const l=$('#callLabel');
@@ -1332,6 +1457,24 @@ function applyVoiceMuteToCall(call){
     if(sender&&sender.replaceTrack)sender.replaceTrack(null).catch(()=>{});
   }catch(e){}
 }
+function attachLocalVoiceTrack(call,track){
+  if(!call||!track)return;
+  try{
+    let sender=getAudioSender(call);
+    if(!sender&&call.peerConnection){
+      sender=call.peerConnection.getSenders().find(s=>!s.track||s.track.kind==='audio');
+      if(sender)call._audioSender=sender;
+    }
+    if(sender&&sender.replaceTrack)sender.replaceTrack(track).catch(()=>{});
+    else if(call.peerConnection){
+      call._audioSender=call.peerConnection.addTrack(track,voiceStream);
+    }
+  }catch(e){}
+}
+function attachLocalTrackToCalls(){
+  const track=voiceStream&&voiceStream.getAudioTracks()[0];
+  if(track)Object.values(voiceCalls).forEach(c=>attachLocalVoiceTrack(c,track));
+}
 function voiceDedupe(call,initiator){
   const existing=voiceCalls[call.peer];
   if(!existing||existing===call)return false;
@@ -1356,6 +1499,7 @@ function attachVoiceCall(call){
     let a=voiceAudio[call.peer];
     if(!a){a=new Audio();a.autoplay=true;voiceAudio[call.peer]=a}
     a.srcObject=stream;
+    a.muted=!!remoteVoiceMuted[call.peer];
     try{a.play().catch(()=>{})}catch(e){}
     if(voiceMuted)applyVoiceMuteToCall(call);
   });
@@ -1368,9 +1512,9 @@ function attachVoiceCall(call){
     if(voiceActive&&voiceStream){
       try{call.answer(voiceStream);call._answered=true;setTimeout(()=>getAudioSender(call),0)}catch(e){}
     }else{
-      // Do not answer without a local stream. The call waits until this player
-      // opens the mic, then it is answered with audio in both directions.
-      call._pendingAnswer=true;
+      // Answer receive-only immediately. A player can hear the caller without
+      // opening their own microphone; pressing Call later adds their track.
+      try{call.answer();call._answered=true}catch(e){call._pendingAnswer=true}
     }
   }
   if(voiceMuted)applyVoiceMuteToCall(call);
@@ -1406,6 +1550,29 @@ function startVoiceCalls(){
     }catch(e){}
   });
 }
+function ensureVoiceSlots(){
+  if(!lobby.voice)lobby.voice=[];
+  while(lobby.voice.length<lobby.names.length)lobby.voice.push(false);
+  return lobby.voice;
+}
+function publishVoiceState(on){
+  const value=!!on;
+  if(isHost){setHostVoiceState(hostSeat,value);return}
+  if(hostConn&&hostConn.open){try{hostConn.send({t:'voiceState',on:value})}catch(e){}}
+}
+function setHostVoiceState(seat,on){
+  const states=ensureVoiceSlots();
+  if(states[seat]===!!on)return;
+  states[seat]=!!on;
+  if(G)broadcast();else broadcastLobby();
+}
+function toggleRemoteVoice(seat){
+  const id=V&&V.players&&V.players[seat]&&V.players[seat].callId;
+  if(!id)return;
+  remoteVoiceMuted[id]=!remoteVoiceMuted[id];
+  const a=voiceAudio[id];if(a)a.muted=!!remoteVoiceMuted[id];
+  if(V)render();
+}
 // Web builds must not stop the local track when the user only mutes or ends a
 // call: some mobile browsers (and "allow once" grants) ask for the microphone
 // again on the next getUserMedia. Keeping one disabled track alive means the
@@ -1433,6 +1600,7 @@ function muteVoice(){
   }else releaseVoiceStream();
   stopVoiceMeter();
   setCallLabel(t('فتح المايك','Unmute'));
+  publishVoiceState(false);
 }
 async function unmuteVoice(){
   if(!voiceActive)return;
@@ -1440,16 +1608,11 @@ async function unmuteVoice(){
   const track=voiceStream.getAudioTracks()[0]||null;
   voiceMuted=false;
   if(track)track.enabled=true;
-  Object.values(voiceCalls).forEach(c=>{
-    try{
-      let sender=getAudioSender(c);
-      if(!sender&&track){try{sender=c.peerConnection.addTrack(track,voiceStream);c._audioSender=sender}catch(e){}}
-      if(sender&&sender.replaceTrack)sender.replaceTrack(track).catch(()=>{});
-    }catch(e){}
-  });
+  attachLocalTrackToCalls();
   answerPendingVoiceCalls();
   setCallLabel(t('كتم','Mute'));
   startVoiceMeter();
+  publishVoiceState(true);
 }
 function closeVoiceCalls(){
   Object.values(voiceCalls).forEach(c=>{try{c.close()}catch(e){}});
@@ -1458,12 +1621,13 @@ function closeVoiceCalls(){
   voiceAudio={};
   if(voiceStream)releaseVoiceStream();
   voiceActive=false;voiceMuted=false;voiceCallBusy=false;
+  publishVoiceState(false);
   stopVoiceMeter();
   setCallLabel(t('اتصال','Call'));
   const b=$('#callBtn');if(b)b.hidden=true;
 }
 async function toggleVoiceCalls(){
-  if(!V||V.solo||netMode!=='online'||typeof navigator.mediaDevices?.getUserMedia!=='function')return;
+  if(!V||realPlayersOfV(V)<2||netMode!=='online'||typeof navigator.mediaDevices?.getUserMedia!=='function')return;
   if(voiceCallBusy)return;
   voiceCallBusy=true;
   try{
@@ -1477,7 +1641,9 @@ async function toggleVoiceCalls(){
     setCallLabel(t('كتم','Mute'));
     answerPendingVoiceCalls();
     startVoiceCalls();
+    attachLocalTrackToCalls();
     startVoiceMeter();
+    publishVoiceState(true);
   }finally{voiceCallBusy=false}
 }
 const RESUME_KEY='dmnshk-resume-v1';
@@ -1565,7 +1731,16 @@ function addReport(rep){
   saveReports();
   toast(t('اتسجّل البلاغ على جهازك','Report saved on your device'));
 }
-function openPrivacy(){location.href='PRIVACY_POLICY.html'}
+function openPrivacy(backToInfo){
+  openOv(`<h2>${t('سياسة الخصوصية','Privacy Policy')}</h2>
+    <iframe id="privacyFrame" class="privacy-frame" src="PRIVACY_POLICY.html" title="${t('سياسة الخصوصية','Privacy Policy')}"></iframe>
+    ${backToInfo?ovSubActions():ovDoneBtn()}`,true);
+  const pf=$('#privacyFrame');
+  if(pf){
+    const hideEmbedBack=()=>{try{const b=pf.contentDocument&&pf.contentDocument.querySelector('.toolbar button');if(b)b.hidden=true}catch(e){}};
+    pf.addEventListener('load',hideEmbedBack);
+  }
+}
 function requireTerms(fn){
   if(termsOk){fn();return}
   openOv(UGC_TERMS()+`<div class="ugc-reasons" style="display:block;margin-top:14px">
@@ -1577,13 +1752,17 @@ function requireTerms(fn){
     termsOk=true;lsSet(TERMS_KEY,true);closeOv();fn();
   };
 }
-function openTerms(){openOv(UGC_TERMS()+`<button class="btn primary" id="ovClose" type="button">${t('تمام','Done')}</button>`,true)}
+const ovDoneBtn=()=>`<button class="btn primary" id="ovClose" type="button">${t('تمام','Done')}</button>`;
+const ovSubActions=()=>`<div class="info-actions"><button class="btn ghost" id="infoBack" type="button">${t('رجوع','Back')}</button><button class="btn primary" id="ovClose" type="button">${t('تمام','Done')}</button></div>`;
+function openTerms(backToInfo){openOv(UGC_TERMS()+(backToInfo?ovSubActions():ovDoneBtn()),true)}
 
 /* ---------- الإعدادات ---------- */
 const LOG_POSITIONS=['in-br','in-bl','in-tr','in-tl','out-top','out-bottom'];
 const clampS=(v,d,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,n)):d};
+const quickWaitForever=v=>v===0||v==='0'||v==='forever';
+const normalizeQuickWait=(v,d=60)=>quickWaitForever(v)?0:clampS(v,d,15,120);
 const logPosValid=p=>LOG_POSITIONS.includes(p)?p:'in-br';
-let S={confirmDoubt:false,confirmPass:false,sound:true,vol:.7,calm:false,autoVoice:true,haptic:true,wake:true,showLog:true,logPos:'in-br',logOpacity:.84,zoom:1,turnTimer:false,turnSeconds:30,botDelay:false,spaceMic:true,spaceMode:'hold',chatDock:'off',hints:true,v:4};
+let S={confirmDoubt:false,confirmPass:false,sound:true,vol:.7,calm:false,autoVoice:true,haptic:true,wake:true,showLog:true,logPos:'in-br',logOpacity:.84,zoom:1,turnTimer:false,turnSeconds:30,botDelay:false,spaceMic:true,spaceMode:'toggle',chatDock:'off',hints:true,quickWait:60,v:6};
 let migratedSettings=false;
 try{
   const saved=JSON.parse(localStorage.getItem('dmnshk-set')||'{}');
@@ -1598,15 +1777,19 @@ try{
   S.turnSeconds=clampS(S.turnSeconds,30,30,300);
   // v2: timer and the 3-second move pause are opt-in now.
   if(savedV<2){S.turnTimer=false;S.botDelay=false;migratedSettings=true}
-  if(savedV<3){S.spaceMode='hold';migratedSettings=true}
   // v4: confirmations are off by default and table tips are opt-in by default.
   if(savedV<4){S.confirmDoubt=false;S.confirmPass=false;S.hints=true;migratedSettings=true}
+  // v5: Spacebar voice recording is toggle-only and enabled by default.
+  if(savedV<5){S.spaceMic=true;S.spaceMode='toggle';migratedSettings=true}
   S.botDelay=S.botDelay===true;
   S.spaceMic=S.spaceMic!==false;
-  S.spaceMode=S.spaceMode==='hold'?'hold':'toggle';
+  S.spaceMode='toggle';
   S.chatDock=['left','right'].includes(S.chatDock)?S.chatDock:'off';
   S.hints=S.hints!==false;
-  S.v=4;
+  // v6: Quick Play default wait is 60 seconds; 0 means "forever".
+  if(savedV<6){if(saved.quickWait==null||Math.round(Number(saved.quickWait))===30)S.quickWait=60;migratedSettings=true}
+  S.quickWait=normalizeQuickWait(S.quickWait,60);
+  S.v=6;
 }catch(e){}
 const saveS=()=>{try{localStorage.setItem('dmnshk-set',JSON.stringify(S))}catch(e){}};
 if(migratedSettings)saveS();
@@ -1650,12 +1833,19 @@ const mobileDevice=()=>{
 };
 const desktopDockingAllowed=()=>!inAppShell()&&!mobileDevice();
 const mobileFeatureUI=()=>inAppShell()||mobileDevice();
+function realPlayerCount(){
+  const total=V&&Array.isArray(V.players)?V.players.length:((lobby&&lobby.names)?lobby.names.length:0);
+  const bots=V&&Array.isArray(V.bots)?V.bots:((lobby&&lobby.bots)||[]);
+  let n=0;for(let i=0;i<total;i++)if(!bots[i])n++;
+  return n;
+}
+function chatAvailable(){return realPlayerCount()>=2}
 function syncChatMode(){
-  const blocked=!!inSolo();
+  const blocked=!chatAvailable();
   if(blocked!==chatModeBlocked||blocked){chatModeBlocked=blocked;applyChatDock()}
 }
 function applyChatDock(){
-  const dock=desktopDockingAllowed()&&!inSolo()&&(S.chatDock==='left'||S.chatDock==='right');
+  const dock=desktopDockingAllowed()&&chatAvailable()&&(S.chatDock==='left'||S.chatDock==='right');
   document.body.classList.toggle('chat-docked',dock);
   document.body.classList.toggle('chat-dock-left',dock&&S.chatDock==='left');
   document.body.classList.toggle('chat-dock-right',dock&&S.chatDock==='right');
@@ -1668,6 +1858,7 @@ function applyChatDock(){
   }else{
     if(chatOpen){chatOpen=false;notifyTyping(false)}
     box.hidden=true;if(back)back.hidden=true;
+    if(rec)stopRec(false);
     document.body.classList.remove('chat-over-overlay');
   }
 }
@@ -1823,6 +2014,216 @@ function ask(q,yes,fn){
 }
 const stateKey=()=>V?V.gid+':'+(V.log.length?V.log[V.log.length-1].n:0)+':'+V.turn:'';
 
+/* ---------- v1.3.0 tools: links, rating, signed backup ---------- */
+function openExternal(url){
+  if(!url)return;
+  // Inside the Android WebView the native shell intercepts the navigation and
+  // opens the link with Android's external browser/app chooser.
+  if(inAppShell()){
+    try{location.href=url}catch(e){}
+    return;
+  }
+  // In a normal browser always open a separate tab and never touch the game
+  // tab. Do not rely on window.open's return value (noopener returns null).
+  try{
+    const abs=new URL(url,location.href).href;
+    const a=document.createElement('a');
+    a.href=abs;a.target='_blank';a.rel='noopener noreferrer';
+    a.style.display='none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{try{a.remove()}catch(e){}},0);
+  }catch(e){}
+}
+function syncLinkVisibility(root){
+  root=root||document;
+  const app=inAppShell();
+  root.querySelectorAll('.ext-app').forEach(el=>{el.hidden=app});
+  root.querySelectorAll('.ext-site').forEach(el=>{el.hidden=!mobileFeatureUI()});
+}
+document.addEventListener('click',e=>{
+  const a=e.target&&e.target.closest?e.target.closest('a.ext-link'):null;
+  if(!a)return;
+  e.preventDefault();
+  openExternal(a.getAttribute('href'));
+});
+
+// Compact pure-JS SHA-256 for backup integrity signatures.
+function sha256Hex(input){
+  const bytes=[];
+  const str=String(input);
+  for(let i=0;i<str.length;i++){
+    let c=str.charCodeAt(i);
+    if(c<128)bytes.push(c);
+    else if(c<2048){bytes.push(192|(c>>6),128|(c&63))}
+    else{
+      if(c>=0xD800&&c<=0xDBFF&&i+1<str.length){
+        const c2=str.charCodeAt(++i);
+        c=0x10000+((c-0xD800)<<10)+(c2-0xDC00);
+        bytes.push(240|(c>>18),128|((c>>12)&63),128|((c>>6)&63),128|(c&63));
+        continue;
+      }
+      bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63));
+    }
+  }
+  const bitLen=bytes.length*8;
+  bytes.push(0x80);
+  while(bytes.length%64!==56)bytes.push(0);
+  const hi=Math.floor(bitLen/0x100000000),lo=bitLen>>>0;
+  bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+  const K=[
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w=new Uint32Array(64);
+  const rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let off=0;off<bytes.length;off+=64){
+    for(let i=0;i<16;i++){
+      const j=off+i*4;
+      w[i]=((bytes[j]<<24)|(bytes[j+1]<<16)|(bytes[j+2]<<8)|bytes[j+3])>>>0;
+    }
+    for(let i=16;i<64;i++){
+      const s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3);
+      const s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);
+      w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;
+    }
+    let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(let i=0;i<64;i++){
+      const S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+      const ch=(e&f)^((~e)&g);
+      const t1=(h+S1+ch+K[i]+w[i])>>>0;
+      const S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+      const maj=(a&b)^(a&c)^(b&c);
+      const t2=(S0+maj)>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;
+    H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0;
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+const BACKUP_SALT='domino-shak-backup-v1.3.0-integrity';
+function backupCanonical(rewardsObj){
+  const gids=(rewardsObj.gids||[]).filter(g=>typeof g==='number'&&Number.isFinite(g)&&Number.isInteger(g)&&g>=0&&g<=9000000000000000).slice(-80);
+  return {
+    app:'domino-shak',v:3,created:Math.floor(Date.now()),
+    rewards:{
+      bot:normPool(rewardsObj.bot),
+      online:normPool(rewardsObj.online),
+      gids
+    }
+  };
+}
+function backupSignature(data){return sha256Hex(BACKUP_SALT+'|'+JSON.stringify(data))}
+function makeBackupJSON(){
+  const data=backupCanonical(rewards);
+  // Override created with a stable value included in signature.
+  const sig=backupSignature(data);
+  return JSON.stringify(Object.assign({},data,{sig}),null,2);
+}
+function validateBackup(x){
+  if(!x||typeof x!=='object'||Array.isArray(x))throw Error('bad');
+  const topKeys=Object.keys(x);
+  if(topKeys.some(k=>!['app','v','created','rewards','sig'].includes(k)))throw Error('keys');
+  if(x.app!=='domino-shak'||x.v!==3)throw Error('bad');
+  if(typeof x.sig!=='string'||!/^[0-9a-f]{64}$/.test(x.sig))throw Error('sig');
+  if(typeof x.created!=='number'||!Number.isFinite(x.created)||!Number.isInteger(x.created)||x.created<0||x.created>9000000000000000)throw Error('created');
+  const r=x.rewards;
+  if(!r||typeof r!=='object'||Array.isArray(r))throw Error('rewards');
+  if(Object.keys(r).some(k=>!['bot','online','gids'].includes(k)))throw Error('rkeys');
+  const pool=p=>{
+    if(!p||typeof p!=='object'||Array.isArray(p))throw Error('pool');
+    if(Object.keys(p).some(k=>!['points','level','wins'].includes(k)))throw Error('pkeys');
+    const int=(v,min,max)=>{if(typeof v!=='number'||!Number.isFinite(v)||!Number.isInteger(v)||v<min||v>max)throw Error('num');return v};
+    return {points:int(p.points,0,99),level:int(p.level,1,1000000),wins:int(p.wins,0,1000000000)};
+  };
+  if(!Array.isArray(r.gids)||r.gids.length>80)throw Error('gids');
+  const gids=r.gids.map(g=>{if(typeof g!=='number'||!Number.isFinite(g)||!Number.isInteger(g)||g<0||g>9000000000000000)throw Error('gid');return g});
+  const clean={app:'domino-shak',v:3,created:x.created,rewards:{bot:pool(r.bot),online:pool(r.online),gids:gids.slice(-80)}};
+  if(backupSignature(clean)!==x.sig)throw Error('tamper');
+  return clean;
+}
+function fallbackBackupDownload(json){
+  try{
+    const blob=new Blob([json],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='domino-shak-backup.json';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),800);
+    toast(t('تم تصدير النسخة الاحتياطية','Backup exported'));
+  }catch(e){toast(t('مش قادر أصدّر النسخة الاحتياطية','Could not export the backup'))}
+}
+function exportBackupNow(){
+  const json=makeBackupJSON();
+  if(inAppShell()){
+    if(typeof window.__dsExportBackup==='function'){
+      Promise.resolve(window.__dsExportBackup(json)).then(ok=>{
+        if(ok===true||(typeof ok==='string'&&ok.length>0))toast(t('اتحفظت النسخة الاحتياطية في التنزيلات','Backup saved to Downloads'));
+        else toast(t('مش قادر أصدّر النسخة الاحتياطية','Could not export the backup'));
+      },()=>toast(t('مش قادر أصدّر النسخة الاحتياطية','Could not export the backup')));
+    }else toast(t('مش قادر أصدّر النسخة الاحتياطية','Could not export the backup'));
+  }else fallbackBackupDownload(json);
+}
+function openRateScreen(returnOver,backToInfo){
+  let stars=0;
+  const starSvg=on=>`<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3 6.2 20.4l1.1-6.5L2.6 9.3l6.5-.9z" fill="${on?'#E9C46A':'none'}" stroke="#E9C46A" stroke-width="1.4"/></svg>`;
+  const renderStars=()=>[1,2,3,4,5].map(i=>`<button type="button" class="star${i<=stars?' on':''}" data-star="${i}" aria-label="${i} / 5">${starSvg(i<=stars)}</button>`).join('');
+  openOv(`<h2>${t('قيّم دومينو شك','Rate Domino Shak')}</h2>
+    <p class="ugc-note">${t('اختار عدد النجوم — التقييم هيفتح على جوجل بلاي.','Pick a star rating — it opens on Google Play.')}</p>
+    <div class="stars rate-stars" id="rateStars">${renderStars()}</div>
+    <button class="btn primary" id="rateGo" type="button">${t('افتح جوجل بلاي','Open Google Play')}</button>
+    <button class="btn ghost" id="${backToInfo?'infoBack':'rateLater'}" type="button">${backToInfo?t('رجوع','Back'):t('لاحقًا','Later')}</button>`,false);
+  const paint=n=>{stars=n;const box=$('#rateStars');if(box)box.innerHTML=renderStars()};
+  const leave=()=>{closeOv();if(returnOver&&V&&V.phase==='over')openOver(true)};
+  const go=()=>{
+    lsSet('dmnshk-rate-v1',{rated:true,at:Date.now(),stars});
+    openExternal(LINKS.play);
+    if(returnOver)setTimeout(()=>{if($('#rateStars'))leave()},450);
+  };
+  $('#rateStars').onclick=e=>{const b=e.target.closest('[data-star]');if(!b)return;paint(+b.dataset.star);go()};
+  $('#rateGo').onclick=go;
+  if($('#rateLater'))$('#rateLater').onclick=leave;
+}
+
+function openInfo(){
+  const inApp=inAppShell();
+  const rewardNote=t('فوز ضد المتوسط: 15 نقطة · الصعب: 25 · المتعلّم: 35 · أونلاين: 40. كل 100 نقطة = مستوى جديد. الوضع السهل لا يمنح نقاطًا. نقاط البوتات ونقاط أونلاين منفصلة، وأي لعبة فيها لاعبين حقيقيين + بوتات بتتحسب أونلاين.','Medium bot win: 15 points · Hard: 25 · Learner: 35 · Online: 40. Every 100 points = 1 level. Easy mode gives no points. Bot and online levels are independent; games with real players plus bots count as online.');
+  openOv(`<h2>${t('معلومات','Information')}</h2>
+    <h3 class="set-sec">${t('اللعب','Gameplay')}</h3>
+    <div class="info-grid">
+      <button class="info-item" id="infoRules" type="button"><span>${t('إزاي بنلعب؟','How to play')}</span></button>
+    </div>
+    <h3 class="set-sec">${t('السلامة والخصوصية','Safety & privacy')}</h3>
+    <div class="info-grid">
+      <button class="info-item" id="infoTerms" type="button"><span>${t('شروط المجتمع','Community rules')}</span></button>
+      <button class="info-item" id="infoPrivacy" type="button"><span>${t('الخصوصية','Privacy')}</span></button>
+      <button class="info-item" id="infoBlocked" type="button"><span>${t('المحظورين','Blocked')} (${trNum(blocklist.length)})</span></button>
+      <button class="info-item" id="infoReports" type="button"><span>${t('البلاغات','Reports')} (${trNum(reportsOutbox.length)})</span></button>
+    </div>
+    <h3 class="set-sec">${t('اللعبة والروابط','Game & links')}</h3>
+    <div class="info-grid">
+      <a class="info-item ext-link ext-site" href="${LINKS.site}" target="_blank" rel="noopener"><span>${t('الموقع','Website')}</span></a>
+      <a class="info-item ext-link" href="${LINKS.github}" target="_blank" rel="noopener"><span>${t('جيت هاب','GitHub')}</span></a>
+      ${inApp?'':`<a class="info-item ext-link ext-app" href="${LINKS.play}" target="_blank" rel="noopener"><span>${t('حمّل التطبيق','Get the app')}</span></a>`}
+      <button class="info-item" id="infoRate" type="button"><span>${t('قيّم اللعبة','Rate the game')}</span></button>
+    </div>
+    <h3 class="set-sec">${t('نقاط المكافآت','Reward points')}</h3>
+    <div class="legend info-note">${rewardNote}</div>
+    <div class="legend" style="text-align:center">${t('الإصدار','Version')} ${APP_VERSION}</div>
+    ${ovDoneBtn()}`,true);
+  $('#infoRules').onclick=()=>openOv(RULES(true),true);
+  $('#infoTerms').onclick=()=>openTerms(true);
+  $('#infoPrivacy').onclick=()=>openPrivacy(true);
+  $('#infoBlocked').onclick=()=>openBlocked(true);
+  $('#infoReports').onclick=()=>openReports(true);
+  $('#infoRate').onclick=()=>openRateScreen(false,true);
+}
 function openSettings(){
   const inRoom=!!peer||inSolo();
   const lbl=a=>t(a[0],a[1]);
@@ -1837,7 +2238,9 @@ function openSettings(){
   ];
   const zp=Math.round(clampS(S.zoom,1,.75,1.4)*100);
   const turnSecOpts=[30,45,60,90,120].map(v=>`<option value="${v}"${Math.round(S.turnSeconds)===v?' selected':''}>${trNum(v)} ${t('ثانية','sec')}</option>`).join('');
+  const quickWaitOpts=[30,45,60,90,120].map(v=>`<option value="${v}"${Math.round(S.quickWait)===v?' selected':''}>${trNum(v)}${t('ث','s')}</option>`).join('')+`<option value="0"${quickWaitForever(S.quickWait)?' selected':''}>${t('∞ بدون حد','∞ No limit')}</option>`;
   const dockOpts=[['off','مقفولة','Off'],['left','يسار','Left'],['right','يمين','Right']].map(([v,a,e])=>`<option value="${v}"${S.chatDock===v?' selected':''}>${t(a,e)}</option>`).join('');
+  const inApp=inAppShell();
   openOv(`<h2>${t('الإعدادات','Settings')}</h2>
     <h3 class="set-sec">${t('اللغة','Language')}</h3>
     <div class="set-group">
@@ -1856,14 +2259,12 @@ function openSettings(){
         </div>
         <label class="sw"><span>${lbl(['وقفة ٣ ثوانٍ بين الحركات','3-second pause between moves'])}</span><input type="checkbox" id="sBotDelay"${S.botDelay?' checked':''}></label>
       </div>`:''}
+      <label class="sw"><span>${lbl(['مدة انتظار اللعب السريع','Quick Play wait time'])}</span><select id="sQuickWait">${quickWaitOpts}</select></label>
+      <div class="legend">${t('وقت انتظار اللاعبين قبل ملء المقاعد الفاضية ببوتات. تقدر تزود ٦٠ ثانية من شاشة الانتظار.','How long to wait for players before filling empty seats with bots. Add 60 seconds from the waiting screen.')}</div>
       <label class="sw"><span>${lbl(['التشغيل التلقائي للرسائل الصوتية','Auto-play voice messages'])}</span><input type="checkbox" id="sAV"${S.autoVoice?' checked':''}></label>
       ${!mobileFeatureUI()?`<label class="sw"><span>${lbl(['مسافة لتسجيل رسالة صوتية','Spacebar to record a voice message'])}</span><input type="checkbox" id="sSpaceMic"${S.spaceMic?' checked':''}></label>
       <div class="set-group" id="spaceModeOpts"${S.spaceMic?'':' hidden'}>
-        <label class="sw"><span>${lbl(['طريقة المسافة','Space behaviour'])}</span><select id="sSpaceMode">
-          <option value="toggle"${S.spaceMode==='toggle'?' selected':''}>${t('اضغط للبدء واضغط للإرسال','Press to start, press to send')}</option>
-          <option value="hold"${S.spaceMode==='hold'?' selected':''}>${t('اضغط باستمرار للتسجيل','Hold to record')}</option>
-        </select></label>
-        <div class="legend">${S.spaceMode==='hold'?t('اضغط باستمرار على المسافة وسجّل، وسيبها لما تخلص — الإرسال تلقائي.','Hold Space while you talk, release to send. Recording sends automatically.'):t('اضغط مسافة مرة لتبدأ التسجيل، واضغطها تاني للإرسال.','Press Space once to start recording, press again to send.')}</div>
+        <div class="legend">${t('اضغط مسافة مرة لتبدأ التسجيل، واضغطها تاني للإرسال. يشتغل أثناء اللعب مع لاعبين حقيقيين، من غير ما تفتح الدردشة.','Press Space once to start recording, press it again to send. It works during a game with real players without opening Chat.')}</div>
       </div>`:''}
       <label class="sw"><span>${lbl(['الأصوات','Sound'])}</span><input type="checkbox" id="sSnd"${S.sound?' checked':''}></label>
       <div class="set-group" id="volOpts"${S.sound?'':' hidden'}>
@@ -1885,39 +2286,34 @@ function openSettings(){
         <label class="sw"><span>${lbl(['موضع السجل','Log position'])}</span><select id="sLogPos">${logPosOpts.map(o=>lp(...o)).join('')}</select></label>
         <label class="sw"><span>${lbl(['شفافية السجل','Log opacity'])}</span><input type="range" id="sLogOp" min="35" max="100" value="${Math.round(clampS(S.logOpacity,.84,.35,1)*100)}"></label>
       </div>
-      <label class="sw"><span>${lbl(['تلميحات الطاولة','Table tips'])}</span><input type="checkbox" id="sHints"${S.hints?' checked':''}></label>
-      <div class="legend">${t('بطاقات صغيرة تظهر مرة واحدة أثناء اللعب وتشرح المزايا المهمة. اقفلها لو مش عايزها.','Small cards appear once during play to explain important features. Turn them off if you prefer.')}</div>
+      <label class="sw"><span>${lbl(['تلميحات اللعبة','Game tips'])}</span><input type="checkbox" id="sHints"${S.hints?' checked':''}></label>
+      <div class="legend">${t('بطاقات صغيرة غير مزعجة بتظهر وتتغيّر دوريًا على كل الشاشات عشان تشرح المزايا. اقفلها لو مش عايزها.','Small non-intrusive cards rotate periodically on every screen to explain features. Turn them off if you prefer.')}</div>
       ${(desktopDockingAllowed()&&!inSolo()&&!(V&&V.phase==='over'))?`<label class="sw"><span>${lbl(['دردشة جانبية دائمة','Persistent side chat'])}</span><select id="sChatDock">${dockOpts}</select></label>
       <div class="legend">${t('اختار يسار أو يمين لتظهر الدردشة دائمًا بجانب الطاولة.','Choose left or right to keep chat beside the table at all times.')}</div>`:''}
     </div>
-    <h3 class="set-sec">${t('نقاط المكافآت','Reward points')}</h3>
+    <h3 class="set-sec" id="rewardSecHead">${t('نقاط المكافآت','Reward points')}</h3>
+    <div class="set-group" id="rewardSecGroup">
+      <div id="rewardSummarySet" class="reward-summary set-summary" aria-live="polite"></div>
+    </div>
+    <h3 class="set-sec">${t('النسخ الاحتياطي','Backup')}</h3>
     <div class="set-group">
-      <div class="legend" style="text-align:start;line-height:1.8">
-        ${t('فوز ضد المتوسط: 15 نقطة · الصعب: 25 · المتعلّم: 35 · أونلاين: 40. كل 100 نقطة = مستوى جديد. الوضع السهل لا يمنح نقاطًا.','Medium bot win: 15 points · Hard: 25 · Learner: 35 · Online: 40. Every 100 points = 1 level. Easy mode gives no points.')}
+      <div class="ugc-row" style="justify-content:center;margin:0">
+        <button class="ugc-act" id="rewardExport" type="button">${t('تصدير النسخة الاحتياطية','Export backup')}</button>
+        <button class="ugc-act" id="rewardImport" type="button">${t('استيراد نسخة','Import backup')}</button>
+        <input id="rewardFile" type="file" accept="application/json" hidden>
       </div>
     </div>
-    <h3 class="set-sec">${t('المجتمع والخصوصية','Community & privacy')}</h3>
-    <div class="ugc-row" style="justify-content:center;margin:0">
-      <button class="ugc-act" id="sTerms" type="button">${t('شروط المجتمع','Community rules')}</button>
-      <button class="ugc-act" id="sBlocked" type="button">${t('المحظورين','Blocked')} (${trNum(blocklist.length)})</button>
-      <button class="ugc-act" id="sReports" type="button">${t('البلاغات','Reports')} (${trNum(reportsOutbox.length)})</button>
-      <button class="ugc-act" id="sPrivacy" type="button">${t('الخصوصية','Privacy')}</button>
-    </div>
-    <div class="ugc-row" style="justify-content:center;margin:8px 0 0">
-      <button class="ugc-act" id="rewardExport" type="button">${t('تصدير النسخة الاحتياطية','Export backup')}</button>
-      <button class="ugc-act" id="rewardImport" type="button">${t('استيراد نسخة','Import backup')}</button>
-      <input id="rewardFile" type="file" accept="application/json" hidden>
-    </div>
     ${inRoom?`<button class="btn danger" id="leaveBtn" type="button">${t('اخرج من الطاولة','Leave the table')}</button>`:''}
-    <button class="btn primary" id="ovClose" type="button">${t('تمام','Done')}</button>
-    <div class="legend" style="text-align:center;margin-top:10px">${t('الإصدار','Version')} ${APP_VERSION}</div>`,true);
+    <button class="btn ghost" id="sInfo" type="button">${t('معلومات','Information')}</button>
+    <button class="btn primary" id="ovClose" type="button">${t('تمام','Done')}</button>`,true);
   $('#sCD').onchange=e=>{S.confirmDoubt=e.target.checked;saveS()};
   $('#sCP').onchange=e=>{S.confirmPass=e.target.checked;saveS()};
   if($('#sTurnTimer'))$('#sTurnTimer').onchange=e=>{S.turnTimer=e.target.checked;saveS();$('#turnTimerOpts').hidden=!S.turnTimer;refreshTurnTimerSetting()};
   if($('#sTurnSec'))$('#sTurnSec').onchange=e=>{S.turnSeconds=clampS(e.target.value,30,30,300);saveS();refreshTurnTimerSetting()};
   if($('#sBotDelay'))$('#sBotDelay').onchange=e=>{S.botDelay=e.target.checked;saveS()};
   if($('#sSpaceMic'))$('#sSpaceMic').onchange=e=>{S.spaceMic=e.target.checked;saveS();const o=$('#spaceModeOpts');if(o)o.hidden=!S.spaceMic};
-  if($('#sSpaceMode'))$('#sSpaceMode').onchange=e=>{S.spaceMode=e.target.value==='hold'?'hold':'toggle';saveS();const lg=e.target.closest('.set-group')&&e.target.closest('.set-group').querySelector('.legend');if(lg)lg.textContent=S.spaceMode==='hold'?t('اضغط باستمرار على المسافة وسجّل، وسيبها لما تخلص — الإرسال تلقائي.','Hold Space while you talk, release to send. Recording sends automatically.'):t('اضغط مسافة مرة لتبدأ التسجيل، واضغطها تاني للإرسال.','Press Space once to start recording, press again to send.')};
+  if($('#sQuickWait'))$('#sQuickWait').onchange=e=>{S.quickWait=normalizeQuickWait(e.target.value,60);saveS()};
+  $('#sInfo').onclick=openInfo;
   if($('#sChatDock'))$('#sChatDock').onchange=e=>{S.chatDock=['left','right'].includes(e.target.value)?e.target.value:'off';saveS();applyS()};
   $('#sAV').onchange=e=>{S.autoVoice=e.target.checked;saveS();if(!S.autoVoice)voiceQ=[]};
   $('#sSnd').onchange=e=>{S.sound=e.target.checked;saveS();$('#volOpts').hidden=!S.sound;if(S.sound)SFX.test()};
@@ -1926,100 +2322,177 @@ function openSettings(){
   if($('#sHap'))$('#sHap').onchange=e=>{S.haptic=e.target.checked;saveS();if(S.haptic)buzz(40)};
   if($('#sWake'))$('#sWake').onchange=e=>{S.wake=e.target.checked;saveS();if(S.wake&&V)requestWake();else if(wakeLock){try{wakeLock.release()}catch(_){}wakeLock=null}};
   $('#sCalm').onchange=e=>{S.calm=e.target.checked;saveS();applyS()};
-  if($('#sHints'))$('#sHints').onchange=e=>{S.hints=e.target.checked;saveS();if(!S.hints)hideTip(true)};
+  if($('#sHints'))$('#sHints').onchange=e=>{S.hints=e.target.checked;saveS();if(!S.hints)hideTip(false);else startTipCycle(600)};
   $('#sShowLog').onchange=e=>{S.showLog=e.target.checked;saveS();$('#logOpts').hidden=!S.showLog;applyS()};
   $('#sLogPos').onchange=e=>{S.logPos=logPosValid(e.target.value);saveS();applyS();if(V)renderHist()};
   $('#sLogOp').oninput=e=>{S.logOpacity=e.target.value/100;saveS();applyS()};
   $('#zoomIn').onclick=()=>{setZoom(clampS(S.zoom+.05,1,.75,1.4));saveS()};
   $('#zoomOut').onclick=()=>{setZoom(clampS(S.zoom-.05,1,.75,1.4));saveS()};
-  $('#sTerms').onclick=openTerms;
-  $('#sPrivacy').onclick=openPrivacy;
-  $('#sBlocked').onclick=openBlocked;
-  $('#sReports').onclick=openReports;
-  $('#rewardExport').onclick=()=>{
-    const blob=new Blob([JSON.stringify({v:2,rewards},null,2)],{type:'application/json'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='domino-shak-backup.json';a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),500);
-  };
+  $('#rewardExport').onclick=exportBackupNow;
   $('#rewardImport').onclick=()=>$('#rewardFile').click();
   $('#rewardFile').onchange=e=>{
-    const f=e.target.files&&e.target.files[0];if(!f)return;
-    const r=new FileReader();r.onload=()=>{try{
-      const x=JSON.parse(r.result);if(!x||!x.rewards)throw Error();
-      rewards=Object.assign(loadRewards(),x.rewards,{gids:Array.isArray(x.rewards.gids)?x.rewards.gids.slice(-80):[]});
-      saveRewards();lastReward=null;toast(t('تم استيراد النسخة الاحتياطية','Backup imported'));openSettings();
-    }catch(_){toast(t('النسخة الاحتياطية غير صالحة','Invalid backup'))}};
+    const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+    if(f.size>200000){toast(t('النسخة الاحتياطية غير صالحة','Invalid backup'));return}
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const x=JSON.parse(r.result);
+        const clean=validateBackup(x);
+        rewards={v:3,bot:clean.rewards.bot,online:clean.rewards.online,gids:clean.rewards.gids.slice(-80)};
+        saveRewards();lastReward=null;toast(t('تم استيراد النسخة الاحتياطية','Backup imported'));openSettings();
+      }catch(_){toast(t('النسخة الاحتياطية غير صالحة أو معدّلة','Invalid or tampered backup'))}
+    };
+    r.onerror=()=>toast(t('مش قادر أقرأ الملف','Could not read the file'));
     r.readAsText(f);
   };
   if(inRoom)$('#leaveBtn').onclick=()=>ask(t('متأكد إنك عايز تخرج من الطاولة؟','Leave the table?'),t('أيوه، اخرج','Yes, leave'),leaveTable);
+  renderRewardSummary();
 }
 
-/* ---------- تلميحات صغيرة على الطاولة ---------- */
+/* ---------- تلميحات صغيرة متجددة على كل الشاشات ---------- */
 const TIPS_KEY='dmnshk-tips-v1';
-let tipSeen={},tipTimer=null,tipDelayT=null,tipRetryT=null,tipShownGame=null,currentTip=null;
+const TIP_SHOW_MS=4500,TIP_GAP_MS=10000;
+let tipSeen={},tipTimer=null,tipDelayT=null,tipRetryT=null,currentTip=null,tipCursor=0,tipLastId='';
 try{tipSeen=JSON.parse(localStorage.getItem(TIPS_KEY)||'{}')||{}}catch(e){tipSeen={}}
 function saveTipSeen(){try{localStorage.setItem(TIPS_KEY,JSON.stringify(tipSeen))}catch(e){}}
 const TIPS=[
-  {id:'log',ar:'تقدر تخفي السجل أو تغيّر مكانه من الإعدادات > العرض والراحة.',en:'You can hide or move the log from Settings > Display & comfort.',can:()=>!!S.showLog},
-  {id:'confirm',ar:'فعّل تأكيد الشك والتخطي من الإعدادات لمنع الضغط الخطأ.',en:'Enable doubt/pass confirmation in Settings to avoid misclicks.',can:()=>!S.confirmDoubt||!S.confirmPass},
-  {id:'zoom',ar:'كبّر أو صغّر المحتوى من الإعدادات > العرض والراحة.',en:'Adjust content zoom from Settings > Display & comfort.',can:()=>S.zoom===1},
-  {id:'space',ar:'اضغط باستمرار على Space للتسجيل، وسيبها للإرسال.',en:'Hold Space to record and release to send.',can:()=>!mobileFeatureUI()&&S.spaceMic&&S.spaceMode==='hold'},
-  {id:'voice',ar:'اضغط «اتصال» لفتح المايك. اللمبة تنوّر لما صوتك يتبعت.',en:'Tap Call to open the mic. The lamp lights when your voice is sent.',can:()=>netMode==='online'&&!!V&&!V.solo},
-  {id:'pause',ar:'لو خرجت أو قفلت الشاشة، اللعبة تتوقف وتقدر تكمّل من حيث وقفت.',en:'If you leave or lock the screen, the game pauses and you can continue where you left off.',can:()=>mobileFeatureUI()}
+  {id:'home-quick',scope:'home',ar:'«لعب سريع» يجمعك مع أول طاولة فاضية بنفس عدد اللاعبين. لو محدش انضم قبل انتهاء المؤقّت، الباقي بيتملى بوتات. تقدر تغيّر المدة أو تخليها «إلى الأبد» من الإعدادات.',en:'Quick Play puts you in the first open table with the same player count. If nobody joins before the timer ends, bots fill the rest. You can change the wait or set it to Forever in Settings.',can:()=>netMode==='online'},
+  {id:'home-modes',scope:'home',ar:'أونلاين يفتح طاولة بكود، شبكة محلية تلعب من غير إنترنت، وبوتات للعب الفردي.',en:'Online opens a table with a code, Local network plays without internet, and Bots is for single-player.',can:()=>true},
+  {id:'home-settings',scope:'home',ar:'من الإعدادات تقدر تغيّر اللغة والصوت وحجم المحتوى ومدة انتظار اللعب السريع وتلميحات اللعبة.',en:'Settings lets you change language, sound, content zoom, Quick Play wait time and game tips.',can:()=>true},
+  {id:'home-links',scope:'home',ar:'زرار «معلومات» في الرئيسية فيه القواعد وشروط المجتمع والخصوصية والموقع وجيت هاب وتحميل التطبيق وتفاصيل النقاط.',en:'The Information button on Home has the rules, community rules, privacy, website, GitHub, app download and reward details.',can:()=>true},
+  {id:'home-bots',scope:'home',ar:'المستوى الأعلى بيلعب أذكى وبيشك أكتر. جرّب «متعلّم» وهو بيتعلّم من أسلوب لعبك.',en:'Higher bot levels play smarter and doubt more. Try Learner — it learns from your play style.',can:()=>true},
+  {id:'lobby-wait',scope:'lobby',ar:'في اللعب السريع المؤقّت بيظهر تحت عدد اللاعبين؛ تقدر تطوّل مدة الانتظار أو تخليها «إلى الأبد» من الإعدادات.',en:'In Quick Play the countdown appears under the player count; you can extend the wait or set it to Forever in Settings.',can:()=>true},
+  {id:'lobby-invite',scope:'lobby',ar:'انسخ لينك الطاولة أو شاركه على واتساب. اللعبة بتبدأ أول ما الطاولة تكتمل.',en:'Copy the table link or share it on WhatsApp. The game starts as soon as the table is full.',can:()=>true},
+  {id:'lobby-bots',scope:'lobby',ar:'المضيف يقدر يستنى لاعبين حقيقيين أو يبدأ فورًا والباقي يتملى بوتات.',en:'The host can wait for real players or start now and let bots fill the remaining seats.',can:()=>isHost&&!inSolo()},
+  {id:'game-claim',scope:'game',ar:'لما تختار أول رقم، الأرقام اللي معاك فيها قطع أكتر بتلمع بهدوء — دي أفضل بداية ليك.',en:'When you call the first number, the numbers you hold most tiles of glow softly — they are your best opening.',can:()=>!!V&&V.phase==='play'},
+  {id:'game-doubt',scope:'game',ar:'الشك الصح بيكشف الكدّاب، والشك الغلط بيعاقبك. شك لما الحسبة متظبطش.',en:'A right doubt catches a liar; a wrong one costs you. Doubt when the numbers do not add up.',can:()=>!!V&&V.phase==='play'},
+  {id:'game-pass',scope:'game',ar:'لو مش معاك الرقم المطلوب اضغط تخطّي. لو الكل تخطّى، الأرض بتتبدل ورق جديد.',en:'If you do not have the called number, pass. If everyone passes, the table is swapped for fresh tiles.',can:()=>!!V&&V.phase==='play'},
+  {id:'game-log',scope:'game',ar:'تقدر تخفي السجل أو تغيّر مكانه وشفافيته من الإعدادات > العرض والراحة.',en:'You can hide the log or change its position and opacity from Settings > Display & comfort.',can:()=>!!S.showLog},
+  {id:'game-confirm',scope:'game',ar:'فعّل تأكيد الشك والتخطي من الإعدادات عشان تمنع الضغط بالغلط.',en:'Enable doubt/pass confirmation in Settings to avoid accidental taps.',can:()=>!S.confirmDoubt||!S.confirmPass},
+  {id:'game-zoom',scope:'game',ar:'كبّر أو صغّر المحتوى من الإعدادات > العرض والراحة لو الشاشة صغيرة أو الخط مش واضح.',en:'Adjust content zoom from Settings > Display & comfort if the screen is small or the text is hard to read.',can:()=>S.zoom===1},
+  {id:'game-chat',scope:'game',ar:'زر الدردشة بيفتح المحادثة والرسائل الصوتية. لو فيه لاعبين حقيقيين، الدردشة تفضل متاحة حتى مع وجود بوتات.',en:'The Chat button opens messages and voice notes. With two or more real players, chat stays available even when bots are in the game.',can:()=>chatAvailable()},
+  {id:'game-reactions',scope:'game',ar:'اضغط «تفاعل» تحت أي رسالة عشان تضيف إيموجي، وهتشوف عدد اللاعبين اللي اختاروا كل إيموجي.',en:'Tap React under any message to add an emoji, and see how many players picked each emoji.',can:()=>chatAvailable()},
+  {id:'game-reply',scope:'game',ar:'اضغط «رد» على رسالة معيّنة عشان يظهر اقتباسها مع ردك، زي واتساب.',en:'Tap Reply on a specific message to quote it in your answer, just like WhatsApp.',can:()=>chatAvailable()},
+  {id:'game-space',scope:'game',ar:'اضغط مسافة مرة لتبدأ التسجيل واضغطها تاني للإرسال. يشتغل أثناء اللعب مع لاعبين حقيقيين من غير فتح الدردشة.',en:'Press Space once to start recording and again to send. It works during play with real players without opening Chat.',can:()=>!mobileFeatureUI()&&S.spaceMic},
+  {id:'game-voice',scope:'game',ar:'زر «اتصال» بيفتح المايك للمكالمة الصوتية، واللمبة بتنوّر لما صوتك يتبعت.',en:'The Call button opens the mic for voice chat, and the lamp lights when your voice is sent.',can:()=>netMode==='online'&&!!V&&realPlayersOfV(V)>=2},
+  {id:'game-pause',scope:'game',ar:'لو خرجت من التطبيق أو قفلت الشاشة، اللعبة مع البوتات بتتوقف وتقدر تكمّل من حيث وقفت.',en:'If you leave the app or lock the screen, a bots game pauses and you can continue where you left off.',can:()=>mobileFeatureUI()&&inSolo()},
+  {id:'game-rewards',scope:'game',ar:'كل 100 نقطة = مستوى جديد. نقاط البوتات ونقاط أونلاين منفصلة، وأي لعبة فيها لاعبين حقيقيين مع بوتات بتتحسب أونلاين.',en:'Every 100 points = a new level. Bot and online levels are separate, and games with real players plus bots count as online.',can:()=>true}
 ];
+function tipAllowedScreen(){
+  if($('#overlay')&&$('#overlay').classList.contains('on'))return null;
+  if($('#ask')&&!$('#ask').hidden)return null;
+  const s=document.querySelector('.screen.on');if(!s)return null;
+  if(!['home','lobby','game'].includes(s.id))return null;
+  if(s.id==='game'&&(!V||V.phase==='over'||overOpen||revealOpen))return null;
+  return s.id;
+}
+function tipEligible(tip,screen){
+  if(tip.scope&&tip.scope!==screen)return false;
+  try{return !tip.can||!!tip.can()}catch(e){return false}
+}
+function resetTipDrag(){
+  const box=$('#tipCard');if(!box)return;
+  box.classList.remove('dragging');
+  box.style.transform='';
+  box.style.opacity='';
+}
 function hideTip(mark){
   const box=$('#tipCard');if(box)box.hidden=true;
+  resetTipDrag();
   clearTimeout(tipTimer);tipTimer=null;
-  if(mark){
-    if(currentTip){tipSeen[currentTip.id]=1;saveTipSeen()}
-  }else{
-    // An overlay (reveal/settings) interrupted the hint. Allow it to appear
-    // again when the table is visible instead of losing it for this round.
-    clearTimeout(tipDelayT);tipShownGame=null;
-    clearTimeout(tipRetryT);tipRetryT=setTimeout(maybeShowTip,1200);
-  }
+  if(mark&&currentTip){tipSeen[currentTip.id]=1;saveTipSeen()}
   currentTip=null;
+  if(mark){
+    scheduleNextTip(TIP_GAP_MS);
+  }else{
+    clearTimeout(tipDelayT);tipDelayT=null;
+    clearTimeout(tipRetryT);tipRetryT=null;
+  }
+}
+function initTipSwipe(){
+  const box=$('#tipCard');if(!box)return;
+  let sx=0,sy=0,dx=0,dy=0,pid=null,dragging=false;
+  box.addEventListener('pointerdown',e=>{
+    if(e.target&&e.target.closest&&e.target.closest('#tipX'))return;
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    pid=e.pointerId;sx=e.clientX;sy=e.clientY;dx=dy=0;dragging=true;
+    try{box.setPointerCapture(pid)}catch(_){}
+    box.classList.add('dragging');
+  });
+  box.addEventListener('pointermove',e=>{
+    if(!dragging||e.pointerId!==pid)return;
+    dx=e.clientX-sx;dy=e.clientY-sy;
+    if(!dx&&!dy)return;
+    if(e.cancelable)e.preventDefault();
+    const dist=Math.max(Math.abs(dx),Math.abs(dy));
+    box.style.transform=`translate(calc(-50% + ${dx}px), ${dy}px)`;
+    box.style.opacity=String(Math.max(.25,1-dist/160));
+  });
+  const end=e=>{
+    if(!dragging||(e&&e.pointerId!==pid))return;
+    const moved=Math.max(Math.abs(dx),Math.abs(dy));
+    dragging=false;
+    try{if(e&&box.hasPointerCapture&&box.hasPointerCapture(e.pointerId))box.releasePointerCapture(e.pointerId)}catch(_){}
+    pid=null;
+    if(moved>=28)hideTip(true);
+    else resetTipDrag();
+    dx=dy=0;
+  };
+  box.addEventListener('pointerup',end);
+  box.addEventListener('pointercancel',end);
+}
+function scheduleNextTip(delay){
+  clearTimeout(tipDelayT);tipDelayT=null;
+  if(!S.hints)return;
+  tipDelayT=setTimeout(()=>{tipDelayT=null;maybeShowTip()},Math.max(0,Number(delay)||0));
+}
+function startTipCycle(delay){
+  if(!S.hints)return;
+  clearTimeout(tipRetryT);tipRetryT=null;
+  scheduleNextTip(delay==null?900:delay);
 }
 function showTip(tip){
-  if(!S.hints||!tip||!V||V.phase!=='play'||overOpen||revealOpen)return;
-  if($('#overlay').classList.contains('on'))return;
+  if(!S.hints||!tip)return;
   const box=$('#tipCard'),txt=$('#tipTxt');if(!box||!txt)return;
-  const topLog=S.logPos==='in-tr'||S.logPos==='in-tl'||S.logPos==='out-top';
-  box.classList.toggle('at-top',!topLog);
-  box.classList.toggle('at-bottom',topLog);
+  box.classList.remove('at-top','at-bottom');
   txt.textContent=t(tip.ar,tip.en);
-  box.hidden=false;currentTip=tip;
-  clearTimeout(tipTimer);tipTimer=setTimeout(()=>hideTip(true),9000);
+  box.hidden=false;currentTip=tip;tipLastId=tip.id;
+  clearTimeout(tipTimer);
+  tipTimer=setTimeout(()=>{
+    tipTimer=null;
+    if(currentTip){tipSeen[currentTip.id]=1;saveTipSeen()}
+    currentTip=null;
+    box.hidden=true;
+    scheduleNextTip(TIP_GAP_MS);
+  },TIP_SHOW_MS);
 }
 function maybeShowTip(){
-  if(!S.hints||!V||V.phase!=='play'||document.hidden)return;
-  if(tipShownGame===V.gid)return;
-  if(overOpen||revealOpen||$('#overlay').classList.contains('on')){
-    // Reveals and settings can interrupt the first seconds of a game. Retry
-    // after they close instead of dropping the hint for the whole round.
-    clearTimeout(tipRetryT);
-    tipRetryT=setTimeout(maybeShowTip,1800);
-    return;
+  if(!S.hints||document.hidden||currentTip)return;
+  if($('#overlay')&&$('#overlay').classList.contains('on')){
+    clearTimeout(tipRetryT);tipRetryT=setTimeout(maybeShowTip,1800);return;
   }
-  const tip=TIPS.find(x=>!tipSeen[x.id]&&(!x.can||x.can()));
-  if(!tip)return;
-  tipShownGame=V.gid;
-  clearTimeout(tipDelayT);
-  tipDelayT=setTimeout(()=>{
-    if(!V||V.gid!==tipShownGame)return;
-    if(V.phase!=='play'||!S.hints||overOpen||revealOpen||$('#overlay').classList.contains('on')){
-      if(V.phase==='play'&&S.hints){tipShownGame=null;maybeShowTip()}
-      return;
+  if($('#ask')&&!$('#ask').hidden){clearTimeout(tipRetryT);tipRetryT=setTimeout(maybeShowTip,1500);return}
+  const scr=tipAllowedScreen();if(!scr)return;
+  const pool=TIPS.filter(x=>tipEligible(x,scr));
+  if(!pool.length){scheduleNextTip(6000);return}
+  let pick=null;
+  for(let pass=0;pass<2&&!pick;pass++){
+    for(let k=0;k<pool.length;k++){
+      const idx=(tipCursor+k)%pool.length,cand=pool[idx];
+      if(cand.id===tipLastId&&pool.length>1)continue;
+      if(pass===0&&tipSeen[cand.id])continue;
+      pick=cand;tipCursor=(idx+1)%pool.length;break;
     }
-    showTip(tip);
-  },4200);
+  }
+  if(!pick)pick=pool[0];
+  showTip(pick);
 }
-function openBlocked(){
+function openBlocked(backToInfo){
   const list=blocklist.length?blocklist.map(p=>`<div class="ugc-row" style="justify-content:space-between"><span class="ugc-note" dir="auto">${esc(p)}</span><button class="ugc-act" data-unblock="${esc(p)}" type="button">${t('إلغاء الحظر','Unblock')}</button></div>`).join(''):`<p class="ugc-note">${t('مفيش لاعبين محظورين.','No blocked players.')}</p>`;
-  openOv(`<h2>${t('اللاعبون المحظورون','Blocked players')}</h2><p class="ugc-note">${t('رسائل وأصوات اللاعبين المحظورين هتتخفى من الدردشة.','Messages and voice from blocked players are hidden in chat.')}</p>${list}<button class="btn primary" id="ovClose" type="button">${t('تمام','Done')}</button>`,true);
+  openOv(`<h2>${t('اللاعبون المحظورون','Blocked players')}</h2><p class="ugc-note">${t('رسائل وأصوات اللاعبين المحظورين هتتخفى من الدردشة.','Messages and voice from blocked players are hidden in chat.')}</p>${list}${backToInfo?ovSubActions():ovDoneBtn()}`,true);
   $('#overlay').onclick=e=>{
     const b=e.target.closest('[data-unblock]');if(!b)return;
-    unblockPid(b.dataset.unblock);openBlocked();
+    unblockPid(b.dataset.unblock);openBlocked(backToInfo);
   };
 }
 function reportDialog(pid,name,snippet){
@@ -2036,18 +2509,18 @@ function reportDialog(pid,name,snippet){
     closeOv();
   };
 }
-function openReports(){
+function openReports(backToInfo){
   const list=reportsOutbox.length?reportsOutbox.slice().reverse().map(r=>`<div class="ugc-row" style="justify-content:space-between"><span class="ugc-note" dir="auto">${esc(r.reason||'')} · ${esc(r.name||r.pid||'')} · ${new Date(r.ts).toLocaleString(LANG==='en'?'en-GB':'ar-EG')}</span></div>`).join(''):`<p class="ugc-note">${t('مفيش بلاغات مسجّلة.','No reports recorded.')}</p>`;
   const exported=reportsOutbox.length?JSON.stringify(reportsOutbox,null,2):'';
   openOv(`<h2>${t('بلاغاتك','Your reports')}</h2><p class="ugc-note">${t('البلاغات بتتخزن على جهازك فقط لحد ما يتم إرسالها. الإرسال النهائي محتاج خدمة بلاغات (شوف خطة الإشراف).','Reports are stored only on your device until they are sent. Final delivery needs a reporting service (see the moderation plan).')}</p>${list}
     <div class="row" style="gap:8px;margin-top:8px"><button class="ugc-act" id="repCopy" type="button">${t('انسخ','Copy')}</button><button class="ugc-act" id="repShare" type="button">${t('مشاركة','Share')}</button><button class="ugc-act danger" id="repClear" type="button">${t('مسح','Clear')}</button></div>
-    <button class="btn primary" id="ovClose" type="button">${t('تمام','Done')}</button>`,true);
+    ${backToInfo?ovSubActions():ovDoneBtn()}`,true);
   const copy=()=>{if(!exported){toast(t('مفيش حاجة تتنسخ','Nothing to copy'));return}
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(exported).then(()=>toast(t('اتنسخ','Copied')),()=>fallbackCopy(exported));else fallbackCopy(exported)};
   $('#repCopy').onclick=copy;
   $('#repShare').onclick=()=>{if(!exported){toast(t('مفيش حاجة تتشارك','Nothing to share'));return}
     if(navigator.share)navigator.share({title:t('بلاغات دومينو شك','Domino Shak reports'),text:exported}).then(()=>{},()=>copy());else copy()};
-  $('#repClear').onclick=()=>ask(t('تمسح كل البلاغات من جهازك؟','Clear all reports from your device?'),t('أيوه','Yes'),()=>{reportsOutbox=[];saveReports();openReports()});
+  $('#repClear').onclick=()=>ask(t('تمسح كل البلاغات من جهازك؟','Clear all reports from your device?'),t('أيوه','Yes'),()=>{reportsOutbox=[];saveReports();openReports(backToInfo)});
 }
 function fallbackCopy(text){
   try{const t2=document.createElement('textarea');t2.value=text;t2.style.position='fixed';t2.style.opacity='0';document.body.appendChild(t2);t2.select();document.execCommand('copy');t2.remove();toast(t('اتنسخ','Copied'))}catch(e){toast(t('مش قادر انسخ','Could not copy'))}
@@ -2057,16 +2530,22 @@ function fallbackCopy(text){
    واجهة عامة
    ===================================================== */
 function show(id){
+  const cur=document.querySelector('.screen.on');
+  const changed=!cur||cur.id!==id;
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   document.body.classList.toggle('in-game',id==='game');
   if(id!=='game')document.body.classList.remove('game-over');
-  if(id!=='game')hideTip(false);
+  if(id!=='lobby'){const qw=$('#quickWait');if(qw)qw.hidden=true}
+  if(changed){
+    hideTip(false);
+    startTipCycle(id==='game'?1200:900);
+  }
   if(id==='home')renderRewardSummary();
 }
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
-function openOv(html,dismiss){hideTip(false);$('#overlay').innerHTML=`<div class="ov"${dismiss?' data-dismiss="1"':''}><div class="card">${html}</div></div>`;$('#overlay').classList.add('on');applyI18n($('#overlay'))}
-function closeOv(){document.querySelectorAll('.confetti').forEach(el=>el.remove());$('#overlay').classList.remove('on');$('#overlay').innerHTML='';revealOpen=false;overOpen=false;document.body.classList.remove('chat-over-overlay');clearTimeout(revealTimer);rvTimers.forEach(clearTimeout);rvTimers=[];clearSweep()}
+function openOv(html,dismiss){hideTip(false);$('#overlay').innerHTML=`<div class="ov"${dismiss?' data-dismiss="1"':''}><div class="card">${html}</div></div>`;$('#overlay').classList.add('on');applyI18n($('#overlay'));syncLinkVisibility($('#overlay'))}
+function closeOv(){document.querySelectorAll('.confetti').forEach(el=>el.remove());$('#overlay').classList.remove('on');$('#overlay').innerHTML='';revealOpen=false;overOpen=false;document.body.classList.remove('chat-over-overlay');clearTimeout(revealTimer);rvTimers.forEach(clearTimeout);rvTimers=[];clearSweep();startTipCycle(1000)}
 
 /* =====================================================
    رابط دعوة: اختيار التطبيق أم الموقع
@@ -2102,7 +2581,7 @@ function maybeOfferApp(room){
 }
 const goHome=()=>{location.href=location.href.split(/[?#]/)[0]};
 
-const RULES=()=>LANG==='en'?`<h2>How to play</h2>
+const RULES=(backToInfo)=>LANG==='en'?`<h2>How to play</h2>
 <ul class="rules">
 <li>The 28 dominoes are dealt evenly (9 each with 3 players, 5 each with 5 players; leftover tiles are set aside).</li>
 <li>The player whose turn it is, with an empty table, picks a number, plays one or more face-down tiles, and claims they are that number — e.g. “fives”.</li>
@@ -2114,7 +2593,7 @@ const RULES=()=>LANG==='en'?`<h2>How to play</h2>
 <li>If you disconnect (network or accidental exit), rejoin with the same name and you will return to your seat with the same tiles; your turn is auto-played if you are slow. If the host leaves, ownership passes to another player.</li>
 <li>At the end every player taps “Ready” and the host starts the next game.</li>
 </ul>
-<button class="btn primary" id="ovClose" type="button">Done</button>`:`<h2>إزاي بنلعب؟</h2>
+${backToInfo?ovSubActions():ovDoneBtn()}`:`<h2>إزاي بنلعب؟</h2>
 <ul class="rules">
 <li>الدومينو ٢٨ قطعة بتتوزع بالتساوي على اللاعبين (لو ٣ لاعبين كل واحد ٩، ولو ٥ لاعبين كل واحد ٥، والقطع الزيادة بتتشال).</li>
 <li>اللي عليه الدور والأرض فاضية يختار رقم، وينزل قطعة أو أكتر مقلوبين، ويدّعي إن القطع دي «خمسات» مثلاً.</li>
@@ -2126,7 +2605,7 @@ const RULES=()=>LANG==='en'?`<h2>How to play</h2>
 <li>لو فصلت (نت أو خروج بالغلط) ادخل تاني بنفس الاسم وهترجع مكانك بنفس القطع، ودورك بيتلعب أوتوماتيك لو اتأخرت. ولو صاحب الطاولة خرج الملكية بتروح للاعب تاني.</li>
 <li>في الآخر كل لاعب يدوس «مستعد» وصاحب الطاولة يبدأ اللعبة التانية.</li>
 </ul>
-<button class="btn primary" id="ovClose" type="button">تمام</button>`;
+${backToInfo?ovSubActions():ovDoneBtn()}`;
 
 /* =====================================================
    الصفحة الرئيسية
@@ -2202,6 +2681,7 @@ const RULES=()=>LANG==='en'?`<h2>How to play</h2>
     if(mp)mp.style.display=invited?'none':'';
     const wa=$('#waBtn');if(wa)wa.style.display=lan?'none':'';
     const copy=$('#copyBtn');if(copy)copy.textContent=lan?t('انسخ الكود','Copy code'):t('انسخ اللينك','Copy link');
+    renderRewardSummary();
   }
   syncHomeMode=()=>setNetMode(netMode);
   // Hide Local Network on hosts where the native LAN bridge is unavailable (the web build).
@@ -2209,11 +2689,10 @@ const RULES=()=>LANG==='en'?`<h2>How to play</h2>
   if(lanBtn&&!lanAvailable())lanBtn.hidden=true;
   document.querySelectorAll('#modePick button').forEach(b=>{b.onclick=()=>setNetMode(b.dataset.mode)});
   setNetMode('online');
-  $('#rulesHome').onclick=()=>{openOv(RULES(),true)};
+  $('#infoHome').onclick=openInfo;
   $('#rulesBtn').onclick=()=>{openOv(RULES(),true)};
-  $('#termsHome').onclick=openTerms;
-  $('#privacyHome').onclick=openPrivacy;
   $('#setHome').onclick=openSettings;
+  $('#rateHome').onclick=()=>openRateScreen(false);
   $('#setBtn').onclick=openSettings;
   $('#pauseBtn').onclick=toggleSoloPause;
   $('#lobBack').onclick=()=>quickMatch?cancelQuick():goHome();
@@ -2221,7 +2700,7 @@ const RULES=()=>LANG==='en'?`<h2>How to play</h2>
     if(e.target&&e.target.closest&&e.target.closest('#langBtn'))setLang(LANG==='en'?'ar':'en');
   });
   // initial language pass
-  applyDir();updateLangBtn();applyI18n(document);
+  applyDir();updateLangBtn();applyI18n(document);syncLinkVisibility(document);
   offerResume();
 })();
 
@@ -2248,32 +2727,121 @@ function createRoom(){
   }else useLanTransport(false);
   requireTerms(doCreateRoom);
 }
+function quickSlotCode(idx){
+  let n=Math.max(0,idx|0)+1,s='';
+  while(n>0){n--;s=String.fromCharCode(65+(n%26))+s;n=Math.floor(n/26)}
+  return 'QM'+size+s;
+}
+function stopQuickCountdown(){
+  clearTimeout(quickFillT);clearInterval(quickTickT);
+  quickFillT=null;quickTickT=null;quickDeadline=0;quickEndless=false;
+  const w=$('#quickWait');if(w){w.hidden=true;w.innerHTML=''}
+}
+function updateQuickWaitUI(){
+  const w=$('#quickWait');if(!w)return;
+  const lobbyOn=$('#lobby')&&$('#lobby').classList.contains('on');
+  const show=!!((quickDeadline>0||quickEndless)&&lobbyOn&&!G);
+  w.hidden=!show;
+  if(!show)return;
+  const sz=lobbyView.size||size||0;
+  const filled=lobbyView.names.length;
+  const missing=Math.max(0,sz-filled);
+  if(quickEndless){
+    w.innerHTML=`<b class="forever" aria-label="${t('انتظار بدون حد','Waiting without a time limit')}">∞</b>`;
+    return;
+  }
+  const rem=Math.max(0,Math.ceil((quickDeadline-Date.now())/1000));
+  const mm=Math.floor(rem/60),ss=String(rem%60).padStart(2,'0');
+  const add=isHost&&quickMatch&&missing>0
+    ?`<button type="button" class="quick-add" id="quickAddWait" title="${t('زود دقيقة','Add one minute')}">${t('+٦٠ث','+60s')}</button>`:'';
+  w.innerHTML=`<b aria-label="${t('الوقت المتبقي','Time remaining')} ${mm}:${ss}">${mm}:${ss}</b>${add}`;
+}
+function quickWaitExpired(){
+  if(!quickMatch||!isHost||G){stopQuickCountdown();return}
+  if(lobby.names.length>=size){stopQuickCountdown();return}
+  quickMatch=false;stopQuickCountdown();quickFillBots();
+}
+function extendQuickWait(){
+  if(!quickMatch||!isHost||quickEndless||quickDeadline<=0||lobby.names.length>=size)return;
+  const now=Date.now(),left=Math.max(0,quickDeadline-now);
+  if(!left)return;
+  quickDeadline=Math.min(now+10*60*1000,quickDeadline+60*1000);
+  clearTimeout(quickFillT);
+  quickFillT=setTimeout(quickWaitExpired,Math.max(0,quickDeadline-Date.now()));
+  broadcastLobby();
+  updateQuickWaitUI();
+}
+function beginQuickWait(){
+  if(!quickMatch||!isHost)return;
+  stopQuickCountdown();
+  if(quickWaitForever(S.quickWait)){
+    quickEndless=true;
+    quickTickT=setInterval(updateQuickWaitUI,250);
+    updateQuickWaitUI();
+    return;
+  }
+  const sec=normalizeQuickWait(S.quickWait,60);
+  const ms=Math.max(10,sec||60)*1000;
+  quickDeadline=Date.now()+ms;
+  quickFillT=setTimeout(quickWaitExpired,ms);
+  quickTickT=setInterval(updateQuickWaitUI,250);
+  updateQuickWaitUI();
+}
+function quickFillBots(){
+  if(G||lobby.names.length>=size)return;
+  const firstBot=lobby.names.length;
+  while(lobby.names.length<size){
+    const i=lobby.names.length;
+    lobby.names.push((LANG==='en'?BOT_NAMES_EN:BOT_NAMES)[i%8]);
+    lobby.conns.push(null);lobby.toks.push(rand(6));lobby.off.push(false);lobby.away.push(false);
+    lobby.pids.push('quick-bot-'+i);lobby.peerIds.push('');
+  }
+  lobby.bots=lobby.names.map((_,i)=>i>=firstBot);
+  lobby.botLv=lobby.names.map((_,i)=>i>=firstBot?'medium':null);
+  quickMatch=false;
+  renderLobby(lobby.names,size,roomCode,hostSeat);
+  startGame();
+}
+function quickHostSlot(idx){
+  if(!quickMatch)return;
+  quickIdx=Math.max(0,idx|0);
+  quickSlot=quickIdx;quickLetter=quickIdx;
+  customCode=quickSlotCode(idx);
+  stopQuickCountdown();
+  try{hostConn&&hostConn.close()}catch(e){}
+  try{peer&&peer.destroy()}catch(e){}
+  peer=null;hostConn=null;isHost=true;mySeat=0;hostSeat=0;epoch=0;
+  aborted=false;leaving=false;reconnecting=false;V=null;cli=null;snapPayload=null;
+  lobby={names:[myName],conns:[null],toks:[rand(10)],off:[false],away:[false],pids:[myPid],peerIds:[''],bots:[],botLv:[]};
+  G=null;SESSION={games:[]};ready=[];
+  showConnecting(customCode);openHostPeer();
+}
 function quickPlay(){
   const n=readName();if(!n)return;
   if(!needPeer())return;
-  quickMatch=true;quickLetter=0;size=+document.querySelector('#sizeSeg .on').dataset.n;
-  // Both fresh players get the same short-lived rendezvous. If that slot is
-  // already occupied by a game in progress, both clients advance together
-  // after receiving the same "full" response.
-  quickSlot=Math.floor(Date.now()/60000)%26;
-  customCode='QM'+size+String.fromCharCode(65+quickSlot);
-  myName=n;isHost=true;mySeat=0;hostSeat=0;epoch=0;
-  lobby={names:[n],conns:[null],toks:[rand(10)],off:[false],away:[false],pids:[myPid],peerIds:['']};
-  G=null;SESSION={games:[]};ready=[];showConnecting(customCode);openHostPeer();
+  useLanTransport(false);
+  size=+document.querySelector('#sizeSeg .on').dataset.n;
+  myName=n;quickMatch=true;
+  // Deterministic slots (A, B, C...) per table size: the first free slot hosts
+  // a new room; while it is waiting, everyone else gets unavailable-id and
+  // joins it. Only a full/started room pushes the next player to the next slot.
+  quickHostSlot(0);
 }
 function retryQuickSlot(){
   if(!quickMatch)return;
-  quickSlot=(quickSlot+1)%26;quickLetter=quickSlot;
-  customCode='QM'+size+String.fromCharCode(65+quickSlot);
-  try{peer&&peer.destroy()}catch(e){}
-  peer=null;isHost=true;mySeat=0;hostSeat=0;epoch=0;
-  lobby={names:[myName],conns:[null],toks:[rand(10)],off:[false],away:[false],pids:[myPid],peerIds:['']};
-  G=null;SESSION={games:[]};ready=[];showConnecting(customCode);openHostPeer();
+  if(quickIdx>=701){
+    quickMatch=false;stopQuickCountdown();toast(t('كل طاولات اللعب السريع مشغولة دلوقتي — جرّب تاني','All Quick Play tables are busy right now — try again'));goHomeSoft();return;
+  }
+  clearTimeout(cli&&cli.failTimer);
+  quickHostSlot(quickIdx+1);
 }
 function cancelQuick(){
   if(!quickMatch)return;
-  quickMatch=false;clearTimeout(quickFillT);try{peer&&peer.destroy()}catch(e){}
-  peer=null;goHomeSoft();
+  quickMatch=false;stopQuickCountdown();
+  clearTimeout(cli&&cli.failTimer);
+  try{hostConn&&hostConn.close()}catch(e){}
+  try{peer&&peer.destroy()}catch(e){}
+  peer=null;hostConn=null;goHomeSoft();
 }
 function doCreateRoom(){
   const n=readName();if(!n)return;
@@ -2292,20 +2860,7 @@ function openHostPeer(){
   attachHostPeer(hostId(roomCode,0),()=>{
     renderLobby(lobby.names,size,roomCode,hostSeat);
     if(netMode==='lan')showLanHostInfo(roomCode);
-    if(quickMatch){
-      clearTimeout(quickFillT);
-      quickFillT=setTimeout(()=>{
-        if(!quickMatch||G||lobby.names.length>=size)return;
-        while(lobby.names.length<size){
-          const i=lobby.names.length;
-          lobby.names.push((LANG==='en'?BOT_NAMES_EN:BOT_NAMES)[i%8]);
-          lobby.conns.push(null);lobby.toks.push(rand(6));lobby.off.push(false);lobby.away.push(false);
-          lobby.pids.push('quick-bot-'+i);lobby.peerIds.push('');lobby.bots=lobby.bots||[];lobby.bots.push(true);
-          lobby.botLv=lobby.botLv||[];lobby.botLv.push('medium');
-        }
-        quickMatch=false;renderLobby(lobby.names,size,roomCode,hostSeat);startGame();
-      },25000);
-    }
+    if(quickMatch&&isHost)beginQuickWait();
   });
 }
 function showLanHostInfo(code){
@@ -2325,7 +2880,9 @@ function attachHostPeer(id,onOpen){
     // Keep the host's own call id in the lobby snapshot so clients can call
     // the host even in Quick Play, where the lobby is created before the peer.
     if(lobby&&lobby.peerIds){lobby.peerIds[hostSeat]=peer.id;if(!lobby.peerIds[0])lobby.peerIds[0]=peer.id}
-    if(onOpen)onOpen();startHeartbeat();
+    // PeerJS emits open again after a signalling reconnect. Never let that
+    // re-render the pre-game lobby over a running game.
+    if(!G&&onOpen)onOpen();startHeartbeat();
   });
   peer.on('connection',conn=>{
     conn._seen=Date.now();
@@ -2337,12 +2894,10 @@ function attachHostPeer(id,onOpen){
   peer.on('error',e=>{
     if(e.type==='unavailable-id'){
       try{peer.destroy()}catch(_){}
-      if(quickMatch&&quickLetter===0){
-        const occupied=customCode;quickLetter=quickSlot;
-        netMode='online';useLanTransport(false);doJoinRoom(occupied);return;
-      }
       if(quickMatch){
-        netMode='online';useLanTransport(false);doJoinRoom(customCode);return;
+        stopQuickCountdown();
+        netMode='online';useLanTransport(false);
+        doJoinRoom(customCode);return;
       }
       if(G){abortUI(t('مقدرناش نفتح الطاولة من جديد','We could not reopen the table'));return}
       if(customCode){toast(t('الكود ده مستخدم دلوقتي — اختار كود تاني','That code is taken — choose another'));goHomeSoft();return}
@@ -2393,6 +2948,10 @@ function hostData(conn,d){
         if(G)broadcast();else broadcastLobby();
       }
     }
+    return;
+  }
+  if(d.t==='voiceState'){
+    if(conn.seat!==undefined&&lobby.conns[conn.seat]===conn)setHostVoiceState(conn.seat,!!d.on);
     return;
   }
   if(d.t==='typing'){hostTyping(conn,!!d.on);return}
@@ -2452,7 +3011,9 @@ function hostClosed(conn){
   broadcast();
 }
 function broadcastLobby(){
-  lobby.conns.forEach(c=>{if(c&&c.open)c.send({t:'lobby',names:lobby.names,size,code:roomCode,host:hostSeat})});
+  const waitForever=!!(quickMatch&&quickEndless);
+  const waitMs=(quickMatch&&!waitForever&&quickDeadline>0)?Math.max(0,quickDeadline-Date.now()):0;
+  lobby.conns.forEach(c=>{if(c&&c.open)c.send({t:'lobby',names:lobby.names,size,code:roomCode,host:hostSeat,waitMs,waitForever})});
   renderLobby(lobby.names,size,roomCode,hostSeat);
 }
 
@@ -2507,15 +3068,31 @@ function onProbeFail(){
   if(aborted||isHost)return;
   if(cli.welcomed||reconnecting){scheduleTick(2500);return}
   if(probeEp<6){probe(probeEp+1);return}
-  clearTimeout(cli.failTimer);toast(t('الطاولة دي مش موجودة أو اتقفلت','This table does not exist or was closed'));goHomeSoft();
+  clearTimeout(cli.failTimer);
+  if(quickMatch){quickHostSlot(quickIdx);return}
+  toast(t('الطاولة دي مش موجودة أو اتقفلت','This table does not exist or was closed'));goHomeSoft();
 }
 function clientData(d){
   if(!d)return;
   cli.lastPong=Date.now();
   if(d.t==='pong')return;
-  if(d.t==='welcome')onWelcome(d);
-  else if(d.t==='lobby'){size=d.size;hostSeat=d.host||0;renderLobby(d.names,d.size,d.code,d.host)}
-  else if(d.t==='state'){V=d;render()}
+  if(d.t==='welcome'){onWelcome(d);if(quickMatch){quickMatch=false;stopQuickCountdown()}}
+  else if(d.t==='lobby'){
+    size=d.size;hostSeat=d.host||0;
+    if(!isHost){
+      if(d.waitForever){
+        quickEndless=true;quickDeadline=0;
+        if(!quickTickT)quickTickT=setInterval(updateQuickWaitUI,250);
+      }else if(d.waitMs>0){
+        quickEndless=false;
+        quickDeadline=Date.now()+d.waitMs;
+        if(!quickTickT)quickTickT=setInterval(updateQuickWaitUI,250);
+      }else if(!quickMatch){quickDeadline=0;quickEndless=false;clearInterval(quickTickT);quickTickT=null}
+    }
+    renderLobby(d.names,d.size,d.code,d.host);
+    updateQuickWaitUI();
+  }
+  else if(d.t==='state'){if(!isHost)stopQuickCountdown();if(quickMatch){quickMatch=false;stopQuickCountdown()} V=d;render()}
   else if(d.t==='full'){
     clearTimeout(cli.failTimer);
     if(quickMatch){retryQuickSlot();return}
@@ -2523,6 +3100,7 @@ function clientData(d){
   }
   else if(d.t==='abort')abortUI(d.m);
   else if(d.t==='chat')onChat(d.m);
+  else if(d.t==='react')applyReact(d.id,d.rx);
   else if(d.t==='typing')showTyping(d.from,d.on);
   else if(d.t==='snap')snapPayload=d.s;
   else if(d.t==='hostleft')cli.hostLeft=true;
@@ -2568,7 +3146,7 @@ function becomeHost(){
   isHost=true;hostSeat=V.me;mySeat=V.me;
   G=sn.G;
   const bots=(sn.bots||[]).slice(),botLv=(sn.botLv||[]).slice(),offs=(sn.off||[]).slice();
-  lobby={names:sn.names.slice(),toks:sn.toks.slice(),pids:(sn.pids||sn.names.map(()=>'')).slice(),peerIds:(sn.peerIds||sn.names.map(()=>'')).slice(),conns:sn.names.map(()=>null),off:sn.names.map((_,i)=>i===V.me?false:offs[i]===undefined?true:!!offs[i]),away:sn.names.map((_,i)=>!!((sn.away||[])[i])),bots:sn.names.map((_,i)=>!!bots[i]),botLv:sn.names.map((_,i)=>botLv[i]||null)};
+  lobby={names:sn.names.slice(),toks:sn.toks.slice(),pids:(sn.pids||sn.names.map(()=>'')).slice(),peerIds:(sn.peerIds||sn.names.map(()=>'')).slice(),conns:sn.names.map(()=>null),off:sn.names.map((_,i)=>i===V.me?false:offs[i]===undefined?true:!!offs[i]),away:sn.names.map((_,i)=>!!((sn.away||[])[i])),voice:(sn.voice||sn.names.map(()=>false)).slice(),bots:sn.names.map((_,i)=>!!bots[i]),botLv:sn.names.map((_,i)=>botLv[i]||null)};
   botLevel=sn.botLevel||botLevel;
   size=sn.size;roomCode=sn.code;epoch=sn.epoch+1;cli.epoch=epoch;
   SESSION=sn.session||{games:[]};ready=sn.ready||[];
@@ -2594,7 +3172,7 @@ function showConnecting(code){
   $('#lobCount').textContent='';
   $('#lobHint').textContent=t('بيتوصّل بالطاولة…','Connecting to the table…');
 }
-function goHomeSoft(){clearInterval(hbTimer);clearTimeout(cli.rt);try{peer&&peer.destroy()}catch(e){}peer=null;try{if(window.__dsLanMode&&window.dsLan)window.dsLan.stopHost()}catch(e){}hideNet();show('home')}
+function goHomeSoft(){quickMatch=false;stopQuickCountdown();clearInterval(hbTimer);clearTimeout(cli&&cli.rt);clearTimeout(cli&&cli.failTimer);try{peer&&peer.destroy()}catch(e){}peer=null;try{if(window.__dsLanMode&&window.dsLan)window.dsLan.stopHost()}catch(e){}hideNet();show('home')}
 function abortUI(m){
   aborted=true;reconnecting=false;clearTimeout(cli.rt);
   hideNet();
@@ -2615,6 +3193,7 @@ const inviteLink=c=>location.href.split(/[?#]/)[0]+'?room='+c;
 function renderLobby(names,sz,code,host){
   show('lobby');
   const h=host||0;
+  lobbyView={names:(names||[]).slice(),size:sz,host:h};
   $('#lobCode').textContent=code;
   $('#seats').innerHTML=Array.from({length:sz},(_,i)=>names[i]
     ?`<li class="filled"><span>${avHTML(i,names[i],i===h)} ${esc(names[i])}</span>${i===h?`<small>${t('صاحب الطاولة','Host')}</small>`:''}</li>`
@@ -2635,6 +3214,9 @@ function renderLobby(names,sz,code,host){
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(done,()=>prompt(t('انسخ اللينك:','Copy the link:'),link));
     else prompt(t('انسخ اللينك:','Copy the link:'),link);
   };
+  const qw=$('#quickWait');
+  if(qw)qw.onclick=e=>{if(e.target.closest('#quickAddWait'))extendQuickWait()};
+  updateQuickWaitUI();
 }
 
 /* =====================================================
@@ -2669,6 +3251,7 @@ function startWithBots(){
 function startGame(){
   const n=lobby.names.length;
   if(n<2)return;
+  if(isHost){quickMatch=false;stopQuickCountdown()}
   const all=[];let id=0;
   for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)all.push({id:id++,a,b});
   shuffle(all);
@@ -2691,6 +3274,7 @@ function startGame(){
 function hostAct(seat,msg){
   if(!G||!msg)return;
   if(msg.t==='chat'){hostChat(seat,msg);return}
+  if(msg.t==='react'){hostReact(seat,msg);return}
   if(msg.t==='ready'){if(G.phase==='over'){ready[seat]=!!msg.v;broadcast()}return}
   if(G.phase!=='play')return;
   if(moveLockedNow())return;
@@ -2703,23 +3287,88 @@ function sysMsg(text){
   lobby.conns.forEach(c=>{if(c&&c.open)c.send({t:'chat',m})});
   onChat(m);
 }
+function cleanRx(rx){
+  if(!rx||typeof rx!=='object'||Array.isArray(rx))return null;
+  const out={};
+  for(const em of REACT_EMOJIS){
+    const arr=rx[em];
+    if(!Array.isArray(arr))continue;
+    const list=[];
+    for(const k of arr){
+      if(typeof k!=='string'||!k||k.length>80||list.includes(k))continue;
+      if(list.length>=24)break;
+      list.push(k);
+    }
+    if(list.length)out[em]=list;
+  }
+  return Object.keys(out).length?out:null;
+}
+function cleanReply(r){
+  if(!r||typeof r!=='object'||Array.isArray(r))return null;
+  const id=Number(r.id);
+  if(!Number.isFinite(id)||!Number.isInteger(id)||id<0)return null;
+  const name=String(r.name==null?'':r.name).replace(/[\u0000-\u001f]/g,' ').trim().slice(0,14);
+  const voice=!!r.voice;
+  const text=voice?'':String(r.text==null?'':r.text).replace(/[\u0000-\u001f]/g,' ').trim().slice(0,80);
+  if(!name&&!text&&!voice)return null;
+  return {id,name,text,voice};
+}
+function actorKey(seat){return ((lobby.pids||[])[seat])||('s'+(seat|0))}
+function myActorKey(){return myPid||('s'+((V&&typeof V.me==='number')?V.me:mySeat))}
 function hostChat(seat,p){
-  if(!p)return;
+  if(!p)return false;
   let m;
   if(typeof p.voice==='string'){
-    if(!p.voice.startsWith('data:audio/')||p.voice.length>700000)return;
+    if(!p.voice.startsWith('data:audio/')||p.voice.length>700000)return false;
     m={id:0,from:seat,voice:p.voice,dur:Math.max(0.5,Math.min(30,Math.round((Number(p.dur)||1)*10)/10))};
   }else{
     const text=String(p.text||'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,80);
-    if(!text)return;
+    if(!text)return false;
     m={id:0,from:seat,text};
   }
   const now=Date.now();
-  if(now-(lastChatAt[seat]||0)<600)return;
+  if(now-(lastChatAt[seat]||0)<600)return false;
   lastChatAt[seat]=now;
   m.id=++chatSeq;m.ts=now;m.pid=(lobby.pids||[])[seat]||'';
+  if(p.reply&&typeof p.reply==='object'){
+    const rid=Number(p.reply.id);
+    const src=Number.isFinite(rid)?chatLog.find(x=>!x.sys&&x.id===rid):null;
+    if(src)m.reply=cleanReply({id:src.id,name:(lobby.names[src.from]||'').slice(0,14),text:typeof src.text==='string'?src.text:'',voice:typeof src.voice==='string'});
+  }
   lobby.conns.forEach(c=>{if(c&&c.open)c.send({t:'chat',m})});
   onChat(m);
+  return true;
+}
+function hostReact(seat,p){
+  if(!p)return;
+  const id=Number(p.id),em=String(p.emoji||'');
+  if(!Number.isFinite(id)||!Number.isInteger(id)||id<=0)return;
+  if(!REACT_EMOJIS.includes(em))return;
+  const m=chatLog.find(x=>!x.sys&&x.id===id);
+  if(!m)return;
+  const now=Date.now();
+  if(now-(lastReactAt[seat]||0)<200)return;
+  lastReactAt[seat]=now;
+  const k=actorKey(seat);
+  const rx=m.rx&&typeof m.rx==='object'?Object.assign({},m.rx):{};
+  let list=Array.isArray(rx[em])?rx[em].slice():[];
+  const had=list.includes(k);
+  for(const e2 of REACT_EMOJIS){
+    if(Array.isArray(rx[e2]))rx[e2]=rx[e2].filter(x=>x!==k);
+  }
+  if(!had)rx[em]=list.filter(x=>x!==k).concat(k);
+  const out={};
+  for(const e2 of REACT_EMOJIS){if(Array.isArray(rx[e2])&&rx[e2].length)out[e2]=rx[e2].slice(0,24)}
+  if(Object.keys(out).length)m.rx=out;else delete m.rx;
+  lobby.conns.forEach(c=>{if(c&&c.open)c.send({t:'react',id:m.id,rx:m.rx||null})});
+  applyReact(m.id,m.rx||null);
+}
+function applyReact(id,rx){
+  const m=chatLog.find(x=>!x.sys&&x.id===id);
+  if(!m)return;
+  const clean=cleanRx(rx);
+  if(clean)m.rx=clean;else delete m.rx;
+  if(chatOpen)renderChat(true);
 }
 function hostTyping(conn,on){
   const seat=conn.seat;
@@ -2842,11 +3491,13 @@ function succSeat(){
 }
 function viewFor(i){
   const me=G.players[i];
+  ensureVoiceSlots();
   return{
     t:'state',gid:G.gid,me:i,n:G.n,host:hostSeat,succ:succSeat(),phase:G.phase,turn:G.turn,num:G.num,pile:G.pile.length,
     last:G.last?{p:G.last.p,count:G.last.count}:null,
     hand:me.hand.slice().sort((x,y)=>(y.b-x.b)||(y.a-x.a)),
     players:G.players.map((p,k)=>({name:p.name,pid:(lobby.pids||[])[k]||'',callId:(lobby.peerIds||[])[k]||'',count:p.hand.length,finished:p.finished,place:p.place,pending:p.pending,off:!!lobby.off[k],away:!!((lobby.away||[])[k])})),
+    voice:lobby.voice.slice(),
     reveal:G.reveal,log:G.log.slice(-40),ranking:G.ranking.slice(),
     rows:G.rows.map(r=>({num:r.num,count:r.count})),batches:G.batches.map(b=>({p:b.p,count:b.count})),passes:G.passes.slice(),
     ready:G.players.map((_,k)=>k===hostSeat||!!ready[k]||isBot(k)),
@@ -2858,6 +3509,10 @@ function viewFor(i){
     stats:G.phase==='over'?G.players.map(p=>p.st):null
   };
 }
+function micStateHTML(on){
+  return `<span class="mic-state ${on?'on':'off'}" title="${on?t('الميكروفون مفتوح','Microphone on'):t('الميكروفون مكتوم','Microphone muted')}"><i></i>${on?t('مفتوح','On'):t('مكتوم','Muted')}</span>`;
+}
+function voiceOpenFor(v,i){return !!(v&&Array.isArray(v.voice)&&v.voice[i])}
 function broadcast(){
   armTurnTimer();
   lobby.conns.forEach((c,i)=>{if(c&&c.open)c.send(viewFor(i))});
@@ -2868,7 +3523,7 @@ function broadcast(){
 function sendSnap(){
   const sc=succSeat();if(sc<0)return;
   const c=lobby.conns[sc];if(!c||!c.open)return;
-  try{c.send({t:'snap',s:{G,names:lobby.names,toks:lobby.toks,pids:lobby.pids,peerIds:lobby.peerIds,off:lobby.off,away:lobby.away,bots:lobby.bots,botLv:lobby.botLv,botLevel,size,code:roomCode,epoch,session:SESSION,ready,rvId,gidC,chatSeq}})}catch(e){}
+  try{c.send({t:'snap',s:{G,names:lobby.names,toks:lobby.toks,pids:lobby.pids,peerIds:lobby.peerIds,off:lobby.off,away:lobby.away,voice:lobby.voice,bots:lobby.bots,botLv:lobby.botLv,botLevel,size,code:roomCode,epoch,session:SESSION,ready,rvId,gidC,chatSeq}})}catch(e){}
 }
 /* مؤقّت الدور: المضيف فقط هو اللي بيحسبه وبيطبّق المهلة. */
 function armTurnTimer(){
@@ -3025,10 +3680,10 @@ function render(){
     const u=[...new Set(lv)];
     return u.length===1?lvlName(u[0]):(LANG==='en'?'Mixed':'مختلط');
   })():t('طاولة ','Table ')+roomCode;
-  $('#chatBtn').hidden=!!V.solo;
+  $('#chatBtn').hidden=!chatAvailable();
   const callBtn=$('#callBtn');
   if(callBtn){
-    callBtn.hidden=!!V.solo||netMode!=='online';
+    callBtn.hidden=realPlayersOfV(V)<2||netMode!=='online';
     callBtn.onclick=toggleVoiceCalls;
     setCallLabel(!voiceActive?t('اتصال','Call'):voiceMuted?t('فتح المايك','Unmute'):t('كتم','Mute'));
     if(!voiceActive||voiceMuted)setCallDot(false);
@@ -3047,20 +3702,23 @@ function render(){
   }else if(newGame){SFX.deal();requestWake();if(myTurn)setTimeout(()=>SFX.turn(),500)}
   const numChanged=!!snap&&!newGame&&V.num!==snap.num&&V.num!==null;
   lastSnap={gid:V.gid,batches:V.batches.length,pile:V.pile,passes:V.passes.length,turn:V.turn,phase:V.phase};
-  if(newGame)setTimeout(maybeShowTip,900);
 
   // اللاعبين التانيين
   let o='';
+  const voiceReady=netMode==='online'&&realPlayersOfV(V)>=2&&!V.solo;
   for(let k=1;k<n;k++){
     const i=(me+k)%n,p=P[i];
     const turn=playing&&V.turn===i&&!p.finished&&p.count>0;
     const st=p.finished?t('المركز ','Rank ')+ordWord(p.place):p.pending?t('ورقه خلص','out of tiles'):turn?t('دوره','their turn'):(playing&&V.passes.includes(i))?t('تخطّى','passed'):'';
     const spk=playingId!==null&&((chatLog.find(x=>x.id===playingId)||{}).from===i);
     const spid=p.pid||'';
+    const remoteVoice=!V.bots?.[i]&&voiceReady;
+    const voiceTools=remoteVoice
+      ?`<button class="voice-local" type="button" data-voice-seat="${i}">${remoteVoiceMuted[p.callId]?t('تشغيل صوته','Unmute player'):t('كتم صوته','Mute player')}</button>`:'';
     const sTools=(!V.solo&&i!==me&&spid&&spid!==myPid)
-      ?`<div class="ugc-row ugc-tools"><button class="ugc-act" type="button" data-seat-report="${esc(spid)}" data-sname="${esc(p.name)}">${t('بلاغ','Report')}</button><button class="ugc-act danger" type="button" data-seat-block="${esc(spid)}" data-bname="${esc(p.name)}">${t('حظر','Block')}</button></div>`:'';
+      ?`<div class="ugc-row ugc-tools">${voiceTools}<button class="ugc-act" type="button" data-seat-report="${esc(spid)}" data-sname="${esc(p.name)}">${t('بلاغ','Report')}</button><button class="ugc-act danger" type="button" data-seat-block="${esc(spid)}" data-bname="${esc(p.name)}">${t('حظر','Block')}</button></div>`:voiceTools;
     o+=`<div class="seat${turn?' turn':''}${p.finished?' done':''}${p.off?' off':''}${p.away?' away':''}${spk?' speaking':''}" data-seat="${i}">
-      ${bubHTML(i)}<div class="top">${avHTML(i,p.name,V.host===i)}<div class="nm">${esc(p.name)}</div></div>
+      ${bubHTML(i)}<div class="top">${avHTML(i,p.name,V.host===i)}<div class="nm">${esc(p.name)}</div>${remoteVoice?micStateHTML(voiceOpenFor(V,i)):''}</div>
       <div class="minis">${'<i class="tile back mini"></i>'.repeat(Math.min(p.count,14))}</div>
       <div class="cnt">${p.count?pcs(p.count):'—'}</div>
       <div class="st">${p.off?`<span class="offb">${t('فاصل','offline')}</span>`:p.away?`<span class="awayb">${t('بعيد','away')}</span>`:st}</div>${sTools}</div>`;
@@ -3091,7 +3749,8 @@ function render(){
   renderHist();
 
   // أنا
-  $('#myline').innerHTML=`<span class="mycount">${avHTML(me,mp.name,V.host===me)}<span>${mp.count?t('معاك ','You have ')+pcs(mp.count):t('قطعك خلصت','You are out of tiles')}</span></span>`+
+  const myMic=voiceReady&&voiceActive&&!voiceMuted;
+  $('#myline').innerHTML=`<span class="mycount">${avHTML(me,mp.name,V.host===me)}<span>${mp.count?t('معاك ','You have ')+pcs(mp.count):t('قطعك خلصت','You are out of tiles')}</span>${voiceReady?micStateHTML(myMic):''}</span>`+
     (mp.finished?`<span>${t('المركز ','Rank ')}${ordWord(mp.place)}</span>`:mp.pending?`<span>${t('ورقك خلص — استنى لو حد هيشك','Out of tiles — waiting in case someone doubts')}</span>`:'');
   $('#mybub').innerHTML=bubHTML(V.me,true);
   const handIds=new Set(V.hand.map(t=>t.id));
@@ -3099,8 +3758,15 @@ function render(){
   if(!myTurn){selected.clear()}
   if(V.num!==null)pickNum=null;
 
+  let bestNums=[];
+  if(myTurn&&V.num===null){
+    const cnt=[0,0,0,0,0,0,0];
+    (V.hand||[]).forEach(tl=>{const a=tl.a,b=tl.b;cnt[a]++;if(b!==a)cnt[b]++});
+    const max=cnt.reduce((m,c)=>c>m?c:m,0);
+    if(max>0)bestNums=cnt.map((c,i)=>c===max?i:-1).filter(i=>i>=0);
+  }
   $('#picker').innerHTML=(myTurn&&V.num===null)
-    ?`<span>${t('اختار الرقم اللي هتدّعيه','Choose the number to call')}</span><div class="chips">${[0,1,2,3,4,5,6].map(i=>`<button type="button" class="chip${pickNum===i?' on':''}" data-num="${i}" aria-label="${numWord(i)}">${trNum(i)}</button>`).join('')}</div>`
+    ?`<span>${t('اختار الرقم اللي هتدّعيه','Choose the number to call')}</span><div class="chips">${[0,1,2,3,4,5,6].map(i=>`<button type="button" class="chip${pickNum===i?' on':''}${bestNums.includes(i)?' best':''}" data-num="${i}" aria-label="${numWord(i)}">${trNum(i)}</button>`).join('')}</div>`
     :'';
 
   const hnd=$('#hand');
@@ -3242,7 +3908,8 @@ function openOver(first){
     ${action}
     <h3 class="sec">${t('الكدب والشك','Bluffing & doubts')}</h3>${statsHTML()}
     <h3 class="sec">${t('الجلسة','Session')}</h3>${sessionHTML()}
-    ${inSolo()?'':`<button class="btn ghost" id="overChat" type="button">${t('دردشة','Chat')}</button>`}
+    ${chatAvailable()?`<button class="btn ghost" id="overChat" type="button">${t('دردشة','Chat')}</button>`:''}
+    <button class="btn ghost" id="overRate" type="button">${t('قيّم اللعبة','Rate the game')}</button>
     <button class="btn ghost" id="homeBtn" type="button">${t('خروج','Leave')}</button>`;
   if(first||!card)openOv(html);else card.innerHTML=html;
   overOpen=true;
@@ -3250,6 +3917,7 @@ function openOver(first){
   if(nc&&!first)nc.scrollTop=sc;
   if($('#againBtn'))$('#againBtn').onclick=rematch;
   if($('#readyBtn'))$('#readyBtn').onclick=()=>act({t:'ready',v:!V.ready[me]});
+  if($('#overRate'))$('#overRate').onclick=()=>openRateScreen(true);
   $('#homeBtn').onclick=()=>ask(t('متأكد إنك عايز تخرج من الطاولة؟','Leave the table?'),t('أيوه، اخرج','Yes, leave'),leaveTable);
   if(first){if(P[me].place===1){SFX.win();confetti()}else SFX.end()}
 }
@@ -3258,6 +3926,7 @@ function openOver(first){
    التفاعل
    ===================================================== */
 document.addEventListener('click',e=>{
+  if(e.target.closest('#infoBack')){openInfo();return}
   const ov=e.target.closest('#ovClose');
   if(ov){if(revealOpen)afterReveal();else closeOv();return}
   if(e.target.classList&&e.target.classList.contains('ov')&&e.target.dataset.dismiss){closeOv();return}
@@ -3411,18 +4080,56 @@ function initChat(){
   $('#chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendTyped()}});
   $('#chatIn').addEventListener('input',()=>notifyTyping(!!$('#chatIn').value.trim()));
   $('#chatIn').addEventListener('blur',()=>notifyTyping(false));
+  $('#replyCancel').onclick=()=>clearReply();
   $('#chat').addEventListener('click',e=>{
     const rp=e.target.closest('[data-report]');if(rp){reportDialog(rp.dataset.report,rp.dataset.rname,rp.dataset.rsnippet);return}
     const bl=e.target.closest('[data-block]');if(bl){ask('تحظر '+bl.dataset.bname+'؟ رسائله هتتخفى', 'أيوه، حظر', ()=>blockPid(bl.dataset.block,bl.dataset.bname));return}
     const b=e.target.closest('[data-say]');if(b){sendChat(b.dataset.say);return}
+    const rpk=e.target.closest('[data-rpick]');if(rpk){const id=+rpk.dataset.rpick;reactPickId=reactPickId===id?null:id;renderChat(true);return}
+    const rpe=e.target.closest('[data-rpick-emoji]');if(rpe){sendReact(+rpe.dataset.rid,rpe.dataset.rpickEmoji);reactPickId=null;renderChat(true);return}
+    const rch=e.target.closest('[data-react-id]');if(rch){sendReact(+rch.dataset.reactId,rch.dataset.reactEmoji);return}
+    const rpl=e.target.closest('[data-rmid]');if(rpl){const id=+rpl.dataset.rmid;const m=chatLog.find(x=>x.id===id);if(m)setReply(m);return}
     const v=e.target.closest('[data-voice]');if(v)playVoice(+v.dataset.voice);
   });
+  $('#chatMsgs').addEventListener('dblclick',e=>{
+    const row=e.target.closest('.cm[data-chat-id]');
+    if(!row||e.target.closest('button'))return;
+    const m=chatLog.find(x=>x.id===+row.dataset.chatId);
+    if(m)setReply(m);
+  });
+  let replyDrag=null;
+  $('#chatMsgs').addEventListener('pointerdown',e=>{
+    const row=e.target.closest('.cm[data-chat-id]');
+    if(!row||e.pointerType==='mouse'||e.target.closest('button'))return;
+    replyDrag={id:e.pointerId,row,x:e.clientX,y:e.clientY,moved:false};
+  });
+  $('#chatMsgs').addEventListener('pointermove',e=>{
+    if(!replyDrag||replyDrag.id!==e.pointerId)return;
+    const dx=e.clientX-replyDrag.x,dy=e.clientY-replyDrag.y;
+    if(Math.abs(dx)>10||Math.abs(dy)>10)replyDrag.moved=true;
+    if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>10){
+      e.preventDefault();
+      replyDrag.row.style.transform=`translateX(${Math.max(-56,Math.min(56,dx))}px)`;
+    }
+  },{passive:false});
+  const endReplyDrag=e=>{
+    if(!replyDrag||replyDrag.id!==e.pointerId)return;
+    const d=replyDrag,dx=e.clientX-d.x;
+    replyDrag=null;d.row.style.transform='';
+    if(d.moved&&Math.abs(dx)>55){
+      const m=chatLog.find(x=>x.id===+d.row.dataset.chatId);
+      if(m)setReply(m);
+    }
+  };
+  $('#chatMsgs').addEventListener('pointerup',endReplyDrag);
+  $('#chatMsgs').addEventListener('pointercancel',endReplyDrag);
   $('#micBtn').onclick=startRec;
   initPreviewSwipe();
   $('#recCancel').onclick=()=>stopRec(false);
   $('#recSend').onclick=()=>stopRec(true);
   $('#ask').addEventListener('click',e=>{if(e.target.id==='ask')$('#ask').hidden=true});
   $('#opps').addEventListener('click',e=>{
+    const vm=e.target.closest('[data-voice-seat]');if(vm){toggleRemoteVoice(+vm.dataset.voiceSeat);return}
     const rp=e.target.closest('[data-seat-report]');if(rp){reportDialog(rp.dataset.seatReport,rp.dataset.sname,'');return}
     const bl=e.target.closest('[data-seat-block]');if(bl){ask('تحظر '+bl.dataset.bname+'؟ رسائله هتتخفى', 'أيوه، حظر', ()=>blockPid(bl.dataset.seatBlock,bl.dataset.bname));return}
   });
@@ -3432,11 +4139,38 @@ function sendChat(p){requireTerms(()=>doSendChat(p))}
 function doSendChat(p){
   if(typeof p==='string')p={text:p};
   const out=Object.assign({pid:myPid},p);
-  if(isHost)hostChat(hostSeat,out);
-  else if(hostConn&&hostConn.open)hostConn.send(Object.assign({t:'chat'},out));
+  if(out.reply==null&&replyTo)out.reply={id:replyTo.id};
+  let sent=false;
+  if(isHost){sent=hostChat(hostSeat,out)!==false}
+  else if(hostConn&&hostConn.open){hostConn.send(Object.assign({t:'chat'},out));sent=true}
+  if(sent)clearReply();
+}
+function sendReact(id,em){
+  if(!REACT_EMOJIS.includes(em))return;
+  if(isHost)hostReact(hostSeat,{id,emoji:em});
+  else if(hostConn&&hostConn.open)hostConn.send({t:'react',id,emoji:em});
+}
+function replySnapshot(m){
+  const nm=(V&&V.players[m.from]&&V.players[m.from].name)||t('لاعب','player');
+  return {id:m.id,name:String(nm).slice(0,14),text:typeof m.text==='string'?m.text.slice(0,80):'',voice:typeof m.voice==='string'};
+}
+function setReply(m){
+  if(!m||m.sys)return;
+  replyTo=replySnapshot(m);reactPickId=null;renderReplyBar();renderChat(true);
+  const inp=$('#chatIn');if(inp&&!mobileFeatureUI())try{inp.focus()}catch(e){}
+}
+function clearReply(){replyTo=null;renderReplyBar()}
+function renderReplyBar(){
+  const bar=$('#replyBar'),txt=$('#replyTxt');if(!bar)return;
+  if(!replyTo){bar.hidden=true;if(txt)txt.textContent='';return}
+  bar.hidden=false;
+  if(txt){
+    const q=replyTo.voice?t('رسالة صوتية','voice message'):replyTo.text;
+    txt.textContent=t('رد على ','Reply to ')+replyTo.name+': '+String(q||'').slice(0,60);
+  }
 }
 function toggleChat(force){
-  if(inSolo())return;
+  if(!chatAvailable())return;
   if(document.body.classList.contains('chat-docked')){
     chatOpen=true;unread=0;
     $('#chat').hidden=false;$('#chatBack').hidden=true;
@@ -3450,7 +4184,7 @@ function toggleChat(force){
   $('#chatBack').hidden=!chatOpen;
   document.body.classList.toggle('chat-over-overlay',chatOpen&&$('#overlay').classList.contains('on'));
   if(!chatOpen&&rec)stopRec(false);
-  if(!chatOpen){notifyTyping(false);const tp=$('#typing');if(tp){tp.hidden=true;tp.textContent=''}}
+  if(!chatOpen){notifyTyping(false);const tp=$('#typing');if(tp){tp.hidden=true;tp.textContent=''}replyTo=null;reactPickId=null;renderReplyBar()}
   if(chatOpen){unread=0;renderChat()}
   updBadge();
 }
@@ -3481,6 +4215,7 @@ function notifyTyping(on){
 function fmtClock(ts){try{return ts?new Date(ts).toLocaleTimeString(LANG==='en'?'en-GB':'ar-EG',{hour:'2-digit',minute:'2-digit'}):''}catch(e){return ''}}
 function renderChat(keep){
   const box=$('#chatMsgs');const st=box.scrollTop;
+  const mineKey=myActorKey();
   box.innerHTML=chatLog.map(m=>{
     if(m.sys)return `<div class="sysmsg">${esc(m.text)}</div>`;
     const pl=V&&V.players[m.from];
@@ -3493,11 +4228,28 @@ function renderChat(keep){
       body=`<button type="button" class="vplay${on?' on':''}" data-voice="${m.id}" aria-label="${on?t('إيقاف','Pause'):t('تشغيل','Play')}"><span class="vic">${on?'⏸':'▶'}</span><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="vt">${trNum(m.dur)}${t(' ث','s')}</span><span class="prog" style="--p:${on&&curAudio?voiceProg(curAudio,m):0}"></span></button>`;
     }else if(m.dur)body=t('رسالة صوتية (انتهت)','voice message (ended)');
     else body=`<span class="txt">${esc(m.text||'')}</span>`;
+    const rq=(m.reply&&typeof m.reply==='object')
+      ?`<div class="reply-q"><b>${esc(m.reply.name||t('لاعب','player'))}</b><span>${esc(m.reply.voice?t('رسالة صوتية','voice message'):(m.reply.text||''))}</span></div>`:'';
+    const rxm=(m.rx&&typeof m.rx==='object')?m.rx:null;
+    let reacts='';
+    if(rxm){
+      const chips=REACT_EMOJIS.map(em=>{
+        const raw=Array.isArray(rxm[em])?rxm[em]:[];
+        const list=raw.filter(k=>!isBlocked(k));
+        if(!list.length)return '';
+        const on=list.includes(mineKey)||(myPid&&list.includes(myPid));
+        return `<button type="button" class="react-chip${on?' mine':''}" data-react-id="${m.id}" data-react-emoji="${em}" aria-label="${em} ${trNum(list.length)}">${em}<span>${trNum(list.length)}</span></button>`;
+      }).join('');
+      if(chips)reacts=`<div class="reacts">${chips}</div>`;
+    }
+    const pick=reactPickId===m.id
+      ?`<div class="react-pick">${REACT_EMOJIS.map(em=>`<button type="button" data-rpick-emoji="${em}" data-rid="${m.id}" aria-label="${em}">${em}</button>`).join('')}</div>`:'';
+    const acts=`<div class="cm-acts"><button type="button" data-rpick="${m.id}">${t('تفاعل','React')}</button><button type="button" data-rmid="${m.id}">${t('رد','Reply')}</button></div>`;
     const pid=m.pid||((seatPids||[])[m.from]||'');
     const snippet=typeof m.text==='string'?m.text:t('رسالة صوتية','voice message');
     const tools=(!mine&&pid&&pid!==myPid)
       ?`<div class="ugc-row ugc-tools"><button class="ugc-act" type="button" data-report="${esc(pid)}" data-rname="${esc(nm)}" data-rsnippet="${esc(snippet)}">${t('بلاغ','Report')}</button><button class="ugc-act danger" type="button" data-block="${esc(pid)}" data-bname="${esc(nm)}">${t('حظر','Block')}</button></div>`:'';
-    return `<div class="cm${mine?' me':''}${emo?' emo':''}${m.id===chatNewId?' new':''}" style="--c:${seatColor(m.from)}">${avHTML(m.from,nm,false)}<div class="bb"><div class="who"><span>${mine?t('إنت','You'):esc(nm)}</span><time>${fmtClock(m.ts)}</time></div>${body}${tools}</div></div>`;
+    return `<div class="cm gesture-reply${mine?' me':''}${emo?' emo':''}${m.id===chatNewId?' new':''}" data-chat-id="${m.id}" style="--c:${seatColor(m.from)}">${avHTML(m.from,nm,false)}<div class="bb"><div class="who"><span>${mine?t('إنت','You'):esc(nm)}</span><time>${fmtClock(m.ts)}</time></div>${rq}${body}${reacts}${pick}${acts}${tools}</div></div>`;
   }).join('')||`<div class="chatempty">${t('ابدأ الكلام…','Start chatting…')}</div>`;
   box.scrollTop=keep?st:box.scrollHeight;
 }
@@ -3536,6 +4288,8 @@ function onChat(m){
   if(typeof m.text!=='string'&&typeof m.voice!=='string')return;
   if(isBlocked(m.pid))return;
   if(m.text)m.text=m.text.slice(0,80);
+  const cr=cleanReply(m.reply);if(cr)m.reply=cr;else delete m.reply;
+  const cx=cleanRx(m.rx);if(cx)m.rx=cx;else delete m.rx;
   chatLog.push(m);if(chatLog.length>60)chatLog.shift();
   let vc=0;
   for(let i=chatLog.length-1;i>=0;i--){if(typeof chatLog[i].voice==='string'&&++vc>8)delete chatLog[i].voice}
@@ -3702,7 +4456,7 @@ async function startRec(){
   r.timer=setInterval(()=>{
     const sec=Math.floor((Date.now()-t0)/1000);
     info.textContent=t('● بيسجّل ','● Recording ')+fmtT(sec);
-    const spaceHint=(!mobileFeatureUI()&&S.spaceMic)?' · '+(S.spaceMode==='hold'?t('سيب المسافة للإرسال','release Space to send'):t('اضغط مسافة للإرسال','press Space to send')):'';
+    const spaceHint=(!mobileFeatureUI()&&S.spaceMic&&spaceRecAllowed())?t(' · اضغط مسافة للإرسال',' · press Space to send'):'';
     recBadge(t('● بيسجّل ','● Recording ')+fmtT(sec)+spaceHint);
     if(sec>=30)stopRec(true);
   },250);
@@ -3738,16 +4492,20 @@ function stopRec(send){
 document.addEventListener('visibilitychange',function(){
   if(!document.hidden)return;
   if(rec)stopRec(false);
-  if(S.spaceMode==='hold')cancelSpaceHold();
 });
-// مسافة = تسجيل صوتي — على الكمبيوتر فقط، بوضع "اضغط" أو "اضغط باستمرار".
-let spaceHeld=false,spaceReleasePending=false,spaceCancelPending=false,spaceAt=0;
-function cancelSpaceHold(){
-  spaceHeld=false;spaceReleasePending=false;spaceCancelPending=false;spaceAt=0;
-  if(rec)stopRec(false);
+// مسافة = تسجيل صوتي (اضغط للبدء واضغط للإرسال) — على الكمبيوتر فقط،
+// وبس لما الدردشة متاحة ومفتوحة فعلًا (عشان مايتسجّلش صوت بالغلط أثناء اللعب مع البوتات).
+function spaceRecAllowed(){
+  if(mobileFeatureUI()||!S.spaceMic||!V)return false;
+  // Space recording is a desktop online-chat feature only. Never enable it
+  // for bot games, even if a stale lobby snapshot still contains chat markup.
+  if(netMode!=='online'||inSolo()||realPlayersOfV(V)<2)return false;
+  if(!chatAvailable())return false;
+  if($('#overlay')&&$('#overlay').classList.contains('on')&&!document.body.classList.contains('chat-over-overlay'))return false;
+  return true;
 }
 function spaceKeyOk(e){
-  if(mobileFeatureUI()||!S.spaceMic||!V)return false;
+  if(!spaceRecAllowed())return false;
   if(!(e.code==='Space'||e.key===' '||e.key==='Spacebar')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return false;
   const el=e.target,tag=el&&el.tagName?el.tagName.toLowerCase():'';
   if(tag==='input'||tag==='textarea'||tag==='select'||(el&&el.isContentEditable))return false;
@@ -3758,28 +4516,8 @@ function spaceKeyOk(e){
 document.addEventListener('keydown',e=>{
   if(!spaceKeyOk(e))return;
   e.preventDefault();
-  if(S.spaceMode==='hold'){
-    if(rec||recStarting)return;
-    spaceHeld=true;spaceAt=Date.now();spaceReleasePending=false;spaceCancelPending=false;
-    startRec().then(()=>{
-      if(spaceCancelPending){spaceCancelPending=false;spaceReleasePending=false;if(rec)stopRec(false)}
-      else if(spaceReleasePending){spaceReleasePending=false;if(rec)stopRec(true)}
-    }).catch(()=>{spaceHeld=false;spaceReleasePending=false;spaceCancelPending=false});
-  }else{
-    if(rec)stopRec(true);else startRec();
-  }
+  if(rec)stopRec(true);else startRec();
 },{passive:false});
-document.addEventListener('keyup',e=>{
-  if(!(e.code==='Space'||e.key===' '||e.key==='Spacebar'))return;
-  if(S.spaceMode!=='hold'||!spaceHeld)return;
-  spaceHeld=false;
-  // A quick tap (<250ms) is treated as accidental and sent silently to /dev/null.
-  const quick=spaceAt&&Date.now()-spaceAt<250;
-  spaceAt=0;
-  if(rec){stopRec(!quick);return}
-  if(recStarting){spaceCancelPending=quick;spaceReleasePending=!quick}
-});
-window.addEventListener('blur',()=>{if(S.spaceMode==='hold')cancelSpaceHold()});
 let playingId=null;
 // Mobile browsers can report a bogus duration for WebM blobs. The recorded
 // wall-clock length matches the single continuous blob closely, so use it as
@@ -4228,8 +4966,10 @@ window.addEventListener('pagehide',closeVoiceCalls);
 // Do not observe #game: rendering a selected tile changes its content size,
 // and observing it creates a resize/re-render feedback loop on WebView.
 initChat();
+initTipSwipe();
 applyS();
 renderRewardSummary();
+startTipCycle(1200);
 if($('#tipX'))$('#tipX').onclick=()=>hideTip(true);
 document.addEventListener('pointerdown',()=>SFX.unlock(),{passive:true});
 if(new URLSearchParams(location.search).get('debug')==='1')runBotDebugValidation();
