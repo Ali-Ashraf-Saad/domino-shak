@@ -1,7 +1,8 @@
 # Play release checklist
 
-Status: **1.3.0 release in progress — web, GitHub, and Play publishing authorized**
-with AAB `versionCode 17` targeted for Closed testing - Alpha. The earlier
+Status: **1.3.0 published on 2026-12-31 — web deployed, GitHub release
+`v1.3.0`, and AAB `versionCode 17` uploaded to Closed testing - Alpha.** The
+earlier
 1.2.0 release was published on 2026-12-08 with web deployed, GitHub release
 `v1.2.0`, and AAB `versionCode 16` uploaded to Closed testing - Alpha with
 Fastlane Supply**. The earlier `versionCode 15` release was cancelled and
@@ -51,6 +52,10 @@ blocks production release.
   dialog, and font_scale 1.7 layout.
 - Prepared Arabic Play notes in `../../fastlane/metadata/android/ar/changelogs/17.txt`
   with the latest Quick Play, voice, chat reply, UI, and Android build changes.
+- Published website: `https://liardominoes.gt.tc/`.
+- Published GitHub release: `https://github.com/Ali-Ashraf-Saad/domino-shak/releases/tag/v1.3.0`
+  with `app-release.apk` and `SHA256SUMS.txt`.
+- Published Play Alpha release: `versionCode 17` (confirmed by `track_info`).
 
 ## Current build (2026-12-07) — 1.2.0
 
